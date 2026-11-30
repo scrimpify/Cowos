@@ -5541,17 +5541,238 @@ Seat state tokens with icons (DR3-10A), seat picker with sticky bar and list vie
 
 Pass 5 holds the overall score at 3/10 until DESIGN.md exists. Every other pass is 8 or higher.
 
+## Eng Review 7: build plan 14 after the v0.5 re-estimate (2026-11-30)
+
+Target (fixed): `docs/requirements/14-build-plan.md` as committed in `f837e36` ("Re-estimate the build plan for pack v0.5: launch week 20 to week 23"). That commit is the unchanged copy of the plan under review; amendments approved below are applied to the file after this record. No code exists; findings concern the plan. Report file: this design doc, where every earlier review is recorded.
+
+Scope record: feature answers: none asked (the owner fixed the launch scope on 2026-11-11, all of v0.5 included; no cut proposed); structure: A, Original arrangement (D1 answer, 2026-11-30); accepted scope: the plan's layout unchanged (api/ with 10 modules and a Hangfire worker host; web/apps tenant-admin, booking-app, super-admin, marketing, renderer; packages ui, api-client, themes; infra/; e2e/), all 6 apps and all v0.5 stories in the sprints of f837e36; pending remedies: none.
+
+Scope Challenge result: scope accepted as-is.
+
+Scope Challenge findings: none that need a remedy. Reality rows are listed under the review body.
+
+### Section 1: Architecture (team lanes, sequencing, critical path)
+
+- `[P2] (confidence: 7/10) docs/requirements/14-build-plan.md:5` — the only schedule gate is early: "**Checkpoint at the end of week 4:** the first paid booking must be demoed end to end" and "re-plan after sprint 3". The largest v0.5 item (C15, about 6 developer-weeks with the PDF worker, risks R31 and R34) and the two fullest lanes land in weeks 8–15, after both. A slip there is found only at feature freeze (week 17). Remedy pending as R7-1 (D2).
+- `[P2] (confidence: 6/10) docs/requirements/14-build-plan.md:54` — Medium confidence, verify this is actually an issue: Dev A in weeks 8–10 carries the original seat map backend ("seat units in availability and holds, publish rules, auto-assign ... seat locks"), "A (week 9): Request to Book, tours, leads pipeline" (line 55) and about 1.5 developer-weeks of v0.5 (§4a), roughly 4.5 developer-weeks of work in 3 weeks [estimated]. No rebalance is proposed: every other lane is also full in those weeks. Disposition: noted as a schedule risk; R7-1 would measure it.
+- `[P2] (confidence: 7/10) docs/requirements/14-build-plan.md:57-60` — Dev D works every week from 8 to 16 (SMS and WhatsApp, PDF worker, reminders, ending alerts, billing with offer codes, Super Admin), and billing must be finished before the first tenants in week 20 (line 38). D's lane is the critical path; a D slip moves launch. No rebalance is proposed for the same reason. Disposition: noted as a schedule risk; R7-1 would measure it.
+
+Dispositions: 1 accepted (R7-1, D2: A); 2 and 3 noted as schedule risks, measured by the week-10 checkpoint (R7-1).
+
+## Decision ledger (eng review 7)
+
+### R7-1: add a second checkpoint at the end of week 10
+Finding: Section 1 finding 1, P2, confidence 7/10, docs/requirements/14-build-plan.md:5, reviewer: plan-eng-review (eng review 7)
+Plan baseline: one checkpoint at the end of week 4 (CEO review 3, R3-P1, D10 answer 2026-11-05) plus a re-plan after sprint 3; nothing later before feature freeze in week 17
+Runtime evidence: none (no code; the pace assumption P-R2-4 is unverified)
+Comparison grid:
+
+| Choice | Current | A | B |
+|---|---|---|---|
+| R7-1 week-10 checkpoint | none | At the end of week 10: a seat map with two floors and two seat types, traced over a real tenant floor plan, is published and a customer books a seat through the picker in staging; Dev A and Dev D lanes compared with §4 and §4a. If either misses, re-plan the date from measured pace (owner chooses between moving the date and the §6 cut list, which never includes v0.5) | none (keep week 4 only) |
+| Week-4 checkpoint (R3-P1) | approved | unchanged | unchanged |
+| Re-plan after sprint 3 | in plan | unchanged | unchanged |
+| v0.5 not on the cut list (owner, 2026-11-11) | approved | unchanged | unchanged |
+
+Question D2:
+D2 — Add a second checkpoint at the end of week 10?
+Project/branch/task: claude/build-plan-v05, eng review 7 of docs/requirements/14-build-plan.md (launch week 23).
+ELI10: Today the plan has one hard check, at the end of week 4 (first paid booking works). The riskiest new work, floors, floor plans and seat types, and the two busiest developers (A and D) all sit in weeks 8 to 15. If that work slips, nobody would notice until feature freeze in week 17, six weeks before launch. A second check at the end of week 10 would catch it while there is still time to re-plan.
+Stakes if we pick wrong: without it, a seat map or billing slip surfaces in week 17 and the launch date moves late and by surprise; with it, the cost is one Friday demo the team already holds.
+Recommendation: A because it costs one existing Friday demo and turns a week-17 surprise into a week-10 re-plan.
+Note: options differ in kind, not coverage — no completeness score.
+Header: Week-10 check
+Options:
+A) Add week-10 checkpoint (recommended)
+✅ At the end of week 10, a seat map with two floors and two seat types, traced over a real tenant floor plan, is published and a customer books a seat in staging (human: ~1h to write / CC: ~5 min). ✅ Dev A and Dev D lanes are checked against §4 and §4a at the same demo; a miss triggers a re-plan from measured pace, owner chooses date or §6 cuts (v0.5 stays uncut). ❌ One more formal gate the owner must attend and decide on.
+B) Keep week 4 only
+✅ No change to the plan or the owner's calendar; the Friday demos still show progress every week. ✅ The re-plan after sprint 3 stays the main pace check. ❌ A slip in floors, seat types or billing is found only at feature freeze in week 17.
+
+State: approved
+Actual answer: A) Add week-10 checkpoint (D2 answer, 2026-11-30)
+Accepted scope: add to 14 §1 and the week 8–10 row a checkpoint at the end of week 10: a seat map with two floors and two seat types, traced over a real tenant floor plan, is published and a customer books a seat through the picker in staging; Dev A and Dev D lanes are compared with §4 and §4a at the same demo. If either misses, re-plan the date from measured pace; the owner chooses between moving the date and the §6 cut list, which never includes v0.5. The week-4 checkpoint, the re-plan after sprint 3 and the v0.5 no-cut rule stay unchanged.
+History: none
+
+### Section 2: Code quality (plan organisation)
+
+- `[P2] (confidence: 7/10) docs/requirements/14-build-plan.md:69` — the week-17 row reads "screen states for the v0.5 screens (DR4-3A)". That defers the loading, empty, error and partial states of eight screens to feature freeze, against §8 ("Definition of done for a story: every acceptance criterion has a test ... accepted by the product owner at the Friday demo") and §1 item 1 (thin slices through every layer). Design Review 4 T2 verifies "each row of the table has a Playwright case for its empty and error state". Remedy pending as R7-2 (D3).
+- No stale references found in the rewritten sections: the §3 weeks (8–10, 13–16, 2 and 16) match the §4 rows; every §4a story appears in a §4 row [measured: grep of 14 for the 8 story IDs]; §7 moved the dashboard story to sprint 11 with the front desk row.
+
+### R7-2: build the v0.5 screen states with each story, not in week 17
+Finding: Section 2 finding 1, P2, confidence 7/10, docs/requirements/14-build-plan.md:69, reviewer: plan-eng-review (eng review 7)
+Plan baseline: f837e36 places DR4-3A screen states in the week-17 feature freeze row; DR4-3A itself (the states) was approved in Design Review 4 (2026-11-11)
+Runtime evidence: none (no code)
+Comparison grid:
+
+| Choice | Current | A | B |
+|---|---|---|---|
+| R7-2 when DR4-3A states are built | week 17 (feature freeze) | in each v0.5 story's sprint, as part of its definition of done (weeks 8–10, 11, 12, 13–15), with the Playwright empty and error cases DR4 T2 names; week 17 only re-checks them | week 17 (unchanged) |
+| DR4-3A states themselves (Design Review 4) | approved | unchanged | unchanged |
+| R7-1 week-10 checkpoint | approved (D2) | unchanged | unchanged |
+| §8 definition of done | in plan | unchanged (now applied to the states) | unchanged |
+
+Question D3:
+D3 — Build each v0.5 screen's loading, empty and error states in that screen's own sprint?
+Project/branch/task: claude/build-plan-v05, eng review 7 of docs/requirements/14-build-plan.md (launch week 23).
+ELI10: Design Review 4 listed what eight new screens must show while loading, when empty, on an error and when partly loaded. The re-estimated plan (my edit) parks all of that in week 17, the polish week. That means each screen is demoed on Friday without its error and empty states, and week 17 gets a pile of rework across four apps. Building the states with each screen keeps the plan's own rule: a story is done when its tests pass and the owner accepts it.
+Stakes if we pick wrong: deferring piles eight screens of state work and their Playwright tests into one week just before hardening; doing it in-sprint adds a little to each sprint instead.
+Recommendation: A because the plan's definition of done already requires it, and the extra work per sprint is small with Claude Code.
+Completeness: A=10/10, B=6/10
+Header: Screen states
+Options:
+A) In each story's sprint (recommended)
+✅ Each v0.5 screen ships with its DR4-3A loading, empty, error and partial states and the Playwright empty and error cases DR4 T2 names, inside weeks 8–15 (human: ~0.5 day per screen / CC: ~20 min per screen). ✅ The week-4 and week-10 demos show finished screens; week 17 only re-checks them. ❌ Adds a few hours to each v0.5 sprint that are already full (§4a figures do not include them).
+B) Keep them in week 17
+✅ Sprints 8–15 stay focused on the main flows; the states come in one sweep. ✅ No change to the re-estimated plan. ❌ Eight screens are accepted at Friday demos without their error and empty states, against §8, and week 17 carries the rework.
+
+State: approved
+Actual answer: A) In each story's sprint (D3 answer, 2026-11-30)
+Accepted scope: in 14, each v0.5 screen's DR4-3A loading, empty, error and partial states and the Playwright empty and error cases named by Design Review 4 T2 are part of that story's definition of done in its own sprint (weeks 8–10, 11, 12, 13–15); the week-17 row only re-checks them. DR4-3A itself, R7-1 and §8 stay unchanged.
+History: none
+
+Approval readiness: PASS. Structure: D1 answer A, Original arrangement (2026-11-30). R7-1: D2 answer A (2026-11-30). R7-2: D3 answer A (2026-11-30). Carried forward without a question as required proof of approved behaviour: eng review 6 T1, T2, T3, T6 tests; FR-TA-096a one validator; R5-3 attempt limit; R4-2 end of free period; R4-3 credit once per month.
+
+## Eng review 7: review body
+
+Dispositions (Section 2): 1 accepted (R7-2, D3: A); stale-reference check clean.
+
+### Section 3: Test review
+
+Framework: none detected; no code exists. The test stack is the one eng review 1 chose (R6): xUnit with Testcontainers on real PostgreSQL for the API, Playwright for end-to-end flows (14 §8). The plan names one end-to-end flow by sprint (the week-4 Playwright booking flow); every other test comes from the §8 definition of done.
+
+```
+SPRINT DEMO FLOWS (14 §4)                         TEST GATE THE PLAN NAMES
+[+] Week 4 first paid booking                     [★★ PLANNED] Playwright booking flow (Dev D) [→E2E]
+[+] Weeks 8–10 seat maps, floors, seat types
+  ├── price lookup unit > seat type > product     [PLANNED] eng review 6 T6 (three levels, one count query)
+  ├── picker with type chips, one-type fast path  [PLANNED] Design Review 4 T1 (390 px)
+  ├── PDF plan over its time or memory limit      [PLANNED] eng review 6 T3
+  ├── screen states                               [PLANNED] R7-2 in-sprint (was week 17)
+  └── week-10 checkpoint demo                     [PLANNED] R7-1 on a real floor plan [→E2E]
+[+] Week 11 check-in by QR or code in a window
+  ├── window edges, refusal reasons, both paths   [GAP → carried] one validator table (FR-TA-096a)
+  └── code on the pass                            [PLANNED] Design Review 4 T4
+[+] Week 12 renewals and ending alerts
+  ├── renewal hold race at the deadline           [PLANNED] eng review 6 T1 (controlled ordering)
+  └── alert timing and lag alarm                  [PLANNED] eng review 6 T2 (fixed clock)
+[+] Weeks 13–15 offer codes
+  ├── sixth attempt in an hour refused            [GAP → carried] R5-3
+  ├── free period ends with no payment method     [GAP → carried] R4-2 (fixed clock) [→E2E]
+  └── rating re-run applies credit once           [GAP → carried] R4-3
+
+COVERAGE (plan level): 12 flows; 8 named before this review, 4 gaps carried in as required proof
+GAPS: 4 found, 4 carried forward (no new policy, no question needed)
+```
+
+Value cards for the carried tests are in the Test Plan artifact. Tests made obsolete by this plan: none (no tests exist).
+
+Dispositions: 4 gaps carried forward into 14 §4a as required proof of approved behaviour (FR-TA-096a, R5-3, R4-2, R4-3).
+
+### Section 4: Performance review
+
+No issues found. The one per-request risk the plan touches, free seats per floor and type on the seat map, is already one count query in the week 8–10 row (eng review 6 T6). PDF conversion runs one at a time in an isolated worker (eng review 6, R5-4); its throughput at launch scale is unknown and is measured in hardening. Performance budgets (NFR-PERF, including the seat map's NFR-PERF-07) stay in week 17 as the plan already had them.
+
+### Outside voice
+
+Codex outside review: not installed (`command -v codex` found nothing; `codex_reviews` unset). Native fallback: unavailable, because this session has no background-task output tool to run the bounded wait. Outside voice unavailable; no clean-review credit. Recorded as unavailable.
+
+### TODOS.md
+
+No TODO proposed: both findings with a remedy were accepted into the plan, and the two schedule risks are measured by the week-10 checkpoint.
+
+### NOT in scope
+
+- Rebalancing Dev A or Dev D: every lane is full in weeks 8–15, so moving work would only move the overload; the week-10 checkpoint measures it instead.
+- Re-opening the app and module layout: settled by D1 and by earlier eng reviews.
+- Pack files 03, 06, 07 and 10 still describe v0.4 (eng review 6 T5): documentation, not schedule; still open there.
+
+### What already exists
+
+The week-4 checkpoint and the re-plan after sprint 3 (R3-P1) are reused as the model for the week-10 checkpoint. The test requirements reuse eng review 6 (T1–T3, T6) and Design Review 4 (T1–T4) instead of restating them. The four new lanes reuse the 14 §2 team split.
+
+### Diagram: schedule with checkpoints
+
+```
+wk 1   2   3   4 | 5   6   7 | 8   9   10 | 11  12 | 13  14  15 | 16 | 17 | 18 19 | 20 21 | 22 23
+   core, admin,   |  money,   | seat maps  | front  | billing +  | SA | FF | hard- | first | launch
+   booking app    |  website  | floors,    | desk,  | offer      | +  |    | ening | 3–5   | 10
+                  |  domains  | types, PDF | renew  | codes      | mkt|    |       | (codes)| live
+              ▲                        ▲
+         week-4 check            week-10 check (R7-1)
+         first paid booking      seat map on a real plan + lanes A and D on plan
+```
+
+### Failure modes
+
+| New path | Realistic failure | Test or handling | User sees |
+|---|---|---|---|
+| Week-10 checkpoint | Demo passes on seeded data while real plans fail | Checkpoint requires a real tenant floor plan (R7-1) | Owner sees the miss at the demo |
+| In-sprint screen states | A state is skipped under sprint pressure | Playwright empty and error cases per screen (R7-2, DR4 T2) | CI fails before merge |
+
+0 critical gaps.
+
+### Worktree parallelization strategy
+
+Unchanged from 14 §2 and eng review 6: four lanes by module (Dev A `api/`, Dev B `web/apps/tenant-admin`, Dev C `web/apps/booking-app` and `renderer`, Dev D `infra/`, billing modules, `super-admin`, `marketing`). Conflict flags from eng review 6 stand: booking-app is shared by weeks 11 and 12 work; tenant-admin by weeks 8–10 and 11. This review adds no new lane.
+
+### Implementation Tasks (eng review 7)
+
+- [ ] **T1 (P1, human: ~30min / CC: n/a)** — product owner — Confirm launch week 23 or set another (13 OQ42)
+  - Surfaced by: Reality row numbers — week 23 is [estimated] and unconfirmed
+  - Files: docs/requirements/13-risks-open-questions-decisions.md, docs/requirements/14-build-plan.md
+  - Verify: OQ42 records the owner's answer and date
+- [ ] **T2 (P2, human: ~1h / CC: n/a)** — build plan — Hold the week-10 checkpoint demo and record the result
+  - Surfaced by: Section 1 — R7-1
+  - Files: docs/requirements/14-build-plan.md
+  - Verify: the week-10 demo shows a published two-floor, two-type map traced over a real plan and a customer seat booking in staging
+- [ ] **T3 (P2, human: ~0.5 day per screen / CC: ~20min per screen)** — all v0.5 screens — Build DR4-3A states in each story's sprint
+  - Surfaced by: Section 2 — R7-2
+  - Files: web/apps/tenant-admin, web/apps/booking-app, web/apps/super-admin (to be created)
+  - Verify: each v0.5 story's pull request includes Playwright empty and error cases
+- _No new tasks from Section 3 or Section 4: the carried tests belong to eng review 6 and Design Review 4 tasks._
+
+### Unresolved decisions
+
+None in this review.
+
+### Reality rows
+
+REALITY: premise-table finding unverified=3 (pace P-R2-4, v0.5 effort of about 11 developer-weeks, Razorpay approval by week 18) docs/requirements/14-build-plan.md:5
+REALITY: already-done pass origin/main is at f837e36, the plan under review; no later commit touches 14 docs/requirements/14-build-plan.md:3
+REALITY: surface-check pass no CLI or route is named; the 8 v0.5 story IDs exist in 05 (lines 151, 157, 163, 230, 276, 282, 288, 396) docs/requirements/05-user-stories.md:151
+REALITY: binding-decisions pass no branch decision logged; the owner's 2026-11-11 no-cut rule, R3-P1 week-4 checkpoint and eng review 6 decisions are honoured docs/requirements/14-build-plan.md:97
+REALITY: numbers finding 11 developer-weeks and week 23 are [estimated]; §4a split sums to 10.75 [measured: arithmetic of 14 §4a]; Dev A weeks 8–10 about 4.5 developer-weeks in 3 weeks [estimated] docs/requirements/14-build-plan.md:76
+REALITY: deferred-asks pass CEO review 4 T1 asked every v0.5 story to appear in a sprint row; all 8 do docs/requirements/14-build-plan.md:54
+REALITY: pr-count pass no .gstack/ship-policy.json; default one PR per wave; this is one documentation change docs/requirements/14-build-plan.md:1
+
+### Completion summary (eng review 7)
+
+- Step 0: Scope Challenge — scope accepted as-is (original arrangement, D1)
+- Reality rows: 7/7 applicable rows emitted, 3 unverified premises
+- Architecture Review: 3 issues found
+- Code Quality Review: 1 issue found
+- Test Review: diagram produced, 4 gaps identified
+- Performance Review: 0 issues found
+- NOT in scope: written
+- What already exists: written
+- TODOS.md updates: 0 items proposed to user
+- Failure modes: 0 critical gaps flagged
+- Unresolved decisions: 0 in this review
+- Outside voice: codex, unavailable (CLI not installed; native fallback unavailable in this session)
+- Parallelization: 4 lanes, 4 parallel / 0 sequential (unchanged)
+- Lake Score: 1/1 = answers picking a 10/10 option / answers scored for Completeness (D3)
+
 ## GSTACK REVIEW REPORT
 
 | Review | Trigger | Why | Runs | Status | Findings |
 |--------|---------|-----|------|--------|----------|
 | CEO Review | `/plan-ceo-review` | Scope & strategy | 4 | CLEAR | mode: HOLD_SCOPE, 0 critical gaps (review 4, pack v0.5: renewal hold, free tenants without a payment method, message credit) |
-| Outside Review | Codex (`/plan-ceo-review`, `/plan-eng-review` outside voices) | Independent 2nd opinion | 5 logged (earlier runs recorded in this document) | unavailable | CLI not installed; no completed external review. Design outside voices for Design Review 4: declined by the owner |
-| Eng Review | `/plan-eng-review` | Architecture & tests (required) | 8 | ISSUES OPEN | 20 issues, 0 critical gaps (eng review 6 of pack v0.5: no new jobs, type first for any seat, offer codes on Billing only, PDF plans in an isolated worker; tasks T1–T6; all findings resolved or mapped to tasks) |
+| Outside Review | Codex (`/plan-ceo-review`, `/plan-eng-review` outside voices) | Independent 2nd opinion | 6 (5 earlier runs recorded in this document, 1 logged 2026-11-30) | unavailable | CLI not installed; no completed external review. Eng review 7: native fallback also unavailable in that session. Design outside voices for Design Review 4: declined by the owner |
+| Eng Review | `/plan-eng-review` | Architecture & tests (required) | 9 | ISSUES OPEN | 8 issues, 0 critical gaps (eng review 7 of build plan 14 after the v0.5 re-estimate: week-10 checkpoint R7-1, v0.5 screen states built in-sprint R7-2, 4 test gaps carried in as required proof, Dev A and Dev D lanes flagged as schedule risks; tasks T1–T3) |
 | Design Review | `/plan-design-review` | UI/UX gaps | 4 | ISSUES OPEN | score: 3/10 → 3/10, 7 decisions (Design Review 4 of the v0.5 screens: DR4-1A to DR4-7A; five of six passes at 8+; Pass 5 waits for DESIGN.md in Sprint 0) |
 | DX Review | `/plan-devex-review` | Developer experience gaps | 0 | — | — |
 
-- **OUTSIDE COVERAGE:** codex, plan-review phase (CEO review 4, eng review 6), unavailable: CLI not installed. Design phase (Design Review 4): skipped at the owner's choice; no outside or native design voice ran.
-- **VERDICT:** CEO CLEARED. Eng review 6 and Design Review 4 cover v0.5: findings resolved and mapped to tasks, status ISSUES OPEN until built and until DESIGN.md exists (eng review required).
+- **OUTSIDE COVERAGE:** codex, plan-review phase (CEO review 4, eng reviews 6 and 7), unavailable: CLI not installed; eng review 7 native fallback unavailable. Design phase (Design Review 4): skipped at the owner's choice.
+- **VERDICT:** CEO CLEARED. Eng review 7 accepted both remedies (R7-1, R7-2) and mapped the rest to tasks; status ISSUES OPEN until built, the owner confirms week 23 (OQ42) and DESIGN.md exists (eng review required).
 
 NO UNRESOLVED DECISIONS
