@@ -11,7 +11,7 @@
 | Requirements pack (13 deliverables + start-here) | `docs/requirements/` (index: `docs/requirements/README.md`) |
 | Original brief from the product owner (verbatim) + later clarifications | `docs/original-brief.md` |
 | Requirements pack commit | `c030982` "Add initial documentation for Cowos requirements pack". Includes the promo-code and "0% commission" clarifications |
-| Approved design doc + all review results (office-hours, eng x3, design, CEO) | `docs/designs/cowos-platform-v1.md`; deferred work in `TODOS.md` |
+| Approved design doc + all review results (office-hours, 6 eng, 4 design, 4 CEO; latest on 2026-11-11 for v0.5) | `docs/designs/cowos-platform-v1.md`; deferred work in `TODOS.md` |
 | This handoff note | `docs/HANDOFF.md` (committed together with `docs/original-brief.md` and `CLAUDE.md` in the handoff commit) |
 | Context file Claude Code loads automatically | `CLAUDE.md` at the repo root (points here) |
 
@@ -39,7 +39,7 @@ Nothing else is needed from the previous machine. The `.claude/worktrees/...` fo
 
 ## 3. What is NOT decided yet
 
-**Revision 2 (2026-11-04, product owner):** tenants choose a **Fixed plan** (flat monthly fee, unlimited server usage, messages within a monthly fair-use allowance, then wallet) or a **Usage plan** (no fee, metered slabs as below); switching applies from the next 1st (Pricing Rule #12). Owners build a **grid seat map** of their space (templates, paint desks, cabins and rooms, auto labels) and customers **pick a seat like a movie ticket** (Rule #13, pack 00 §C13). Both are launch scope; the owner wants every app finished before selling, as fast as possible. The build plan for a small team using Claude Code is `docs/requirements/14-build-plan.md`, launch target **week 20** [estimated]. The pack is v0.4. Revision 2 has not been through the CEO, design or eng reviews.
+**Revision 2 (2026-11-04, product owner):** tenants choose a **Fixed plan** (flat monthly fee, unlimited server usage, messages within a monthly fair-use allowance, then wallet) or a **Usage plan** (no fee, metered slabs as below); switching applies from the next 1st (Pricing Rule #12). Owners build a **grid seat map** of their space (templates, paint desks, cabins and rooms, auto labels) and customers **pick a seat like a movie ticket** (Rule #13, pack 00 §C13). Both are launch scope; the owner wants every app finished before selling, as fast as possible. The build plan for a small team using Claude Code is `docs/requirements/14-build-plan.md`, launch target **week 20** [estimated]. Revision 2 was reviewed on 2026-11-05 (CEO review 3, eng review 5, Design Review 3; see §4).
 
 **Conversational assistants (2026-11-11, product owner):** each app gets its own chat assistant that collects a form's details and opens the real form prefilled for review and submit; forms stay as they are. Recorded in the pack as an after-launch feature (00 §C14, SRS §9 FR-AI, stories E14). Not in the build plan, not reviewed. Open: when it ships, who pays for the AI usage, the forms per app, and privacy (13 OQ37–OQ41).
 
@@ -49,7 +49,7 @@ The other decisions in `docs/requirements/13-risks-open-questions-decisions.md` 
 
 Open questions OQ1–OQ15 in the same file are also unanswered. The pack uses the default assumptions listed there.
 
-**Pack v0.5 (2026-11-11):** five requested changes were added to the pack as C15 to C19 in `00-start-here.md`: (1) floors, an uploaded floor plan to trace over, seat types and prices by seat type or unit; (2) renew or extend and "booking ending" alerts (cancel and reschedule were already there); (3) a tenant-managed amenity list; (4) check-in by QR or 6-digit code inside a window the tenant sets; (5) SSPL offer codes that make Cowos free for the first 3 to 5 tenants. None has been through a review, the design doc is only annotated, and the build plan has not been re-estimated (13 R35, OQ42 to OQ49).
+**Pack v0.5 (2026-11-11):** five requested changes were added to the pack as C15 to C19 in `00-start-here.md`: (1) floors, an uploaded floor plan to trace over, seat types and prices by seat type or unit; (2) renew or extend and "booking ending" alerts (cancel and reschedule were already there); (3) a tenant-managed amenity list; (4) check-in by QR or 6-digit code inside a window the tenant sets; (5) SSPL offer codes that make Cowos free for the first 3 to 5 tenants. They were reviewed on 2026-11-11 (CEO review 4, eng review 6, Design Review 4; see §4), but the build plan has not been re-estimated (13 R35, OQ42).
 
 ## 4. Work in progress: strategy review (stopped mid-way)
 
@@ -77,6 +77,12 @@ Exact position:
 | `/plan-eng-review` re-review 3 | Done 2026-11-04: one SlabCalculator for bill, estimate and wallet; request units read only from CloudFront logs (page views + booking-app API calls on tenant hosts; admin traffic not billed); only successful responses billed; wallet credit for undelivered messages the provider didn't charge. Tasks E3T1-E3T6 |
 | `/plan-design-review` 2 (billing UI) | Done 2026-11-04: billing page leads with a status line; pricing page leads with sample bills; full billing/wallet states; wallet runway alert; GST added on top of wallet top-ups (CA to confirm); rate card drafts, impact preview and typed publish; cost view leads with margin; phone layouts; the first design review's 6 gaps settled. Tasks DR2T1-DR2T7. Score 4 → 5/10 overall; it reaches 8+ once DESIGN.md exists (Sprint 0) |
 | `/plan-eng-review` re-review 4 | Done 2026-11-04: no new services for the design additions; manual refunds only after a final gateway failure (no double refunds); sign-in code emails always sent even past the wallet limit (SSPL absorbs the tiny cost). Tasks E4T1-E4T3 |
+| `/plan-ceo-review` 3 on revision 2 (SCOPE REDUCTION) | Done 2026-11-05: both plans kept at launch; cost view, rate card drafts, Today on the map, "Seat us together" and the business dashboard moved after launch; auto-assign seats on map publish; week-4 checkpoint (R3-C1 to R3-P1) |
+| `/plan-eng-review` 5 on revision 2 | Done 2026-11-05: one SeatMap table (no SeatMapVersion), TenantStateHistory for billable days, one capacity source per product (D1 to D3, applied in 04 and 09; the design doc has no section of its own for this review) |
+| `/plan-design-review` 3 on revision 2 screens | Done 2026-11-05: plan choice, pricing page, seat map builder (works on phones), seat picker, Change seat (DR3 decisions) |
+| `/plan-ceo-review` 4 on v0.5 (HOLD SCOPE) | Done 2026-11-11: renewal hold until a tenant deadline, no payment method on a 100% offer code, monthly message credit on codes (R4-1 to R4-3) |
+| `/plan-eng-review` 6 on v0.5 | Done 2026-11-11: no new jobs or services; seat type first for "Any available seat"; offer codes on the Billing page only; PDF floor plans in an isolated worker (R5-2 to R5-4, tasks T1-T6) |
+| `/plan-design-review` 4 on v0.5 screens | Done 2026-11-11: DR4-1A to DR4-7A; five of six passes at 8+, the design-system pass waits for DESIGN.md |
 
 ### 4.5 Outcomes on 2026-11-02 (superseding 4.4; premise 4 and 5 and the pilot rules were revised on 2026-11-04, see §3)
 
@@ -124,7 +130,7 @@ Exact position:
    git clone https://github.com/mathsyagiri-scrimpify/Cowos.git
    ```
 2. Claude Code loads `CLAUDE.md` automatically, which points it here. To be explicit, ask it to read `docs/HANDOFF.md`, `docs/original-brief.md` and `docs/requirements/00-start-here.md`.
-3. The pack (v0.4) and the design doc match the 2026-11-04 revision 2 (two plans + seat maps). **Before launch the product owner sets the Fixed plan fee and message allowances (OQ35) and the slab boundaries and prices** for each meter in the rate card. Seat map limits (10 maps per location, 40 × 60 cells) are OQ36. Open questions: bot traffic in request units, what stops when a wallet hits the −₹500 floor, notice period before a rate change, availability target and deploy downtime for the single app server, BR-05 paid assisted onboarding (OQ12), the OQ3 refund default, dedicated-cell charging, a custom-domain limit, the metering details in pack OQ26–OQ34 (rounding, trial usage, late logs, ₹0 invoices, GST on wallet top-ups, log retention). Revision 2 still needs the reviews (suggested: `/plan-eng-review` on plans and seat maps, `/plan-design-review` on the seat map builder and picker). **Start building with `14-build-plan.md`, Sprint 0.**
+3. The pack (v0.5) and the design doc match revision 2 (two plans + seat maps) and the v0.5 additions, and both have been reviewed (§4). **Before launch the product owner sets the Fixed plan fee and message allowances (OQ35) and the slab boundaries and prices** for each meter in the rate card. Seat map limits (10 maps per location, 40 × 60 cells) are OQ36. Open questions: bot traffic in request units, what stops when a wallet hits the −₹500 floor, notice period before a rate change, availability target and deploy downtime for the single app server, BR-05 paid assisted onboarding (OQ12), the OQ3 refund default, dedicated-cell charging, a custom-domain limit, the metering details in pack OQ26–OQ34 (rounding, trial usage, late logs, ₹0 invoices, GST on wallet top-ups, log retention). Re-estimate `14-build-plan.md` with the v0.5 stories first (13 R35), then **start building with Sprint 0.**
 4. Get the product owner's answers on decisions D1–D6 (`13-risks-open-questions-decisions.md`), then update the decision log status column.
 5. Start the long-lead approvals as soon as D3/D4 are decided: Razorpay Partner application, TRAI DLT registration, WhatsApp templates, SES production access, buying domains.
 
