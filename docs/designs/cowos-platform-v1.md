@@ -1293,13 +1293,13 @@ Remaining Pass 4 gaps: product page and My bookings layout, litmus 2/6/7 (visual
 
 ### Pass 5: Design system (1/10 → 6/10)
 
-**22A DESIGN.md in Sprint 0.** Run /design-consultation during Sprint 0 to produce DESIGN.md with the platform UI type scale, spacing scale, colour roles and component vocabulary (shadcn/ui on Radix) for Tenant Admin, Super Admin and the booking app, plus the contract every tenant theme must meet (tokens, 3A first-screen rules, 16A booking shell). It is a Sprint-0 exit criterion with a named owner, alongside the 2 theme designs.
+**22A DESIGN.md in Sprint 0.** Run /design-consultation during Sprint 0 to produce DESIGN.md with the platform UI type scale, spacing scale, colour roles and component vocabulary (shadcn/ui on Radix) for Tenant Admin, Super Admin and the booking app, plus the contract every tenant theme must meet (tokens, 3A first-screen rules, 16A booking shell). It is a Sprint-0 exit criterion with a named owner, alongside the 2 theme designs. *(Done 2026-11-30, before Sprint 0: `DESIGN.md` at the repo root, written with /design-consultation.)*
 
 **23A Colour roles (FR-TA-022).** From each owner colour, derive roles in OKLCH for light and dark mode: primary, primary-hover, primary-pressed, tint (backgrounds), border, link, focus ring, text-on-primary. Check every role in both modes (4.5:1 text, 3:1 UI components). A failing role adjusts lightness automatically and the owner sees a before/after. Selection colour, caret, scrollbars and focus rings use the derived palette.
 
 **24A Four named theme directions (FR-TA-020, risk R16).** Loft (warehouse/industrial, bold condensed display), Metro (tech-park corporate, crisp sans, dense), Courtyard (calm, plant-filled, generous spacing, warm humanist type), Campus (startup/community, energetic, photo-led). Each has its own type pair, hero style (scrim or split, 18A) and density. The brief rules out the cream-serif, black-neon and broadsheet-hairline looks. Validate with 3 pilot owners before building themes 3–4.
 
-**25A Fonts (FR-TA-022, NFR-PERF-03).** Each theme ships 2 named font pairs chosen in DESIGN.md (no Inter, Roboto, Arial or system as the display face). Every pair has a matching Noto or Anek family for Telugu and Devanagari, loaded only when the page contains that script. Self-hosted WOFF2, Latin subset by default, `font-display: swap`; fonts count against the 300 KB page budget.
+**25A Fonts (FR-TA-022, NFR-PERF-03).** Each theme ships 2 named font pairs chosen in DESIGN.md (no Inter, Roboto, Arial or system as the display face). Every pair has a matching Noto or Anek family for Telugu and Devanagari, loaded only when the page contains that script. Self-hosted WOFF2, Latin subset by default, `font-display: swap`; fonts count against the 300 KB page budget. *(Refined 2026-11-30 in DESIGN.md: subsets are basic Latin plus U+20B9, because Google Fonts serves the ₹ sign in latin-ext and a Latin-only subset would draw ₹ from a fallback font. The Loft and Metro pairs are named there.)*
 
 Remaining Pass 5 gaps: DESIGN.md itself (concrete type and spacing scales, component list) is Sprint-0 work, not yet written.
 
@@ -1342,7 +1342,7 @@ No DESIGN.md, components or UI code. Reuse what the pack already names: shadcn/u
 Synthesized from this review's findings. Each task derives from a specific
 finding above. Run with Claude Code or Codex; checkbox as you ship.
 
-- [ ] **DT1 (P1, human: ~1 week / CC: ~1 day)** — design system — Write DESIGN.md in Sprint 0 via /design-consultation
+- [x] **DT1 (P1, human: ~1 week / CC: ~1 day)** — design system — Write DESIGN.md in Sprint 0 via /design-consultation *(done 2026-11-30)*
   - Surfaced by: Pass 5 — 22A, 23A, 25A; Pass 7 — 29A, 30A
   - Files: DESIGN.md, web/packages/ui
   - Verify: DESIGN.md has type scale, spacing scale, colour roles (light/dark), component list, copy rules, badge spec; Sprint-0 exit check
@@ -4743,7 +4743,7 @@ finding above. Run with Claude Code or Codex; checkbox as you ship.
   - Surfaced by: Pass 1 and 4 — DR3-1A, DR3-9A
   - Files: web/apps/marketing
   - Verify: no plan cards; cheaper cell marked per row; "unlimited" never stands alone (copy check)
-- [ ] **DT9 (P1, human: ~2h / CC: ~10min)** — Design system — Seat-state tokens with icons in DESIGN.md
+- [x] **DT9 (P1, human: ~2h / CC: ~10min)** — Design system — Seat-state tokens with icons in DESIGN.md *(done 2026-11-30: 3.4:1 light, 3.9:1 dark for booked; free and picked higher)*
   - Surfaced by: Pass 5 — DR3-10A
   - Files: DESIGN.md (Sprint 0), web/packages/ui
   - Verify: 3:1 contrast for each state against the seat background in light and dark mode; icons present
@@ -5508,7 +5508,7 @@ Seat state tokens with icons (DR3-10A), seat picker with sticky bar and list vie
   - Surfaced by: Pass 6 — gesture conflict on phones; no check-in screen design
   - Files: to be determined (web/apps/tenant-admin)
   - Verify: at 390 pixels the line-up step shows the larger-screen message; a typed 6-digit code submits on the sixth digit and shows a full-screen result
-- [ ] **T5 (P2, human: ~0.5 day / CC: n/a)** — DESIGN.md — Add tokens for partition edges, floor tabs, type chips and check-in results when DESIGN.md is written
+- [x] **T5 (P2, human: ~0.5 day / CC: n/a)** — DESIGN.md — Add tokens for partition edges, floor tabs, type chips and check-in results when DESIGN.md is written *(done 2026-11-30: `partition`, `floor-tab-selected`, `type-chip`, `checkin-result-ok` and `checkin-result-no`)*
   - Surfaced by: Pass 5 — no design system yet
   - Files: DESIGN.md (to be created in Sprint 0)
   - Verify: each new component cites a token
@@ -5769,10 +5769,10 @@ REALITY: pr-count pass no .gstack/ship-policy.json; default one PR per wave; thi
 | CEO Review | `/plan-ceo-review` | Scope & strategy | 4 | CLEAR | mode: HOLD_SCOPE, 0 critical gaps (review 4, pack v0.5: renewal hold, free tenants without a payment method, message credit) |
 | Outside Review | Codex (`/plan-ceo-review`, `/plan-eng-review` outside voices) | Independent 2nd opinion | 6 (5 earlier runs recorded in this document, 1 logged 2026-11-30) | unavailable | CLI not installed; no completed external review. Eng review 7: native fallback also unavailable in that session. Design outside voices for Design Review 4: declined by the owner |
 | Eng Review | `/plan-eng-review` | Architecture & tests (required) | 9 | ISSUES OPEN | 8 issues, 0 critical gaps (eng review 7 of build plan 14 after the v0.5 re-estimate: week-10 checkpoint R7-1, v0.5 screen states built in-sprint R7-2, 4 test gaps carried in as required proof, Dev A and Dev D lanes flagged as schedule risks; tasks T1–T3) |
-| Design Review | `/plan-design-review` | UI/UX gaps | 4 | ISSUES OPEN | score: 3/10 → 3/10, 7 decisions (Design Review 4 of the v0.5 screens: DR4-1A to DR4-7A; five of six passes at 8+; Pass 5 waits for DESIGN.md in Sprint 0) |
+| Design Review | `/plan-design-review` | UI/UX gaps | 4 | ISSUES OPEN | score: 3/10 → 3/10, 7 decisions (Design Review 4 of the v0.5 screens: DR4-1A to DR4-7A; five of six passes at 8+; Pass 5 waited for DESIGN.md, written 2026-11-30 and not yet re-rated) |
 | DX Review | `/plan-devex-review` | Developer experience gaps | 0 | — | — |
 
 - **OUTSIDE COVERAGE:** codex, plan-review phase (CEO review 4, eng reviews 6 and 7), unavailable: CLI not installed; eng review 7 native fallback unavailable. Design phase (Design Review 4): skipped at the owner's choice.
-- **VERDICT:** CEO CLEARED. Eng review 7 accepted both remedies (R7-1, R7-2) and mapped the rest to tasks; status ISSUES OPEN until built, the owner confirms week 23 (OQ42) and DESIGN.md exists (eng review required).
+- **VERDICT:** CEO CLEARED. Eng review 7 accepted both remedies (R7-1, R7-2) and mapped the rest to tasks; status ISSUES OPEN until it is built and the owner confirms week 23 (OQ42) (eng review required). DESIGN.md exists since 2026-11-30 (/design-consultation); the Design Review Pass 5 score has not been re-rated against it.
 
 NO UNRESOLVED DECISIONS

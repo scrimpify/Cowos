@@ -21,7 +21,7 @@ The product owner wants every app finished before Cowos is sold to tenants, and 
 | Dev B, admin frontend | Tenant Admin: wizard, inventory, site builder, seat map builder, front desk | `web/apps/tenant-admin` |
 | Dev C, customer frontend | Booking app, tenant website renderer and 2 themes, seat picker | `web/apps/booking-app`, `web/apps/renderer`, `web/packages/themes` |
 | Dev D, platform and billing | Infrastructure, CI/CD, notifications, wallet, both plans and rating, Super Admin, marketing site | `infra/`, `api/` billing modules, `web/apps/super-admin`, `web/apps/marketing` |
-| Designer (part-time) | DESIGN.md tokens, 2 launch themes, seat map builder and picker screens, ahead of the sprint that builds them | Figma |
+| Designer (part-time) | 2 launch themes, seat map builder and picker screens, built on `DESIGN.md` (written 2026-11-30), ahead of the sprint that builds them | Figma |
 | Product owner | Accepts stories, sets prices (OQ35, OQ21), recruits the first tenants, chases approvals | |
 
 Every developer uses Claude Code. QA is part of every story (tests written first, end-to-end flows in Playwright); the owner and the first tenants do the hands-on testing.
@@ -91,7 +91,7 @@ Definition of done for each v0.5 story (§8) also covers: the screen's loading, 
 | TRAI DLT registration and SMS templates (the "booking ending" alert template included) | Week 1 | Week 9 (test), week 20 (live) | Dev D |
 | WhatsApp Business templates (the "booking ending" alert template included) | Week 2 | Week 9 (test), week 20 (live) | Dev D |
 | SES production access | Week 2 | Week 4 | Dev D |
-| Designs: DESIGN.md, 2 themes, seat map screens | Week 1 | Weeks 2, 6 and 8 | Designer |
+| Designs: 2 themes, seat map screens (DESIGN.md done 2026-11-30) | Week 1 | Weeks 6 and 8 | Designer |
 | Designs for the v0.5 screens: floor tabs, type chips, line-up step, check-in screen, renewals, offer code (DR4 tokens) | Week 4 | Weeks 8 (seat map), 11 (check-in), 12 (renewals) and 13 (offer code) | Designer |
 | 3 to 5 real floor plans from candidate tenants, traced by hand onto a grid (CEO review 4 T5) | Week 2 | Week 8 | Product owner |
 | PDF library chosen and its licence recorded in 11 (eng review 6 T3) | Week 6 | Week 10 | Dev D |
