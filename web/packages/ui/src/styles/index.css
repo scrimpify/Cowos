@@ -1,0 +1,32 @@
+/* The Cowos platform look (DESIGN.md). Apps import this after "tailwindcss". */
+@import "@fontsource-variable/public-sans";
+@import "@fontsource-variable/archivo/standard.css";
+@import "@fontsource-variable/jetbrains-mono";
+@import "./tokens.css";
+@import "./theme.css";
+
+@layer base {
+  html {
+    background: var(--ground);
+    color: var(--text);
+    font-family: var(--typeface-public-sans);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  body {
+    margin: 0;
+    background: var(--ground);
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0ms !important;
+      animation-duration: 0ms !important;
+    }
+  }
+}

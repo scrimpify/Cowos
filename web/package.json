@@ -1,0 +1,25 @@
+{
+  "name": "cowos-web",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.5.2",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm -r --filter \"./apps/*\" --filter \"./packages/*\" run build",
+    "typecheck": "pnpm -r run typecheck",
+    "lint": "eslint .",
+    "test": "pnpm -r --filter \"./packages/*\" --filter \"./apps/*\" run test",
+    "e2e": "pnpm --filter @cowos/e2e run e2e",
+    "api-client:generate": "pnpm --filter @cowos/api-client run generate"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "typescript": "catalog:",
+    "typescript-eslint": "^8.74.0"
+  }
+}

@@ -1,0 +1,17 @@
+#!/bin/bash
+# First boot of the app server: Docker, and the settings infra/app-server/deploy.sh reads.
+set -euo pipefail
+dnf install -y docker jq
+systemctl enable --now docker
+
+install -d -m 0755 /etc/cowos
+cat > /etc/cowos/env <<ENV
+COWOS_ENV=${environment}
+AWS_REGION=${region}
+ECR_REGISTRY=${ecr_registry}
+DB_HOST=${db_host}
+DB_PORT=${db_port}
+DB_NAME=${db_name}
+DB_SECRET_ARN=${db_secret_arn}
+ENV
+chmod 0644 /etc/cowos/env
