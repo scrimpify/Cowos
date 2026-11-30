@@ -14,7 +14,7 @@ v0.3 applies the product owner's revision of 2026-11-04 to the approved design d
 
 v0.4 applies revision 2 of the same day: two pricing plans, Fixed and Usage (Pricing Rule #12), and grid seat maps that owners build and customers pick seats from, at launch (Rule #13, change C13). It adds a build plan for a small team using Claude Code (14), with a launch target of week 20 [estimated]. Revision 2 was reviewed on 2026-11-05 (CEO review 3, eng review 5, Design Review 3 in the design doc).
 
-v0.5 (2026-11-11) adds five requested changes, C15 to C19 in section 2: floors with an uploaded floor plan to trace over and prices by seat type; renewals and "booking ending" alerts; a tenant-managed amenity list; check-in by QR or code inside a configurable window; and SSPL offer codes that make Cowos free for the first 3 to 5 tenants. They were reviewed on 2026-11-11 (CEO review 4, eng review 6, Design Review 4 in the design doc), but none is scheduled in the build plan yet (14 §4, 13 OQ42). Decided 2026-11-11: Cowos launches only when all the features are complete, so all five are launch scope and the launch date follows the re-estimated build plan, not week 20.
+v0.5 (2026-11-11) adds five requested changes, C15 to C19 in section 2: floors with an uploaded floor plan to trace over and prices by seat type; renewals and "booking ending" alerts; a tenant-managed amenity list; check-in by QR or code inside a configurable window; and SSPL offer codes that make Cowos free for the first 3 to 5 tenants. They were reviewed on 2026-11-11 (CEO review 4, eng review 6, Design Review 4 in the design doc), and the build plan was re-estimated for them on 2026-11-30 (14 §4a). Decided 2026-11-11: Cowos launches only when all the features are complete, so all five are launch scope and the launch date follows the re-estimated build plan: week 23 [estimated], up from week 20 (13 OQ42, owner to confirm).
 
 ---
 
@@ -249,7 +249,7 @@ Affects: 03 BRD §5, 04 SRS (FR-TA-068, FR-TA-068a–e, FR-TA-063, FR-TA-091, FR
 
 **Request (product owner, 2026-11-11):** every form should have two ways in. The form stays as it is. A chat assistant collects the same details in conversation, then opens the real form with them filled in; the person reviews, edits and submits there. Each app has its own assistant for its own forms (the marketing site for sign-up and onboarding, the booking app for bookings, and so on), not one shared assistant.
 
-**Status:** recorded as a requirement to be introduced after launch, on a date not yet set (13 OQ37). It is not in the week-20 build plan (14) and has not been reviewed. Who pays for the AI usage (13 OQ38), the exact forms per app (OQ39) and the privacy questions (OQ40, OQ41) are open.
+**Status:** recorded as a requirement to be introduced after launch, on a date not yet set (13 OQ37). It is not in the build plan (14) and has not been reviewed. Who pays for the AI usage (13 OQ38), the exact forms per app (OQ39) and the privacy questions (OQ40, OQ41) are open.
 
 Affects: 04 SRS §9 (FR-AI-001 to FR-AI-019), 05 stories (E14), 12 release plan §2, 13 (R32, R33, OQ37–OQ41).
 

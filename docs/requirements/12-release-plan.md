@@ -14,7 +14,7 @@
 
 There is no Billing release. Every tenant pays from the end of its trial, so metering, the rate card, rating, server invoices, the slab-priced wallet, collection, dunning, the 14-day trial, self-serve sign-up and the onboarding wizard ship at launch (Pricing Rules #3–#9). This reverses the CEO review's deferral (CEO-S1, CEO-S2) and adds back roughly 3 weeks of 1 BE + 1 FE and about 1.5 weeks of FE before launch [estimated, from the CEO review]. All tenant states (BRD §7.3) are in use from launch.
 
-**v0.4 (revision 2, 2026-11-04).** The product owner wants every app finished before selling to tenants, as fast as possible. Two additions are launch scope: the Fixed and Usage plans (Pricing Rule #12), which reuse the rate card, invoice and wallet already designed, and seat maps with seat picking (Rule #13, 00 §C13). The team is a small team using Claude Code: the sprint-by-sprint plan, build order of the apps and user stories per sprint are in **[14-build-plan.md](14-build-plan.md)**, with a launch target of **week 20** [estimated]. The milestone table in §3 is the full-team plan (launch week 28), kept for comparison.
+**v0.4 (revision 2, 2026-11-04).** The product owner wants every app finished before selling to tenants, as fast as possible. Two additions are launch scope: the Fixed and Usage plans (Pricing Rule #12), which reuse the rate card, invoice and wallet already designed, and seat maps with seat picking (Rule #13, 00 §C13). The team is a small team using Claude Code: the sprint-by-sprint plan, build order of the apps and user stories per sprint are in **[14-build-plan.md](14-build-plan.md)**, with a launch target of **week 23** [estimated] since the v0.5 re-estimate (week 20 before it). The milestone table in §3 is the full-team plan (launch week 28), kept for comparison.
 
 ## 2. Feature split
 
@@ -37,12 +37,12 @@ There is no Billing release. Every tenant pays from the end of its trial, so met
 | Reports | Dashboard KPIs, CSV exports | Revenue, occupancy heatmap, coupon, lead conversion, churn reports | Benchmarks across tenants (opt-in, anonymised) |
 | Platform/infra | Shared multi-tenant on one app server (EC2) running the API, admin portals, booking app, worker and renderer, with automatic instance recovery, an infrastructure-as-code rebuild path and health alarms; managed PostgreSQL (RDS) with backups and PITR; RLS; static sites on S3 + CloudFront; WAF; DR copy; usage metering pipeline (CloudFront standard logs, API request counts, daily storage snapshots); observability, CI/CD, pen test (Pricing Rule #11, D2) | Read replica for reporting, SQS for high-volume queues if needed | Dedicated cells, second pool, multi-region active-passive |
 | Conversational assistants (added 2026-11-11, 04 §9) | None. Forms only | One chat assistant per app (marketing site, booking app, Tenant Admin) that collects a form's details in conversation and opens the real form prefilled for review and submit (FR-AI-001 to FR-AI-019). Introduced after launch; the date is the product owner's call (13 OQ37) | More forms and languages, if used |
-| Added in v0.5 (2026-11-11, 00 §C15–C19; reviewed 2026-11-11, not yet scheduled in 14) | Floors, an uploaded floor plan to trace over, seat types with shapes and prices by seat type or unit (FR-TA-068g to 068k, FR-BA-013a); renew or extend and "booking ending" alerts (FR-BA-038, FR-BA-039, FR-TA-084, FR-TA-095a); tenant amenity list (FR-TA-072, FR-BA-047); check-in by QR or code inside a configurable window (FR-TA-083, FR-TA-096a, FR-BA-046); SSPL offer codes for the first 3 to 5 tenants (FR-SA-059, FR-TA-183) | Seat suggestions read from the uploaded plan, if testing on real plans supports it (FR-TA-068l, 13 OQ43) | |
+| Added in v0.5 (2026-11-11, 00 §C15–C19; reviewed 2026-11-11, scheduled in 14 §4 and §4a on 2026-11-30) | Floors, an uploaded floor plan to trace over, seat types with shapes and prices by seat type or unit (FR-TA-068g to 068k, FR-BA-013a); renew or extend and "booking ending" alerts (FR-BA-038, FR-BA-039, FR-TA-084, FR-TA-095a); tenant amenity list (FR-TA-072, FR-BA-047); check-in by QR or code inside a configurable window (FR-TA-083, FR-TA-096a, FR-BA-046); SSPL offer codes for the first 3 to 5 tenants (FR-SA-059, FR-TA-183) | Seat suggestions read from the uploaded plan, if testing on real plans supports it (FR-TA-068l, 13 OQ43) | |
 | Calendar | `.ics` + add-to-calendar links | Staff iCal feeds | Google/Outlook resource calendar push |
 
 ## 3. MVP milestone plan (indicative)
 
-This table is the full-team plan (2 BE, 2 FE, 1 DevOps, 1 QA). The plan the owner chose, a small team using Claude Code with launch at week 20, is [14-build-plan.md](14-build-plan.md).
+This table is the full-team plan (2 BE, 2 FE, 1 DevOps, 1 QA). The plan the owner chose, a small team using Claude Code with launch at week 23 [estimated] after v0.5, is [14-build-plan.md](14-build-plan.md).
 
 | Weeks | Milestone | Content |
 |-------|-----------|---------|
@@ -64,7 +64,7 @@ Recruiting the first tenants in the beachhead city runs in parallel with the bui
 
 ### 4.1 Production entry gate (Pricing Rule #1)
 
-Tenants go live on production (publishing and live payments) only after every item below passes. That is no earlier than week 18, and likely week 20, with the small-team build plan (14) [estimated].
+Tenants go live on production (publishing and live payments) only after every item below passes. That is no earlier than week 20, when the first 3 to 5 tenants go live, and the launch is week 23, with the small-team build plan (14) [estimated].
 
 - [ ] Cross-tenant isolation suite green for every endpoint; RLS enabled and forced on every tenant table
 - [ ] Third-party penetration test done; all critical/high findings fixed

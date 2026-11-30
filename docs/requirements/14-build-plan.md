@@ -1,8 +1,8 @@
 # 14 · Build Plan: order, sprints and user stories
 
-> Cowos requirements pack · v0.5 draft · 2026-11-04 · For a small team using Claude Code. Week numbers are estimates: re-plan after sprint 3, when the real pace is known.
+> Cowos requirements pack · v0.5 draft · 2026-11-04, re-estimated for v0.5 on 2026-11-30 · For a small team using Claude Code. Week numbers are estimates: re-plan after sprint 3, when the real pace is known.
 
-The product owner wants every app finished before Cowos is sold to tenants, and as soon as possible. This plan builds all six apps with **4 developers who use Claude Code to write most of the code**, a part-time designer, and the product owner accepting work every week. **Launch target: week 20** [estimated]; launch tenants are told "launching week 20–24". **Checkpoint at the end of week 4:** the first paid booking must be demoed end to end; if not, re-plan from the measured pace and the owner chooses between moving the date and cutting from §6 (CEO review 3, R3-P1). With 3 developers, expect about week 24. The full-team plan in 12 §3 (week 28) stays as the comparison.
+The product owner wants every app finished before Cowos is sold to tenants, and as soon as possible. This plan builds all six apps with **4 developers who use Claude Code to write most of the code**, a part-time designer, and the product owner accepting work every week. **Launch target: week 23** [estimated] (week 20 before the v0.5 additions, §4a); launch tenants are told "launching week 23–28". **Checkpoint at the end of week 4:** the first paid booking must be demoed end to end; if not, re-plan from the measured pace and the owner chooses between moving the date and cutting from §6 (CEO review 3, R3-P1). With 3 developers, expect about week 28. The full-team plan in 12 §3 (week 28, set before v0.5) stays as the comparison.
 
 ## 1. How we go fast
 
@@ -34,9 +34,9 @@ Every developer uses Claude Code. QA is part of every story (tests written first
 | 2 | **Tenant Admin** | The owner must set up a space before anyone can book; it then grows every sprint | 2 onward |
 | 3 | **Booking app** | It is the money path. Getting the first real booking and payment working early removes the biggest risk | 3–5 |
 | 4 | **Tenant website + 2 themes** | Shows the inventory that already exists; publishing and domains come right after | 6–7 |
-| 5 | **Seat maps** (builder in Tenant Admin, picker in the booking app) | Builds on products, units and holds from weeks 3–5 | 8–9 |
-| 6 | **SSPL billing** (Fixed and Usage plans) and **Super Admin** | No one pays SSPL until the trial ends, so billing can come later, but it must be finished before the first real tenants in week 17. The first-publish review queue is built earlier, in week 7 | 11–13 |
-| 7 | **Marketing site (cowos.in)** | Sign-up is built in week 2 as a simple page; the full site with the two-plan pricing page needs the rate card, so it comes last | 2, 13 |
+| 5 | **Seat maps** with floors, floor plans and seat types (builder in Tenant Admin, picker in the booking app) | Builds on products, units and holds from weeks 3–5 | 8–10 |
+| 6 | **SSPL billing** (Fixed and Usage plans, offer codes) and **Super Admin** | No one pays SSPL until the trial ends, so billing can come later, but it must be finished, offer codes included, before the first real tenants in week 20. The first-publish review queue is built earlier, in week 7 | 13–16 |
+| 7 | **Marketing site (cowos.in)** | Sign-up is built in week 2 as a simple page; the full site with the two-plan pricing page needs the rate card, so it comes last | 2, 16 |
 
 ## 4. Sprint plan
 
@@ -46,22 +46,38 @@ Stories are in `05-user-stories.md`; the FRs they cite are in `04`. "New" marks 
 |------|---------------------------|--------------|---------------|
 | 1 | **Sprint 0: foundations.** Empty apps deploy to staging on every merge | none (setup, §8) | A: .NET solution, modules, auth skeleton, tenant context + RLS. B and C: React app shells, shared UI package from DESIGN.md tokens, generated API client. D: Terraform (app server, RDS, S3 + CloudFront), CI/CD, isolation test harness, CloudFront multi-tenant spike |
 | 2 | **An owner can sign up and set up the business** | US-1.1, US-1.2, US-1.3, US-1.4; new: staff invite | A: sign-up, OTP, Trial state. B: wizard steps 1–4, home checklist. C: sign-up page on cowos.in, booking app shell. D: SES email, media pipeline, audit log |
-| 3 | **The owner can list what they sell** | US-4.1, US-4.2, US-4.3, US-4.4 | A: products, units, pools, prices, availability engine. B: inventory and policy screens. C: booking app home, product page, start-times list. D: holds with the exclusion constraint, demo inventory |
+| 3 | **The owner can list what they sell** | US-4.1, US-4.2, US-4.3, US-4.4 | A: products, units, pools, prices (one price lookup that every caller uses, unit then product; week 8 adds the seat-type level between them without touching callers, FR-TA-068j), availability engine. B: inventory and policy screens. C: booking app home, product page, start-times list. D: holds with the exclusion constraint, demo inventory |
 | 4 | **First paid booking end to end** (Razorpay test mode) | US-6.2, US-6.1, US-5.1; new: desk pass | A: OTP login, hold, Razorpay order, webhook. B: Razorpay connect screen. C: checkout, confirmation, desk pass. D: confirmation email, `.ics`, Playwright booking flow |
 | 5 | **The money is right** | US-5.2, US-5.3, US-5.4, US-8.1, US-8.3, US-8.4 | A: GST invoices, credit notes, refunds, reconciliation. B: payments and invoices screens, offline payment. C: My bookings, cancel and reschedule. D: invoice PDFs, idempotency tests |
 | 6 | **The owner's website** | US-2.1, US-2.2, US-2.3, US-2.4 | C: renderer, themes Loft and Metro, booking shells. B: section editors, branding with contrast check, device preview. A: site versions API. D: S3 publishing, CloudFront |
 | 7 | **Go live on the owner's own domain** | US-3.1, US-10.1, US-3.2, US-3.3, US-11.1 | B: publish checks, versions, rollback, domain screens. D: custom domains + SSL, review queue in Super Admin. A: publish pipeline, `data_seq`, edge sync. C: `book.<domain>` booking app |
-| 8–9 | **Seat maps** | US-4.6, US-4.7, US-4.9, US-6.4 | B: seat map builder (templates, paint, labels, assign, publish), "Change seat" on the booking. C: seat picker, list view. A: seat units in availability and holds, publish rules, auto-assign for older bookings (R3-A1), seat locks (R3-D1). Owner tests the builder with 3 real owners (R31) |
+| 8–10 | **Seat maps with floors and seat types** | US-4.6, US-4.7, US-4.9, US-6.4, US-4.10, US-4.11, US-6.5 | B: seat map builder (templates, paint, labels, assign, publish), floors, floor plan upload as a builder backdrop with the line-up step (tablet and desktop only, DR4-5A), seat types with partition shapes and prices, "Change seat" on the booking. C: seat picker with floor tabs, seat-type chips and "Continue with any <type>" (DR4-1A, DR4-2A), list view. A: seat units in availability and holds, publish rules, auto-assign for older bookings (R3-A1), seat locks (R3-D1), seat-type level in the price lookup, free seats per floor and type in one query (eng review 6 T6). Owner tests the builder with 3 real owners and their real floor plans (R31, CEO review 4 T5) |
 | 8–9 (parallel) | **Notifications and enquiries** | US-9.7, US-7.1, US-7.2, US-7.3; new: notification settings | D: SMS (DLT), WhatsApp, wallet with atomic debit, delivery log. A (week 9): Request to Book, tours, leads pipeline |
-| 10 | **Front desk, customers and offers** | US-8.2, US-4.5, US-6.3, US-12.1, US-12.2; new: dashboard | B: today view, QR check-in, customers and companies, promo codes, dashboard. C: coupon at checkout, privacy requests. A: exports, data requests. D: reminders and notification templates |
-| 11–12 | **SSPL billing with both plans** | US-9.1, US-9.8, US-9.9, US-9.6, US-9.2, US-9.3, US-9.4, US-10.7 | D: rate card with Fixed fee, allowances and slabs (plain editor with typed publish; drafts, diff and impact preview after launch, R3-C3), hold-and-alert for a missing plan period (R3-E1), metering jobs, rating on the 1st, server invoices. A: tenant states, dunning, Restricted and Suspended moves. B: plan choice at activation, billing page, plan switch, wallet page. C: Restricted and suspended pages in the themes |
-| 13 | **Super Admin and the marketing site** | US-10.2, US-10.3, US-10.5, US-10.6 | D: Super Admin tenant list, support grants, scorecard (cost view and business dashboard follow launch, R3-C2, R3-C5). C: cowos.in pages, two-plan pricing page, sample bills, demo form, help centre. A and B: gaps from earlier demos |
-| 14 | **Feature freeze: finish and polish** | Rejected or carried-over stories | Everyone: fix what the owner rejected; accessibility pass (axe + screen reader); performance budgets (NFR-PERF) |
-| 15–16 | **Hardening** | none (launch gate, 12 §4.1) | Isolation suite on every endpoint, external pen test and fixes, backup restore drill, app server recovery and rebuild test, CA review of invoices, counsel review of terms and policies |
-| 17–18 | **First 3–5 real tenants on production** | none | Owners sign up themselves, draw seat maps, take real bookings; the team fixes what they hit within a day |
-| 19–20 | **Launch: 10 tenants live** | none | Launch checklist (12 §4.2) |
+| 10 (parallel) | **Safe PDF floor plans** | part of US-4.10 | D: first page of an uploaded PDF converted in an isolated worker with time and memory limits, one at a time, 10 MB cap (eng review 6 T3, R5-4); plan files kept private |
+| 11 | **Front desk, check-in, customers and offers** | US-8.2, US-4.5, US-6.3, US-12.1, US-12.2, US-8.7, US-4.12; new: dashboard | B: today view, check-in screen for QR and 6-digit code (DR4-6A), check-in window setting, customers and companies, promo codes, dashboard, amenity list. C: coupon at checkout, code on the desk pass, amenities in the booking app, privacy requests. A: one check-in validator with the window and one list of refusal reasons for QR and code (FR-TA-096a), exports, data requests. D: reminders and notification templates |
+| 12 | **Renewals and ending alerts** | US-8.5, US-8.6 | A: renewal hold as an allocation under the booking exclusion constraint, released by the hold-expiry job (eng review 6 T1, R4-1), renew at the current price through checkout. C: renew from the alert and the booking, Renew-by line on the booking, detail and pass (DR4-4A). B: staff renew for a customer (FR-TA-095a), renewal deadline setting per product. D: ending alerts from the reminder job every 5 minutes or less, with a lag alarm (eng review 6 T2) |
+| 13–15 | **SSPL billing with both plans and offer codes** | US-9.1, US-9.8, US-9.9, US-9.6, US-9.2, US-9.3, US-9.4, US-10.7, US-10.9 | D: rate card with Fixed fee, allowances and slabs (plain editor with typed publish; drafts, diff and impact preview after launch, R3-C3), hold-and-alert for a missing plan period (R3-E1), metering jobs, rating on the 1st, server invoices, offer codes in Super Admin with the discount line and monthly message credit inside the rating run (R4-3). A: tenant states, dunning, Restricted and Suspended moves, Active with no payment method on a 100% code and the reminders before it ends (R4-2). B: plan choice at activation, billing page, plan switch, wallet page, offer code field on the Billing page (5 tries per hour, R5-3). C: Restricted and suspended pages in the themes |
+| 16 | **Super Admin and the marketing site** | US-10.2, US-10.3, US-10.5, US-10.6 | D: Super Admin tenant list, support grants, scorecard (cost view and business dashboard follow launch, R3-C2, R3-C5). C: cowos.in pages, two-plan pricing page, sample bills, demo form, help centre. A and B: gaps from earlier demos |
+| 17 | **Feature freeze: finish and polish** | Rejected or carried-over stories | Everyone: fix what the owner rejected; screen states for the v0.5 screens (DR4-3A); accessibility pass (axe + screen reader); performance budgets (NFR-PERF) |
+| 18–19 | **Hardening** | none (launch gate, 12 §4.1) | Isolation suite on every endpoint, external pen test and fixes (the PDF worker included), backup restore drill, app server recovery and rebuild test, CA review of invoices (a ₹0 invoice with a discount line included, eng review 6 T4), counsel review of terms and policies |
+| 20–21 | **First 3–5 real tenants on production** | none | Owners sign up themselves on SSPL offer codes, draw seat maps, take real bookings; the team fixes what they hit within a day |
+| 22–23 | **Launch: 10 tenants live** | none | Launch checklist (12 §4.2) |
 
-**v0.5 additions are not in this plan yet (2026-11-11).** Five changes were added to the pack after this plan was written (00 §C15 to C19): floors, the uploaded floor plan and seat-type prices; renewals and ending alerts; the amenity list; check-in by code inside a window; and SSPL offer codes. Their stories are US-4.10, US-4.11, US-4.12, US-6.5, US-8.5, US-8.6, US-8.7 and US-10.9. They have not been estimated or given a sprint, so the week-20 target above predates them (13 R35, OQ42). Decided 2026-11-11: Cowos launches only when all the features are complete, so these are launch scope and the launch week moves out by however long they take; this plan needs re-estimating before a new date is quoted. The natural homes are weeks 8–9 for the layout work, week 10 for check-in and amenities, weeks 11–12 for offer codes, and a new slice for renewals. The offer codes must work before weeks 17–18, when the first 3 to 5 tenants go live.
+### 4a. What v0.5 added (re-estimated 2026-11-30)
+
+The five v0.5 changes (00 §C15 to C19) are launch scope: the product owner decided on 2026-11-11 that Cowos launches only when every feature is complete, so none of them is on the cut list in §6. Effort comes from CEO review 4 (0I) plus the isolated PDF worker added by eng review 6 [estimated; re-measure after sprint 3]:
+
+| Change | Stories | Developer-weeks [estimated] | A | B | C | D | Sprint |
+|--------|---------|:-:|:-:|:-:|:-:|:-:|--------|
+| C15 floors, floor plan, seat types and prices | US-4.10, US-4.11, US-6.5 | about 5 | 1.5 | 2 | 1.5 | | 8–10 |
+| C15 safe PDF conversion (eng review 6 T3) | part of US-4.10 | about 1 | | | | 1 | 10 |
+| C16 renewals, renewal hold, ending alerts | US-8.5, US-8.6 | about 2 | 1 | 0.25 | 0.5 | 0.5 | 12 |
+| C17 amenity list | US-4.12 | under 1 | | 0.25 | 0.25 | | 11 |
+| C18 check-in by QR or code inside a window | US-8.7 | about 1 | 0.25 | 0.5 | 0.25 | | 11 |
+| C19 offer codes and message credit | US-10.9 | about 1 | 0.25 | 0.25 | | 0.5 | 13–15 |
+| **Total** | 8 stories | **about 11** | 3 | 3.25 | 2.5 | 2 | |
+
+About 11 developer-weeks spread over 4 developers is about 3 calendar weeks, so launch moves from week 20 to week 23 [estimated]. The three added weeks are: a third seat map week (C15), the renewals week (C16) and a third billing week for offer codes (C19). Check-in and amenities share week 11 with the front desk work, and the PDF worker runs beside the seat map weeks. Dev D carries the most work outside v0.5 (notifications, billing, Super Admin), so v0.5 gives D the least. Design time for the v0.5 screens is not in these figures (§5). The figures assume the pace this plan already assumes (P-R2-4: unproven), so the week-4 checkpoint and the re-plan after sprint 3 apply to the new date too.
 
 ## 5. Things outside the code that set the date
 
@@ -69,16 +85,20 @@ Stories are in `05-user-stories.md`; the FRs they cite are in `04`. "New" marks 
 |------|-------|-----------|-------|
 | Decisions D3–D16 confirmed (defaults otherwise) | Week 1 | End of week 1 | Product owner |
 | Buy `cowos.in` and `cowos.site` (D4) | Week 1 | Week 2 | Product owner |
-| Razorpay Partner application (D3) | Week 1 | Week 15 (live payments) | Product owner |
-| TRAI DLT registration and SMS templates | Week 1 | Week 9 (test), week 17 (live) | Dev D |
-| WhatsApp Business templates | Week 2 | Week 9 (test), week 17 (live) | Dev D |
+| Razorpay Partner application (D3) | Week 1 | Week 18 (live payments) | Product owner |
+| TRAI DLT registration and SMS templates (the "booking ending" alert template included) | Week 1 | Week 9 (test), week 20 (live) | Dev D |
+| WhatsApp Business templates (the "booking ending" alert template included) | Week 2 | Week 9 (test), week 20 (live) | Dev D |
 | SES production access | Week 2 | Week 4 | Dev D |
 | Designs: DESIGN.md, 2 themes, seat map screens | Week 1 | Weeks 2, 6 and 8 | Designer |
-| Pen test booked | Week 6 | Weeks 15–16 | Product owner |
-| Counsel: terms, DPA, privacy and refund templates | Week 6 | Week 16 | Product owner |
-| CA review of invoice and credit note formats | Week 10 | Week 16 | Product owner |
-| Fixed plan fee, allowances and slab prices (OQ35, OQ21) | Week 8 | Week 12 | Product owner |
-| 10 launch tenants recruited | Week 4 | Week 17 | Product owner |
+| Designs for the v0.5 screens: floor tabs, type chips, line-up step, check-in screen, renewals, offer code (DR4 tokens) | Week 4 | Weeks 8 (seat map), 11 (check-in), 12 (renewals) and 13 (offer code) | Designer |
+| 3 to 5 real floor plans from candidate tenants, traced by hand onto a grid (CEO review 4 T5) | Week 2 | Week 8 | Product owner |
+| PDF library chosen and its licence recorded in 11 (eng review 6 T3) | Week 6 | Week 10 | Dev D |
+| Pen test booked | Week 6 | Weeks 18–19 | Product owner |
+| Counsel: terms, DPA, privacy and refund templates | Week 6 | Week 19 | Product owner |
+| CA review of invoice and credit note formats, a ₹0 invoice with a discount line included (eng review 6 T4) | Week 10 | Week 19 | Product owner |
+| Fixed plan fee, allowances and slab prices (OQ35, OQ21) | Week 8 | Week 13 | Product owner |
+| Launch offer: 3 or 5 tenants, and the monthly message credit (OQ48) | Week 8 | Week 15 | Product owner |
+| 10 launch tenants recruited | Week 4 | Week 20 | Product owner |
 
 ## 6. If we fall behind
 
@@ -86,6 +106,8 @@ Check progress every Friday against this plan, and hold the week-4 checkpoint (�
 1. "Last month on the other plan" comparison on the billing page → after launch.
 2. Reports beyond the dashboard and CSV exports.
 3. The third and later seat map templates (keep "Rows of desks" and "Blank").
+
+The v0.5 additions (§4a) are not on this list: the product owner decided on 2026-11-11 that Cowos launches only when every feature is complete. If v0.5 work slips, the launch week moves.
 
 Already moved after launch by CEO review 3 (2026-11-05), see TODOS.md: SSPL cost view (R3-C2), rate card drafts, diff and impact preview (R3-C3), Today on the map and "Seat us together" (R3-C4), business dashboard (R3-C5).
 
@@ -100,7 +122,7 @@ The pack has no stories yet for these P1 FRs. Write them, with Given/When/Then, 
 | 2 | Invite my staff and give them a role | FR-TA-172 |
 | 4 | Show my desk pass at the door | FR-BA-037, FR-BA-019 |
 | 8 | Choose which messages customers get | FR-TA-170, FR-TA-171 |
-| 10 | See my day on the dashboard | FR-TA-173 |
+| 11 | See my day on the dashboard | FR-TA-173 |
 
 ## 8. Week 1 checklist (Sprint 0)
 
@@ -118,7 +140,7 @@ The pack has no stories yet for these P1 FRs. Write them, with Given/When/Then, 
 |-----|---------|
 | Platform core (API) | All stories touch it; isolation and state rules in US-1.1, US-9.3, US-9.4 |
 | Marketing site | US-1.1 (sign-up), US-9.8 (pricing page), US-10.5 (demo form) |
-| Tenant Admin | US-1.2–1.4, US-2.1–2.4, US-3.1–3.3, US-4.1–4.7, US-4.9 (US-4.8 after launch), US-5.1–5.4, US-7.3, US-8.2–8.4, US-9.1, US-9.2, US-9.7–9.9, US-12.2 |
+| Tenant Admin | US-1.2–1.4, US-2.1–2.4, US-3.1–3.3, US-4.1–4.7, US-4.9–4.12 (US-4.8 after launch), US-5.1–5.4, US-7.3, US-8.2–8.5 (staff renew), US-8.7, US-9.1, US-9.2, US-9.7–9.9, US-10.9 (offer code on Billing), US-12.2 |
 | Tenant website | US-2.1–2.4, US-3.1–3.3, US-9.3 (Restricted CTAs) |
-| Booking app | US-6.1–6.4, US-7.1, US-7.2, US-8.1, US-8.4, US-11.1, US-12.1 |
-| Super Admin | US-10.1–10.3, US-10.5–10.7, US-9.4 (US-10.8 after launch) |
+| Booking app | US-4.12 (amenities), US-6.1–6.5, US-7.1, US-7.2, US-8.1, US-8.4–8.7, US-11.1, US-12.1 |
+| Super Admin | US-10.1–10.3, US-10.5–10.7, US-10.9 (offer codes), US-9.4 (US-10.8 after launch) |
