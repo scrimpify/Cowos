@@ -84,6 +84,7 @@ Exact position:
 | `/plan-eng-review` 6 on v0.5 | Done 2026-11-11: no new jobs or services; seat type first for "Any available seat"; offer codes on the Billing page only; PDF floor plans in an isolated worker (R5-2 to R5-4, tasks T1-T6) |
 | `/plan-design-review` 4 on v0.5 screens | Done 2026-11-11: DR4-1A to DR4-7A; five of six passes at 8+, the design-system pass waits for DESIGN.md |
 | `/design-consultation` (DESIGN.md) | Done 2026-11-30: `DESIGN.md` at the repo root (22A, DT1). Archivo + Public Sans + JetBrains Mono, fixed seat-state and check-in tokens, Tenant Admin in the owner's colour (R1), Loft and Metro font pairs, ₹ in font subsets |
+| `/plan-design-review` 5 on DESIGN.md | Done 2026-11-30: every pass at 9/10 (design system 7 to 9); sample figure on the marketing first screen (DR3-1A amended), Lucide icons, link and visited colours, themed selection and caret, floor tabs and type chips for keyboard and screen readers (DR5-1A to DR5-5A) |
 
 ### 4.5 Outcomes on 2026-11-02 (superseding 4.4; premise 4 and 5 and the pilot rules were revised on 2026-11-04, see §3)
 

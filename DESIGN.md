@@ -44,6 +44,11 @@ colors:
   info-dark: "#7FB0EA"
   info-tint: "#E4EEF9"
   info-tint-dark: "#15212F"
+  # Text links in content (design review 5, DR5-3A)
+  link: "#1F5A99"
+  link-dark: "#7FB0EA"
+  link-visited: "#6A4C93"
+  link-visited-dark: "#B9A3DC"
   # Seat map (fixed; never from the tenant palette; DR3-10A, DR4-1A)
   seat-bg: "#FFFFFF"
   seat-bg-dark: "#1A1D20"
@@ -146,6 +151,12 @@ components:
     borderColor: "{colors.border-strong}"
     rounded: "{rounded.md}"
     height: "{spacing.target}"
+  link:
+    textColor: "{colors.link}"
+    textDecoration: underline 1px
+    textUnderlineOffset: 3px
+  link-visited:
+    textColor: "{colors.link-visited}"
   list-row:
     backgroundColor: "{colors.surface}"
     borderColor: "{colors.border}"
@@ -221,6 +232,10 @@ components:
 
 **Seat states are fixed (DR3-10A, DR4-1A).** Free: 2px `seat-free` outline. Picked: `seat-picked` fill with a check. Booked: `seat-booked` fill with a person icon (3.4:1 light, 3.9:1 dark against the seat background). Out of service: 45° hatch in `seat-out-of-service`. A seat's colour shows only its state; seat type shows as 4px `partition` edges (none, 1, 2 or 3 sides) plus the label. Type colours are used only inside Tenant Admin.
 
+**Links (DR5-3A).** Text links in content (help lines, messages, marketing, Super Admin) are `link`, always underlined (1px, 3px offset), and `link-visited` once visited (6.1:1 or more on light surfaces, 7.5:1 or more on dark). Rows, tabs, navigation and buttons keep their own styles and are not styled as links. Tenant surfaces use the 23A link role.
+
+**Browser-drawn parts (DR5-4A).** On every platform surface, text selection is a tint of the primary role, the caret and native checkboxes, radios and range inputs use `accent-color` set to the primary role (the owner's colour in Tenant Admin, ink elsewhere), and scrollbars are thin in `border-strong`. Tenant surfaces already follow 23A.
+
 **Check-in result (DR4-6A)** fills the screen with `checkin-ok` (5.4:1 with white) or `checkin-no` (6.6:1), with an icon and words, in both modes.
 
 **Verified contrast (2026-11-30):** text on surface 16.9:1 light / 14.0:1 dark; muted text 6.4:1 / 7.0:1; every semantic text colour is at least 6.0:1 on its surface; `border-strong` reaches 3.0:1 light and 3.2:1 dark for input boundaries.
@@ -256,7 +271,7 @@ Courtyard and Campus pairs are chosen after the 3-owner validation of Loft and M
 - **Breakpoints:** 390 / 768 / 1280 (26A). Phone screens are designed at 390px first.
 - **Apps:** strict columns, plain rows. List rows are at least 56px with 44px targets; tables may use 36px rows only at 1280px and up with a fine pointer. Desktop admin: left navigation, content max width 1200px. Phone admin: bottom navigation with 4 items.
 - **Spacing rhythm:** 4px base; 16px gutters on phones, 24px on tablet, 32px on desktop; 24 to 48px between groups, 8 to 12px inside a group.
-- **Marketing:** editorial; asymmetric hero (headline left, the live price line right), then one comparison table (DR3-1A). No feature-icon grid.
+- **Marketing:** editorial; asymmetric first screen with the "0% commission" headline, one supporting line and "Start free trial" on the left, and one sample monthly figure on the right, then one comparison table (DR3-1A as amended by DR5-1A). The figure is the comparison table's middle row from the same SlabCalculator, labelled "Sample" in words ("Sample: a 60-seat space on the Usage plan, about ₹X a month + GST"); it never claims a real tenant paid it. No feature-icon grid.
 - **Tenant themes** follow their own density (24A) but must meet the theme contract below.
 
 ## Elevation & Depth
@@ -273,13 +288,14 @@ Base: shadcn/ui on Radix, React + TypeScript, CSS-variable tokens (08 §3, §9).
 
 - **Button:** primary (ink, or the owner's colour in Tenant Admin), secondary (outlined), ghost, danger (outlined red). 44px high. Hover darkens 15%; focus-visible 2px outline with 2px offset; pressed uses the 23A pressed role; disabled at 45% opacity with the reason in text where a limit applies (DR3-6A).
 - **Input:** 44px, 1px `border-strong`, focus outline in the primary role, error border plus a linked message (`aria-describedby`). OTP is one input with `autocomplete="one-time-code"` (27A). The check-in code is six large digit boxes on a number keypad that submits on the sixth digit (DR4-6A).
+- **Icons (DR5-2A):** Lucide (ISC licence, the shadcn/ui default), 2px stroke, 20px in rows and buttons, 24px in navigation. Amenities and navigation always pair the icon with a text label. Seat-state icons (check, person) are filled shapes drawn at 16px or more. A missing amenity icon is drawn in the same grid and stroke, never taken from another set.
 - **List row:** title 15px/600, secondary line 14px muted, trailing action or status tag. Status tags are text on a tint, never colour alone.
 - **Alert / inline message:** tint background, icon, bold first clause, one next action (29A).
 - **Switch, radio group, tabs, sheet, dialog, menu, toast:** shadcn/Radix defaults with these tokens. Prefer a sheet or inline panel to a modal (DR3-14A).
 - **SeatGrid** (builder and picker modes): seat cell at least 32px in the builder (DR3-11A), picked only at a 44px target in the picker (DR3-12A); states and partition edges as in Colors; motion only as in Motion.
 - **ToolPalette:** bottom bar on phones (Desk, Cabin, Room, Aisle, Wall, Entrance, Label, Select), 44px buttons; the active tool is an `accent` fill with ink icon.
-- **FloorTabs:** equal-width tabs with free counts ("1st · 9 free"); selected is ink fill.
-- **TypeChip:** partition shape, name, price; acts as legend, highlighter and chooser (DR4-2A); selected has a 2px ink border.
+- **FloorTabs:** equal-width tabs with free counts ("1st · 9 free"); selected is ink fill. Keyboard and screen reader (DR5-5A): `role="tablist"`, arrow keys move between floors, Enter or Space selects, each tab reads "1st floor, 9 seats free".
+- **TypeChip:** partition shape, name, price; acts as legend, highlighter and chooser (DR4-2A); selected has a 2px ink border. Keyboard and screen reader (DR5-5A): toggle buttons with `aria-pressed`, at most one pressed and all may be off, each reading "Cubicle, ₹650 a day, partition on 3 sides"; the sticky bar's text is announced through a polite live region when it changes.
 - **StickyBar:** summary line plus one full-width button in the tenant colour, stating what is booked and the price ("Continue with B4 · ₹650").
 - **PublishCheckSheet** (DR3-5A), **PlanRow** (DR3-2A), **ComparisonTable** (DR3-1A, cheaper cell tagged "Lower"), **CheckinResult** (full-screen fill, icon, name, seat, time, "Next customer"), **DeskPass** (17A: large QR, name with last initial, date and time, seat, tenant logo).
 - **Badge (30A):** "Powered by Cowos" text link with a 12px mark, theme footer text colour at 4.5:1, 44px tap height, rendered by the platform so themes and custom CSS cannot hide it.
@@ -317,4 +333,9 @@ Base: shadcn/ui on Radix, React + TypeScript, CSS-variable tokens (08 §3, §9).
 | 2026-11-30 | Public Sans (UI) + Archivo (display) + JetBrains Mono (codes) | Owner did not choose the hyperlegible-face risk (R2); Public Sans is neutral, has ₹ and tabular figures |
 | 2026-11-30 | No seat-grid marketing hero (R3) and soft shadows on sheets only (R4 declined) | Owner chose R1 only |
 | 2026-11-30 | Font subsets include U+20B9 (₹) | Google Fonts serves ₹ in latin-ext; a Latin-only subset would fall back for ₹ |
+| 2026-11-30 | Marketing first screen keeps one sample monthly figure, labelled "Sample", from the comparison table's middle row (DR5-1A) | Design review 5; amends DR3-1A; no claim that a real tenant paid it |
+| 2026-11-30 | Lucide icons, 2px stroke, 20/24px, always labelled in amenities and navigation (DR5-2A) | Design review 5; one icon set across the 5 apps |
+| 2026-11-30 | Text links: `link` #1F5A99 / visited #6A4C93, underlined (DR5-3A) | Design review 5; links clickable without hover, visited distinct |
+| 2026-11-30 | Selection, caret, native controls and scrollbars themed from the primary role (DR5-4A) | Design review 5; no default browser blue next to the owner's colour |
+| 2026-11-30 | Floor tabs as an ARIA tab list; type chips as aria-pressed toggles with a live bar (DR5-5A) | Design review 5; closes Design Review 4's Pass 6 gap |
 | 2026-11-30 | Theme pairs: Loft A Big Shoulders + Barlow, Loft B Anek Latin, Metro A Schibsted Grotesk + Hind, Metro B Red Hat Display + Text | 25A requires 2 named pairs per theme with Telugu/Devanagari companions; all verified with ₹ |
