@@ -26,8 +26,8 @@ Status words used everywhere below: **Done**, **In progress**, **Not started**, 
 |------|--------|--------|---------|
 | Requirements and reviews | Done | Pack v0.5 and design doc reviewed (CEO 4, eng 7, design 5); no unresolved review decisions | 2026-11-30 |
 | Design system | Done | DESIGN.md written; tokens generated into web/packages/ui | 2026-11-30 |
-| Coding | In progress | Sprint 0 skeleton built (web apps, 15 API modules, Terraform, CI). Left: tenant context + RLS, auth skeleton, Hangfire worker | 2026-11-30 |
-| Testing | In progress | Web lint, types, unit and 5/5 Playwright smoke tests pass locally; 17/17 architecture tests pass. Integration tests not run yet (need Docker) | 2026-11-30 |
+| Coding | In progress | Sprint 0 skeleton built (web apps, 15 API modules, Terraform, CI). Tenant context + RLS built. Left: auth skeleton, Hangfire worker | 2026-12-03 |
+| Testing | In progress | Web lint, types, unit, build and 5/5 Playwright smoke tests pass locally; 42/42 .NET tests pass, including integration and tenant isolation on PostgreSQL 17 | 2026-12-03 |
 | CI/CD | In progress | ci.yml and deploy-staging.yml written; never run on GitHub (no PR opened yet) | 2026-11-30 |
 | Infrastructure | Not started | Terraform for staging written but not validated and never applied; no AWS account yet | 2026-11-30 |
 | Deployments | Not started | Nothing deployed to staging or production | 2026-12-03 |
@@ -44,16 +44,16 @@ Source: [sprint-0-handover.md](sprint-0-handover.md) §3 and §4.
 | API solution with 15 modules and health checks | Coding | Done | Commit 13a17f4; dotnet build clean |
 | Terraform for staging and bootstrap | Coding | Done | Commit 13a17f4 |
 | CI and staging deploy workflows | Coding | Done | Commit 13a17f4 |
-| Tenant context + row-level security (D6) | Coding | Not started | Handover §4 item 1 |
+| Tenant context + row-level security (D6) | Coding | In progress | Built, tested locally and committed 2026-12-03. Tenant from a signed token comes with the auth skeleton |
 | Auth skeleton: Identity + OpenIddict (D14) | Coding | Not started | Handover §4 item 2 |
 | Hangfire worker host (D13) | Coding | Not started | Handover §4 item 3 |
 | Code rules in CLAUDE.md | Coding | Not started | Handover §4 item 5 |
 | infra/README.md bootstrap steps | Coding | Not started | Handover §4 item 6 |
-| Web lint, typecheck, unit tests, build | Testing | Done | Passed locally 2026-11-30 |
-| Playwright smoke tests (one per app) | Testing | Done | 5 of 5 passed locally 2026-11-30 |
-| Architecture tests (module boundaries) | Testing | Done | 17 of 17 passed locally 2026-11-30 |
-| Integration tests on PostgreSQL (Testcontainers) | Testing | Not started | Compile; not run (Docker was off) |
-| Tenant isolation tests | Testing | Not started | Come with the RLS work |
+| Web lint, typecheck, unit tests, build | Testing | Done | Passed locally 2026-12-03 |
+| Playwright smoke tests (one per app) | Testing | Done | 5 of 5 passed locally 2026-12-03 |
+| Architecture tests (module boundaries) | Testing | Done | Passed locally 2026-12-03, with the new ban on session-level SET |
+| Integration tests on PostgreSQL (Testcontainers) | Testing | Done | Passed locally 2026-12-03 |
+| Tenant isolation tests | Testing | Done | Passed locally 2026-12-03; the RDS Proxy leak test (NFR-MT-09) has only run against a direct connection pool |
 | terraform fmt and validate | Testing | Not started | Terraform CLI not set up yet |
 | CI green on GitHub | Testing | Not started | Runs when the PR is opened |
 | Open the Sprint 0 PR to main | Deployment | Not started | Handover §4 item 7 |
@@ -146,6 +146,7 @@ Newest first. One line per status change.
 <!-- dataset: changelog -->
 | date | change |
 |------|--------|
+| 2026-12-03 | Tenant context and row-level security built; integration tests run for the first time; 42/42 .NET tests and web checks pass locally |
 | 2026-12-03 | Status page and this file created; CI and Claude Code hooks keep them current |
 | 2026-11-30 | Sprint 0 skeleton committed (13a17f4); owner confirmed D6, D13, D14, D15 |
 | 2026-11-30 | DESIGN.md written; build plan re-estimated to week 23 |

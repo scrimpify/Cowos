@@ -25,10 +25,49 @@
           }
         }
       }
+    },
+    "/api/v1/public/tenant": {
+      "get": {
+        "tags": [
+          "TenancyModule"
+        ],
+        "summary": "The business this hostname belongs to.",
+        "operationId": "GetPublicTenant",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicTenant"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "PublicTenant": {
+        "required": [
+          "slug",
+          "brandName"
+        ],
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "brandName": {
+            "type": "string"
+          }
+        }
+      },
       "StatusResponse": {
         "required": [
           "service",
@@ -49,6 +88,9 @@
   "tags": [
     {
       "name": "Cowos.Api"
+    },
+    {
+      "name": "TenancyModule"
     }
   ]
 }

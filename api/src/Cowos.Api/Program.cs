@@ -1,6 +1,8 @@
 using System.Reflection;
 using Cowos.Api;
 using Cowos.Api.Health;
+using Cowos.Api.Tenancy;
+using Cowos.SharedKernel.Data;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Npgsql;
 
@@ -16,14 +18,27 @@ builder.Services.AddSingleton(sp => NpgsqlDataSource.Create(
     sp.GetRequiredService<IConfiguration>().GetConnectionString("Cowos")
     ?? throw new InvalidOperationException("ConnectionStrings:Cowos is not set.")));
 
+builder.Services.AddTenantData();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
 
 var app = builder.Build();
 
+// "migrate" applies every module's migrations as the schema owner, then exits (08 §15).
+if (args is ["migrate"])
+{
+    await SchemaMigrator.MigrateAsync(
+        app.Services.GetServices<ModuleSchema>(),
+        app.Configuration.GetConnectionString("CowosOwner")
+            ?? throw new InvalidOperationException("ConnectionStrings:CowosOwner is not set."),
+        app.Configuration["Cowos:AppRolePassword"]);
+    return;
+}
+
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseMiddleware<HostTenantMiddleware>();
 
 // Liveness: the process answers. Readiness: it can reach PostgreSQL.
 app.MapHealthChecks("/healthz", new HealthCheckOptions { Predicate = _ => false });

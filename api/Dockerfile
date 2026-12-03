@@ -16,4 +16,5 @@ WORKDIR /app
 COPY --from=build /app .
 USER $APP_UID
 EXPOSE 8080
-ENTRYPOINT ["sh", "-c", "exec dotnet \"$COWOS_ENTRYPOINT\""]
+# Arguments after the image name reach the program, for example "migrate".
+ENTRYPOINT ["sh", "-c", "exec dotnet \"$COWOS_ENTRYPOINT\" \"$@\"", "--"]

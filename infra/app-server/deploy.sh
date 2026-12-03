@@ -16,16 +16,25 @@ PREVIOUS_TAG=$(cat "$STATE_DIR/current-tag" 2>/dev/null || true)
 aws ecr get-login-password --region "$AWS_REGION" \
   | docker login --username AWS --password-stdin "$ECR_REGISTRY" >/dev/null
 
-# Database credentials come from the RDS-managed secret and live only in a root-only file.
-# Sprint 0 connects as the RDS master user; the app role without BYPASSRLS replaces it when
-# the first migrations land (08 §5.2).
+# The RDS-managed master user owns the schema and is used only to run migrations. The API
+# connects as cowos_app, which cannot bypass row-level security (08 §5.2). Its password is
+# made on this server and set by each migration run. Both live only in root-only files.
 secret=$(aws secretsmanager get-secret-value --region "$AWS_REGION" --secret-id "$DB_SECRET_ARN" \
   --query SecretString --output text)
 db_user=$(jq -r .username <<<"$secret")
 db_password=$(jq -r .password <<<"$secret")
 umask 077
-printf 'ConnectionStrings__Cowos=Host=%s;Port=%s;Database=%s;Username=%s;Password=%s;SSL Mode=Require\n' \
-  "$DB_HOST" "$DB_PORT" "$DB_NAME" "$db_user" "$db_password" > "$STATE_DIR/api.env"
+if [[ ! -s "$STATE_DIR/app-db-password" ]]; then
+  head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$STATE_DIR/app-db-password"
+fi
+app_password=$(cat "$STATE_DIR/app-db-password")
+connection() { # user, password
+  printf 'Host=%s;Port=%s;Database=%s;Username=%s;Password=%s;SSL Mode=Require' \
+    "$DB_HOST" "$DB_PORT" "$DB_NAME" "$1" "$2"
+}
+printf 'ConnectionStrings__Cowos=%s\n' "$(connection cowos_app "$app_password")" > "$STATE_DIR/api.env"
+printf 'ConnectionStrings__CowosOwner=%s\nCowos__AppRolePassword=%s\n' \
+  "$(connection "$db_user" "$db_password")" "$app_password" > "$STATE_DIR/migrate.env"
 
 log_opts() {
   echo --log-driver awslogs --log-opt "awslogs-region=$AWS_REGION" \
@@ -62,6 +71,12 @@ healthy() {
 }
 
 echo "Deploying $COWOS_TAG (previous: ${PREVIOUS_TAG:-none})"
+
+# Migrations run before the restart. They stay backward-compatible (NFR-AV-05), so a failure
+# here leaves the previous release serving, and a rollback needs no schema change.
+docker pull "$ECR_REGISTRY/cowos/api:$COWOS_TAG" >/dev/null
+docker run --rm --env-file "$STATE_DIR/migrate.env" "$ECR_REGISTRY/cowos/api:$COWOS_TAG" migrate
+
 run_release "$COWOS_TAG"
 if healthy; then
   echo "$COWOS_TAG" > "$STATE_DIR/current-tag"
