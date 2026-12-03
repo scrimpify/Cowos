@@ -4627,7 +4627,7 @@ DESIGN OUTSIDE VOICES — LITMUS SCORECARD [single-model]:
 
 (Each issue below is decided individually; pending items are not part of the plan until answered.)
 
-**DR3-1A Pricing page as one comparison table (FR-MW-002/003, DR2-2A; D3).** First screen: the "0% commission" headline, one supporting line, and one primary button "Start free trial". Then one table: rows are SSPL's sample space profiles (for example 20, 60 and 150 seats with their page views, bookings and messages), columns Fixed and Usage, each cell the monthly total + GST from the SlabCalculator, the cheaper cell in each row marked "Lower". The rate tables (Fixed fee and allowances, slab tables per meter) sit folded below. No plan cards.
+**DR3-1A Pricing page as one comparison table (FR-MW-002/003, DR2-2A; D3).** First screen: the "0% commission" headline, one supporting line, and one primary button "Start free trial". Then one table: rows are SSPL's sample space profiles (for example 20, 60 and 150 seats with their page views, bookings and messages), columns Fixed and Usage, each cell the monthly total + GST from the SlabCalculator, the cheaper cell in each row marked "Lower". The rate tables (Fixed fee and allowances, slab tables per meter) sit folded below. No plan cards. *(Amended 2026-11-30 by Design Review 5, DR5-1A: the first screen may also show one sample monthly figure, labelled "Sample", taken from the comparison table's middle row.)*
 
 **DR3-2A Plan choice screen (FR-TA-182, US-9.8; D4).** Plan first, then payment method. Top line: "At your trial usage: Usage about ₹X/month · Fixed ₹F/month" (trial usage projected to a month by the SlabCalculator, + GST). Then two plain rows, Fixed and Usage, each with its price, what it includes and its message allowance or slab note; nothing preselected. A "Lower for you" tag appears only when one plan is more than 20% cheaper on that projection. One line under the rows: "You can switch from any 1st of the month." Primary button "Continue with <plan>" is disabled until a plan is chosen. No cards.
 
@@ -5762,17 +5762,104 @@ REALITY: pr-count pass no .gstack/ship-policy.json; default one PR per wave; thi
 - Parallelization: 4 lanes, 4 parallel / 0 sequential (unchanged)
 - Lake Score: 1/1 = answers picking a 10/10 option / answers scored for Completeness (D3)
 
+## Design Review 5: DESIGN.md (2026-11-30)
+
+Target: `DESIGN.md` (written 2026-11-30 with /design-consultation), reviewed against Design Reviews 1 to 4. Scope: re-score Pass 5 (design system), which waited for DESIGN.md, and close gaps left "to be specified with DESIGN.md". The screens are unchanged since Design Review 4, so Passes 1 to 3 got a quick pass. Text-only: the mockup generator has no OpenAI key on this machine; the design-consultation HTML preview was approved by the owner the same day. Outside design voices: declined by the owner (D1). Codex is not installed.
+
+Initial rating: 7/10 (Pass 5 with DESIGN.md in place; it was 3/10 without it).
+
+### Decisions (each approved individually on 2026-11-30)
+
+**DR5-1A Sample figure on the marketing first screen (DR3-1A, FR-MW-002; D2).** DESIGN.md's first screen added a "live price line" that DR3-1A did not have, and its preview wording ("a 60-seat space paid last month") would claim a payment no tenant has made. The first screen keeps one figure on the right of the headline, labelled "Sample" in words, and taken from the comparison table's middle row by the same SlabCalculator, so the two cannot disagree. DR3-1A is amended to allow it.
+
+**DR5-2A Icon set (DR3-10A, 32A; D3).** Lucide (ISC licence, the shadcn/ui default), 2px stroke, 20px in rows and buttons, 24px in navigation. Amenities and navigation always pair an icon with a text label. Seat-state icons are filled shapes at 16px or more. Missing amenity icons are drawn on the same grid and stroke.
+
+**DR5-3A Text links on platform surfaces (D4).** `link` #1F5A99 (dark #7FB0EA), `link-visited` #6A4C93 (dark #B9A3DC), always underlined (1px, 3px offset); 6.1:1 or more on light surfaces and 7.5:1 or more on dark. Only text links in content; rows, tabs, navigation and buttons keep their own styles. Tenant surfaces keep the 23A link role.
+
+**DR5-4A Browser-drawn parts on platform surfaces (23A, R1; D5).** Selection is a tint of the primary role; the caret and native checkboxes, radios and range inputs use `accent-color` set to the primary role (the owner's colour in Tenant Admin, ink elsewhere); scrollbars are thin in `border-strong`.
+
+**DR5-5A Floor tabs and type chips for keyboard and screen readers (DR4-2A, NFR-A11Y-10, 27A; D6).** Floor tabs are an ARIA tab list: arrow keys move, Enter or Space selects, each reads "1st floor, 9 seats free". Type chips are toggle buttons with `aria-pressed`, at most one pressed and all may be off, each reading "Cubicle, ₹650 a day, partition on 3 sides". The sticky bar's text is announced through a polite live region when it changes. Closes Design Review 4's Pass 6 gap.
+
+### Passes
+
+- Pass 1 (Information architecture): 9/10 → 9/10. Unchanged screens; no issues.
+- Pass 2 (Interaction states): 9/10 → 9/10. DESIGN.md makes the DR4-3A states part of every component; no issues.
+- Pass 3 (Journey): 9/10 → 9/10. No issues.
+- Pass 4 (AI slop risk): 8/10 → 9/10, re-rated because DESIGN.md now fixes the visual treatment: no card stacks, one sheet shadow, no gradients, display under 6rem, Public Sans used only for UI (allowed on Operate surfaces), Archivo for display. Classifier: marketing = PERSUADE; Tenant Admin, Super Admin and booking app = OPERATE. No hard rejection applies. Litmus 7 (premium without decorative shadows): YES.
+- Pass 5 (Design system): 7/10 → 9/10 after DR5-1A to DR5-4A. Every token Design Review 4 asked for exists (`partition`, `floor-tab-selected`, `type-chip`, `checkin-result-ok`, `checkin-result-no`), as do the seat-state tokens (DR3-10A) and the components Design Review 3 named (SeatGrid, ToolPalette, PublishCheckSheet, PlanRow, ComparisonTable). Not 10: no designer or real owner has used it yet.
+- Pass 6 (Responsive and accessibility): 8/10 → 9/10 after DR5-5A.
+- Pass 7 (Unresolved decisions): 5 resolved, 0 deferred.
+
+### NOT in scope
+
+- Mockups: the generator is not set up on this machine; the approved HTML preview from the design consultation stands in.
+- Courtyard and Campus theme font pairs: chosen after the 3-owner validation (24A).
+- Copy review by a designer or real owner of the DR4-3A wording: still open from Design Review 4.
+
+### What already exists
+
+`DESIGN.md` tokens and components; the approved preview at `~/.gstack/projects/mathsyagiri-scrimpify-Cowos/designs/design-system-20261130/preview.html`; seat-state tokens (DR3-10A); 23A colour roles; DR4-3A state table; 27A booking control patterns.
+
+### Implementation Tasks (Design Review 5)
+
+- [ ] **T1 (P1, human: ~1 day / CC: ~1h)** — booking-app — Build floor tabs and type chips to DR5-5A
+  - Surfaced by: Pass 6 — tab list and toggle chips not specified
+  - Files: web/packages/ui (FloorTabs, TypeChip), web/apps/booking-app
+  - Verify: Playwright keyboard test (arrow keys switch floors, Space toggles a chip, the bar's live region updates); NVDA and TalkBack read the tab and chip labels
+- [ ] **T2 (P2, human: ~2h / CC: ~10min)** — ui package — Add link tokens and browser-surface theming (DR5-3A, DR5-4A)
+  - Surfaced by: Pass 5 — no link style; unthemed selection, caret and scrollbars
+  - Files: web/packages/ui
+  - Verify: in Tenant Admin with a red-brand owner, selection, caret and checkboxes use the owner's derived colour; visited links change colour; axe passes contrast
+- [ ] **T3 (P2, human: ~2h / CC: ~10min)** — marketing — Sample figure on the first screen from the comparison table's middle row (DR5-1A)
+  - Surfaced by: Pass 5 — DESIGN.md first screen conflicted with DR3-1A
+  - Files: web/apps/marketing
+  - Verify: the figure equals the table's middle Usage cell and the line starts with "Sample"
+- [ ] **T4 (P2, human: ~1h / CC: ~5min)** — ui package — Lucide icon rule (DR5-2A)
+  - Surfaced by: Pass 5 — no icon set named
+  - Files: web/packages/ui
+  - Verify: one icon dependency across the workspace; amenity and nav icons all have visible labels
+
+### Completion summary
+
+```
+  +====================================================================+
+  |         DESIGN PLAN REVIEW — COMPLETION SUMMARY                    |
+  +====================================================================+
+  | System Audit         | DESIGN.md present; UI scope: v0.5 screens + |
+  |                      | platform surfaces                           |
+  | Step 0               | 7/10; focus: Pass 5 and gaps left for       |
+  |                      | DESIGN.md (owner request)                   |
+  | Pass 1  (Info Arch)  | 9/10 → 9/10                                 |
+  | Pass 2  (States)     | 9/10 → 9/10                                 |
+  | Pass 3  (Journey)    | 9/10 → 9/10                                 |
+  | Pass 4  (AI Slop)    | 8/10 → 9/10 (re-rated with DESIGN.md)       |
+  | Pass 5  (Design Sys) | 7/10 → 9/10 after fixes                     |
+  | Pass 6  (Responsive) | 8/10 → 9/10 after fixes                     |
+  | Pass 7  (Decisions)  | 5 resolved, 0 deferred                      |
+  +--------------------------------------------------------------------+
+  | NOT in scope         | written (3 items)                           |
+  | What already exists  | written                                     |
+  | TODOS.md updates     | 0 items proposed                            |
+  | Approved Mockups     | 0 generated (preview approved earlier)      |
+  | Decisions made       | 5 added to DESIGN.md and this doc           |
+  | Decisions deferred   | 0                                           |
+  | Overall design score | 7/10 → 9/10                                 |
+  +====================================================================+
+```
+
+Plan is design-complete. Run /design-review after implementation for visual QA.
+
 ## GSTACK REVIEW REPORT
 
 | Review | Trigger | Why | Runs | Status | Findings |
 |--------|---------|-----|------|--------|----------|
 | CEO Review | `/plan-ceo-review` | Scope & strategy | 4 | CLEAR | mode: HOLD_SCOPE, 0 critical gaps (review 4, pack v0.5: renewal hold, free tenants without a payment method, message credit) |
-| Outside Review | Codex (`/plan-ceo-review`, `/plan-eng-review` outside voices) | Independent 2nd opinion | 6 (5 earlier runs recorded in this document, 1 logged 2026-11-30) | unavailable | CLI not installed; no completed external review. Eng review 7: native fallback also unavailable in that session. Design outside voices for Design Review 4: declined by the owner |
+| Outside Review | Codex (`/plan-ceo-review`, `/plan-eng-review` outside voices) | Independent 2nd opinion | 6 (5 earlier runs recorded in this document, 1 logged 2026-11-30) | unavailable | CLI not installed; no completed external review. Eng review 7: native fallback also unavailable in that session. Design outside voices for Design Reviews 4 and 5: declined by the owner |
 | Eng Review | `/plan-eng-review` | Architecture & tests (required) | 9 | ISSUES OPEN | 8 issues, 0 critical gaps (eng review 7 of build plan 14 after the v0.5 re-estimate: week-10 checkpoint R7-1, v0.5 screen states built in-sprint R7-2, 4 test gaps carried in as required proof, Dev A and Dev D lanes flagged as schedule risks; tasks T1–T3) |
-| Design Review | `/plan-design-review` | UI/UX gaps | 4 | ISSUES OPEN | score: 3/10 → 3/10, 7 decisions (Design Review 4 of the v0.5 screens: DR4-1A to DR4-7A; five of six passes at 8+; Pass 5 waited for DESIGN.md, written 2026-11-30 and not yet re-rated) |
+| Design Review | `/plan-design-review` | UI/UX gaps | 5 | CLEAR | score: 7/10 → 9/10, 5 decisions (Design Review 5 of DESIGN.md: DR5-1A to DR5-5A; every pass at 9/10; tasks T1–T4) |
 | DX Review | `/plan-devex-review` | Developer experience gaps | 0 | — | — |
 
-- **OUTSIDE COVERAGE:** codex, plan-review phase (CEO review 4, eng reviews 6 and 7), unavailable: CLI not installed; eng review 7 native fallback unavailable. Design phase (Design Review 4): skipped at the owner's choice.
-- **VERDICT:** CEO CLEARED. Eng review 7 accepted both remedies (R7-1, R7-2) and mapped the rest to tasks; status ISSUES OPEN until it is built and the owner confirms week 23 (OQ42) (eng review required). DESIGN.md exists since 2026-11-30 (/design-consultation); the Design Review Pass 5 score has not been re-rated against it.
+- **OUTSIDE COVERAGE:** codex, plan-review phase (CEO review 4, eng reviews 6 and 7), unavailable: CLI not installed; eng review 7 native fallback unavailable. Design phase (Design Reviews 4 and 5): skipped at the owner's choice.
+- **VERDICT:** CEO + DESIGN CLEARED. Eng review 7 accepted both remedies (R7-1, R7-2) and mapped the rest to tasks; status ISSUES OPEN until it is built and the owner confirms week 23 (OQ42) (eng review required).
 
 NO UNRESOLVED DECISIONS
