@@ -1,8 +1,9 @@
 # Cowos
 
-SSPL's product: a white-label website + booking app platform for independent coworking spaces (Directoo model applied to coworking). No application code yet; the repo holds the requirements pack.
+SSPL's product: a white-label website + booking app platform for independent coworking spaces (Directoo model applied to coworking). The repo holds the requirements pack and the Sprint 0 code skeleton (`api/`, `web/`, `infra/`).
 
 ## Start here
+- `docs/STATUS.md`: where the project stands now (coding, testing, deployments, decisions, waiting on). It feeds the live status page https://claude.ai/artifact/NTGMr7bZKGHE7FwpqQQJ4m (artifact slug `adbab728-98dc-4ba5-a00f-002347e99f06`).
 - `docs/HANDOFF.md`: current status, what is decided vs open, and where the strategy review stopped. Read first.
 - `docs/original-brief.md`: the product owner's original brief and later clarifications.
 - `docs/requirements/`: requirements pack v0.5 (start with `00-start-here.md`).
@@ -18,6 +19,15 @@ SSPL's product: a white-label website + booking app platform for independent cow
 - v0.5 additions (2026-11-11, `00-start-here.md` C15 to C19), reviewed and scheduled in the build plan on 2026-11-30 (14 §4a): tenants set floors and upload a floor plan per floor to trace the seat map over, define seat types (open, partition, cubicle) and price by seat type or unit; customers renew or extend and get "booking ending" alerts; tenants manage an amenity list; staff validate a booking by QR or 6-digit code inside a check-in window the tenant sets; SSPL gives the first 3 to 5 tenants a free period through offer codes (this is a discount code on the normal flow, not a separate pilot programme). Decided 2026-11-11: Cowos launches only when all the features are complete (all of v0.5 is launch scope; it adds about 11 developer-weeks and moves launch from week 20 to week 23, estimated), and the free duration is set on each offer code. The reviews settled OQ44 to OQ46 and part of OQ48; the rest of OQ42 to OQ49 in pack 13 is still open, including the owner's confirmation of the new launch week.
 - The approved design doc is `docs/designs/cowos-platform-v1.md` (premises, pricing and billing rules, chosen approach).
 - Decisions D3–D16 in `docs/requirements/13-risks-open-questions-decisions.md` are still Proposed. Don't treat them as approved.
+
+## Keeping the status current
+- Whenever work changes the status of coding, testing, CI, deployments, a decision or a waiting-on item, update `docs/STATUS.md` §1–§8 in the same commit. Use the status words Done / In progress / Not started / Blocked / Waiting and dates as YYYY-MM-DD, change "Last updated" in §1 and add a line to the §8 change log. Leave the `<!-- dataset: ... -->` lines and table headers as they are. Never edit §9: GitHub Actions writes it after every push to main.
+- Hooks in `.claude/settings.json` (script `.claude/hooks/status-hook.mjs`) remind you after `git commit`. On the machine that publishes the page, they also remind you when STATUS.md on `origin/main` differs from what the page shows. When reminded, refresh the page from `origin/main`, never from a branch:
+  1. `git fetch origin main`, then `node scripts/status-export.mjs <scratch dir> --ref origin/main`.
+  2. `upload_asset` every JSON file it wrote to the artifact.
+  3. For each file, `db_get` then `update` `datasets/<id>` with the new `source.url` and `updated: {at, by}`. A file with no dataset yet needs one created (`set`) and a section on the page.
+  4. `node scripts/status-export.mjs --ref origin/main --mark`.
+- Only the artifact's owner can upload to it. Teammates who don't publish never get the refresh reminder, because they have no `.claude/status-last-published`.
 
 ## Fixed stack (when code starts)
 ASP.NET Core (.NET LTS) API, React + TypeScript, PostgreSQL, AWS (ap-south-1).

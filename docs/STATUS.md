@@ -1,0 +1,180 @@
+# Cowos · Project Status
+
+> **The one place for where Cowos stands:** coding, testing, deployments, decisions and what we are waiting on.
+> Live page: [Cowos Project Status](https://claude.ai/artifact/NTGMr7bZKGHE7FwpqQQJ4m) (shows this file; see "How to update" at the end).
+> Plan it is measured against: [14-build-plan.md](requirements/14-build-plan.md). History and reviews: [HANDOFF.md](HANDOFF.md).
+
+Status words used everywhere below: **Done**, **In progress**, **Not started**, **Blocked**, **Waiting** (on someone outside the dev team).
+
+## 1. Summary
+
+<!-- dataset: summary -->
+| item | value |
+|------|-------|
+| Last updated | 2026-12-03 |
+| Current phase | Build: Sprint 0 (foundations) |
+| Current week | Week 1 of 23 (week 1 counted from 2026-11-30, the Sprint 0 start) |
+| Launch target | Week 23 [estimated]; owner still to confirm (pack 13 OQ42) |
+| Next checkpoint | End of week 4: first paid booking demoed end to end |
+| Working branch | claude/angry-volhard-eacc73 (Sprint 0), not yet merged to main |
+| Production | Not live |
+
+## 2. Workstreams
+
+<!-- dataset: workstreams -->
+| area | status | detail | updated |
+|------|--------|--------|---------|
+| Requirements and reviews | Done | Pack v0.5 and design doc reviewed (CEO 4, eng 7, design 5); no unresolved review decisions | 2026-11-30 |
+| Design system | Done | DESIGN.md written; tokens generated into web/packages/ui | 2026-11-30 |
+| Coding | In progress | Sprint 0 skeleton built (web apps, 15 API modules, Terraform, CI). Left: tenant context + RLS, auth skeleton, Hangfire worker | 2026-11-30 |
+| Testing | In progress | Web lint, types, unit and 5/5 Playwright smoke tests pass locally; 17/17 architecture tests pass. Integration tests not run yet (need Docker) | 2026-11-30 |
+| CI/CD | In progress | ci.yml and deploy-staging.yml written; never run on GitHub (no PR opened yet) | 2026-11-30 |
+| Infrastructure | Not started | Terraform for staging written but not validated and never applied; no AWS account yet | 2026-11-30 |
+| Deployments | Not started | Nothing deployed to staging or production | 2026-12-03 |
+| External approvals | Waiting | Razorpay Partner, DLT, WhatsApp, SES, domains not started; owner to begin (build plan §5) | 2026-12-03 |
+
+## 3. Sprint 0 checklist
+
+Source: [sprint-0-handover.md](sprint-0-handover.md) §3 and §4.
+
+<!-- dataset: sprint0 -->
+| item | area | status | evidence |
+|------|------|--------|----------|
+| Web workspace: 5 apps, ui, api-client, themes | Coding | Done | Commit 13a17f4 |
+| API solution with 15 modules and health checks | Coding | Done | Commit 13a17f4; dotnet build clean |
+| Terraform for staging and bootstrap | Coding | Done | Commit 13a17f4 |
+| CI and staging deploy workflows | Coding | Done | Commit 13a17f4 |
+| Tenant context + row-level security (D6) | Coding | Not started | Handover §4 item 1 |
+| Auth skeleton: Identity + OpenIddict (D14) | Coding | Not started | Handover §4 item 2 |
+| Hangfire worker host (D13) | Coding | Not started | Handover §4 item 3 |
+| Code rules in CLAUDE.md | Coding | Not started | Handover §4 item 5 |
+| infra/README.md bootstrap steps | Coding | Not started | Handover §4 item 6 |
+| Web lint, typecheck, unit tests, build | Testing | Done | Passed locally 2026-11-30 |
+| Playwright smoke tests (one per app) | Testing | Done | 5 of 5 passed locally 2026-11-30 |
+| Architecture tests (module boundaries) | Testing | Done | 17 of 17 passed locally 2026-11-30 |
+| Integration tests on PostgreSQL (Testcontainers) | Testing | Not started | Compile; not run (Docker was off) |
+| Tenant isolation tests | Testing | Not started | Come with the RLS work |
+| terraform fmt and validate | Testing | Not started | Terraform CLI not set up yet |
+| CI green on GitHub | Testing | Not started | Runs when the PR is opened |
+| Open the Sprint 0 PR to main | Deployment | Not started | Handover §4 item 7 |
+| AWS account, deploy role and repo variables | Deployment | Waiting | Owner creates them (owner answer 5, 2026-11-30) |
+| First deploy to staging | Deployment | Blocked | Needs the AWS account and the merged PR |
+
+## 4. Build plan progress
+
+Weeks from [14-build-plan.md](requirements/14-build-plan.md) §4. Update the status as each Friday demo is accepted.
+
+<!-- dataset: weeks -->
+| weeks | goal | status |
+|-------|------|--------|
+| 1 | Sprint 0: foundations, empty apps deploy to staging | In progress |
+| 2 | An owner can sign up and set up the business | Not started |
+| 3 | The owner can list what they sell | Not started |
+| 4 | First paid booking end to end (checkpoint) | Not started |
+| 5 | The money is right | Not started |
+| 6 | The owner's website | Not started |
+| 7 | Go live on the owner's own domain | Not started |
+| 8–10 | Seat maps with floors and seat types (checkpoint) | Not started |
+| 8–9 | Notifications and enquiries (parallel) | Not started |
+| 10 | Safe PDF floor plans (parallel) | Not started |
+| 11 | Front desk, check-in, customers and offers | Not started |
+| 12 | Renewals and ending alerts | Not started |
+| 13–15 | SSPL billing with both plans and offer codes | Not started |
+| 16 | Super Admin and the marketing site | Not started |
+| 17 | Feature freeze: finish and polish | Not started |
+| 18–19 | Hardening: isolation suite, pen test, restore drill | Not started |
+| 20–21 | First 3–5 real tenants on production | Not started |
+| 22–23 | Launch: 10 tenants live | Not started |
+
+## 5. Environments
+
+<!-- dataset: environments -->
+| environment | status | url | last_deploy | notes |
+|-------------|--------|-----|-------------|-------|
+| Local | Done | localhost | 2026-11-30 | Web and API build and test locally |
+| Staging (AWS ap-south-1) | Not started | none yet | never | Terraform written; deploy job skips until AWS_DEPLOY_ROLE_ARN is set. Last deploy is filled in by CI |
+| Production | Not started | none yet | never | First real tenants planned for week 20 |
+
+## 6. Decisions
+
+From [13-risks-open-questions-decisions.md](requirements/13-risks-open-questions-decisions.md) §3. "Owner-confirmed" means the owner chose the pack default for the build.
+
+<!-- dataset: decisions -->
+| id | topic | status | notes |
+|----|-------|--------|-------|
+| D1 | Commercial model | Decided | Fixed or Usage plan per tenant (2026-11-04) |
+| D2 | Hosting model | Decided | One app server + managed PostgreSQL (2026-11-04) |
+| D3 | Payment model | Proposed | Blocks day-one work; tenant's own Razorpay account |
+| D4 | Domain structure | Proposed | Blocks day-one work; cowos.site + /book |
+| D5 | Badge text | Proposed | "Powered by Cowos" |
+| D6 | Database tenancy | Owner-confirmed | Shared schema + RLS (2026-11-30) |
+| D7 | Messaging pricing | Proposed | Slab prices in the rate card |
+| D8 | Refunds of SSPL charges | Proposed | OQ3 default |
+| D9 | Builder approach | Proposed | Themes + sections |
+| D10 | Website rendering | Proposed | Pre-render at publish |
+| D11 | Mobile strategy | Proposed | PWA in Phase 2 |
+| D12 | First-publish approval | Proposed | First publish only |
+| D13 | Background jobs | Owner-confirmed | Hangfire on PostgreSQL (2026-11-30) |
+| D14 | Auth server | Owner-confirmed | Identity + OpenIddict (2026-11-30) |
+| D15 | Custom-domain edge | Owner-confirmed | CloudFront SaaS Manager; spike later (2026-11-30) |
+| D16 | Trial publish | Proposed | Allowed on subdomain |
+
+## 7. Waiting on
+
+Things outside the code that set the date ([14-build-plan.md](requirements/14-build-plan.md) §5) and open owner answers.
+
+<!-- dataset: waiting -->
+| item | owner | needed_by | status |
+|------|-------|-----------|--------|
+| Confirm launch week 23 (OQ42) | Product owner | Week 1 | Waiting |
+| Confirm D3, D4, D5 and D7–D12, D16 (defaults used otherwise) | Product owner | End of week 1 | Waiting |
+| AWS account, deploy role and repo variables for staging | Product owner | Week 1 | Waiting |
+| Buy cowos.in and cowos.site (D4) | Product owner | Week 2 | Not started |
+| Razorpay Partner application (D3) | Product owner | Week 18 | Not started |
+| TRAI DLT registration and SMS templates | Dev D | Week 9 | Not started |
+| WhatsApp Business templates | Dev D | Week 9 | Not started |
+| SES production access | Dev D | Week 4 | Not started |
+| Designs: 2 themes and seat map screens | Designer | Weeks 6 and 8 | Not started |
+| 3 to 5 real floor plans from candidate tenants | Product owner | Week 8 | Not started |
+| Fixed plan fee, allowances and slab prices (OQ35) | Product owner | Week 13 | Not started |
+| 10 launch tenants recruited | Product owner | Week 20 | Not started |
+
+## 8. Change log
+
+Newest first. One line per status change.
+
+<!-- dataset: changelog -->
+| date | change |
+|------|--------|
+| 2026-12-03 | Status page and this file created; CI and Claude Code hooks keep them current |
+| 2026-11-30 | Sprint 0 skeleton committed (13a17f4); owner confirmed D6, D13, D14, D15 |
+| 2026-11-30 | DESIGN.md written; build plan re-estimated to week 23 |
+| 2026-11-11 | Pack v0.5 reviewed (CEO 4, eng 6, design 4) |
+
+## 9. Latest on main (automatic)
+
+Written by GitHub Actions after every push to main (`.github/workflows/deploy-staging.yml`, job `status`). Don't edit by hand: the next run overwrites everything between the two markers.
+
+<!-- auto:start -->
+<!-- dataset: pipeline -->
+| check | result | commit | when | link |
+|-------|--------|--------|------|------|
+| CI: build and tests | not run yet | none | never | none |
+| Staging deploy | not run yet | none | never | none |
+
+<!-- dataset: commits -->
+| commit | date | author | message |
+|--------|------|--------|---------|
+| none | never | none | No push to main recorded yet |
+<!-- auto:end -->
+
+## How to update
+
+**Automatic:**
+- **Every push to main:** CI writes §9 and the staging "last deploy" date in §5, then commits STATUS.md with `[skip ci]`. Pull before your next push.
+- **In Claude Code sessions:** project hooks (`.claude/settings.json`) remind Claude after each `git commit` to update the hand-written sections. On the machine that publishes the live page, they also remind Claude to refresh the page whenever STATUS.md on `origin/main` has changed since the last refresh: at session start and after a push, pull or fetch.
+
+**By hand (or by Claude in the same commit as the work):** edit §1–§8 after a change in coding, testing, deployments or decisions.
+- Use the status words from the list at the top and dates as YYYY-MM-DD.
+- Change **Last updated** in §1 and add a line to §8.
+- Keep each `<!-- dataset: ... -->` line and the table header rows as they are: the live page reads them.

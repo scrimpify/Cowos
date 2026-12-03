@@ -2,6 +2,7 @@
 
 > Handed off on 2026-10-30 to **Bharath** (picking up in their own Claude Code with their own credentials).
 > Read this file first, then `docs/requirements/00-start-here.md`.
+> For where the build stands today, see `docs/STATUS.md`.
 
 ## 1. Where everything is
 

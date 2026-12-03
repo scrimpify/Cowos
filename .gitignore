@@ -22,3 +22,6 @@ infra/**/.terraform.lock.hcl.bak
 # Local secrets
 .env
 .env.*
+
+# Claude Code: which STATUS.md the live status page shows (per machine)
+.claude/status-last-published

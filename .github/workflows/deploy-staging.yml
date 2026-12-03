@@ -138,3 +138,39 @@ jobs:
             curl -fsS -o /dev/null -w "$path %{http_code}\n" "$url$path"
           done
           curl -fsS "$url/api/v1/status"
+
+  # Records this run in docs/STATUS.md §9 (and the staging "last deploy" date in §5), pass or fail,
+  # and pushes it to main with [skip ci]. The Claude status page picks it up from there.
+  status:
+    needs: [ci, not-configured, deploy]
+    if: ${{ always() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 50
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Write the results into docs/STATUS.md
+        env:
+          CI_RESULT: ${{ needs.ci.result }}
+          DEPLOY_RESULT: ${{ (needs.deploy.result == 'skipped' && needs.not-configured.result == 'success') && 'not configured' || needs.deploy.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+        run: node scripts/status-auto.mjs
+      - name: Commit and push
+        run: |
+          if git diff --quiet -- docs/STATUS.md; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/STATUS.md
+          git commit -m "Update status from CI run ${{ github.run_number }} [skip ci]"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 10
+          done
+          echo "::warning::Could not push the status update to main (branch protection or a conflicting push)."
