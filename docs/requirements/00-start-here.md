@@ -314,7 +314,7 @@ Affects: 04 SRS (FR-SA-059, FR-TA-183), 05 stories (US-10.9), 09 data model, 13 
 
 ## 3. Decisions you need to make
 
-The full list with owners and deadlines is in [13-risks-open-questions-decisions.md](13-risks-open-questions-decisions.md). D1 and D2 are decided. D3–D6 are still Proposed and block engineering:
+The full list with owners and deadlines is in [13-risks-open-questions-decisions.md](13-risks-open-questions-decisions.md). D1, D2 and D17 (application logs go to a self-hosted Seq server, 2026-12-04) are decided. D3–D6 are still Proposed and block engineering:
 
 | ID | Decision | My recommendation | Needed by |
 |----|----------|-------------------|-----------|

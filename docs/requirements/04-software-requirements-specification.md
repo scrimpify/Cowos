@@ -355,7 +355,7 @@
 | FR-SA-031 | Ticketing: integrate with a help desk (e.g. Freshdesk/Zoho Desk) or a built-in simple ticket list. | S | P1 |
 | FR-SA-040 | Theme catalog: register theme versions, mark deprecated; preview with sample data. A new theme stays hidden until its Lighthouse, axe and screen-reader checks pass (CEO-S3). Every theme is available to every tenant (D1). | M | P1 |
 | FR-SA-041 | Platform settings: notification providers and credentials, SMS DLT templates and IDs, WhatsApp templates, reserved slugs, blocked words list, feature flags per tenant. | M | P1 |
-| FR-SA-050 | Monitoring: platform health (API error rate, latency, queue depth, failed jobs, webhook failures, DNS/SSL issues by tenant), links to CloudWatch/Grafana dashboards. | M | P1 |
+| FR-SA-050 | Monitoring: platform health (API error rate, latency, queue depth, failed jobs, webhook failures, DNS/SSL issues by tenant), links to Seq logs and CloudWatch/Grafana dashboards. | M | P1 |
 | FR-SA-051 | Business dashboard: sign-ups, trials, conversions to Active, monthly billed revenue (server invoices and wallet debits), churn, referrals by source/tenant, and cost recovery: billed revenue against production AWS and messaging-provider cost per month from the cost view (FR-SA-022), with SSPL's other costs (staging, dev, team) alongside (G3, CEO-A5). The tenant scorecard (FR-SA-058) measures booking success (CEO-A4). | S | P1, launch + about 4 weeks (CEO review 3, R3-C5) |
 | FR-SA-052 | Tenant deletion workflow with two-person approval and retention-aware purge. | M | P1 |
 | FR-SA-053 | Global announcements to tenants (admin banner + email). | S | P2 |

@@ -18,7 +18,13 @@ You need Docker Desktop (running), the .NET 10 SDK, Node 22 or later and pnpm. T
    docker run -d --name cowos-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=cowos -p 5432:5432 -v cowos-db:/var/lib/postgresql/data postgres:17-alpine
    ```
 
-2. Create the tables. Wait a few seconds after step 1, and run this again whenever new migrations arrive.
+2. Create the log server, [Seq](https://datalust.co/seq). Running it accepts the Datalust licence agreement (`ACCEPT_EULA`); the free licence is for one person, on their own machine. Sign-in is off here because only your machine can reach it.
+
+   ```powershell
+   docker run -d --name cowos-seq -e ACCEPT_EULA=Y -e SEQ_FIRSTRUN_NOAUTHENTICATION=True -p 127.0.0.1:5341:80 -v cowos-seq:/data datalust/seq:2026.2.17775
+   ```
+
+3. Create the tables. Wait a few seconds after step 1, and run this again whenever new migrations arrive.
 
    ```powershell
    cd api
@@ -28,7 +34,7 @@ You need Docker Desktop (running), the .NET 10 SDK, Node 22 or later and pnpm. T
    cd ..
    ```
 
-3. Install the web packages.
+4. Install the web packages.
 
    ```powershell
    cd web
@@ -38,16 +44,16 @@ You need Docker Desktop (running), the .NET 10 SDK, Node 22 or later and pnpm. T
 
 ### Every day
 
-Start the database with `docker start cowos-db`, then run each of these in its own terminal:
+Start the database and the log server with `docker start cowos-db cowos-seq`, then run each of these in its own terminal:
 
 | Terminal | Folder | Commands |
 |----------|--------|----------|
 | API | `api` | `dotnet run --project src/Cowos.Api` |
 | Background worker | `api` | `dotnet run --project src/Cowos.Worker` |
 | Four web apps | `web` | `pnpm -r --parallel --filter "./apps/*" run dev` |
-| Website renderer | `web` | `pnpm --filter @cowos/renderer build`, then `pnpm --filter @cowos/renderer start` |
+| Website renderer | `web` | `$env:SEQ_URL = "http://localhost:5341"`, `pnpm --filter @cowos/renderer build`, then `pnpm --filter @cowos/renderer start` |
 
-Press `Ctrl+C` to stop each one, and run `docker stop cowos-db` to stop the database.
+Press `Ctrl+C` to stop each one, and run `docker stop cowos-db cowos-seq` to stop the database and the log server.
 
 | App | Address |
 |-----|---------|
@@ -59,6 +65,9 @@ Press `Ctrl+C` to stop each one, and run `docker stop cowos-db` to stop the data
 | API health | http://localhost:5080/readyz |
 | API description | http://localhost:5080/api/openapi/v1.json |
 | Worker health | http://localhost:5081/readyz |
+| Logs (Seq) | http://localhost:5341 |
+
+The API and worker send their logs to Seq without any setting in development. If Seq isn't running, they still print to the terminal.
 
 The apps are still skeleton screens: there is no sign-up or sign-in page and no sample account yet.
 

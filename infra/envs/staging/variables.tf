@@ -5,9 +5,9 @@ variable "container_services" {
 }
 
 variable "app_instance_type" {
-  description = "App server size. Production size is chosen against the design load (NFR-PERF-11)."
+  description = "App server size, with room for Seq (D17). Production size is chosen against the design load (NFR-PERF-11)."
   type        = string
-  default     = "t4g.small"
+  default     = "t4g.medium"
 }
 
 variable "db_instance_class" {
