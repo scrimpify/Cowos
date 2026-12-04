@@ -24,6 +24,7 @@ internal sealed class HostTenantMiddleware(RequestDelegate next, IConfiguration 
             if (await directory.FindTenantAsync(host, context.RequestAborted) is { } tenantId)
             {
                 context.RequestServices.GetRequiredService<TenantContext>().Use(tenantId);
+                context.Features.Set(new HostTenant(tenantId));
             }
         }
 

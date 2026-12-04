@@ -45,6 +45,7 @@ if (args is ["migrate"])
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseMiddleware<HostTenantMiddleware>();
+IdentityModule.UsePublicOpenIdAddress(app);
 app.UseAuthentication();
 app.UseMiddleware<PrincipalTenantMiddleware>();
 app.UseAuthorization();

@@ -43,7 +43,8 @@ const eol = text.includes("\r\n") ? "\r\n" : "\n";
 text = text.replace(/\r\n/g, "\n");
 const re = /<!-- auto:start -->[\s\S]*?<!-- auto:end -->/;
 if (!re.test(text)) throw new Error("docs/STATUS.md has no <!-- auto:start --> ... <!-- auto:end --> section");
-text = text.replace(re, auto);
+// A function, so a "$&" in a commit subject is not read as a replacement pattern.
+text = text.replace(re, () => auto);
 
 if (env.DEPLOY_RESULT === "success") {
   // §5: set last_deploy (4th column) on the "Staging (AWS ...)" environment row.

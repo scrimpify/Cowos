@@ -1,5 +1,6 @@
 # Built from the web/ folder: docker build -f apps/renderer/Dockerfile .
-FROM node:22-alpine AS build
+# The bundle is plain JavaScript, so it is built on the builder's own processor.
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 WORKDIR /web
 RUN corepack enable
 COPY . .

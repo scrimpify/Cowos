@@ -2,7 +2,9 @@
 # CI builds linux/arm64 images for the Graviton app server (08 §14).
 ARG PROJECT=Cowos.Api
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+# The SDK runs on the builder's own processor: .NET does not run reliably under emulation.
+# Without an app host the published program is portable, so it runs on the target processor.
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG PROJECT
 WORKDIR /src
 COPY . .

@@ -1,15 +1,24 @@
 #!/bin/bash
 # Deploys one release to the app server (08 §15). CI sends this script through SSM Run Command
-# with COWOS_TAG set to the release's git SHA. It pulls the ARM64 images, restarts the
+# with COWOS_TAG set to the release's git SHA and COWOS_PUBLIC_URL to the address users open. It pulls the ARM64 images, restarts the
 # containers, checks their health and goes back to the previous release if the check fails.
 set -euo pipefail
 
 : "${COWOS_TAG:?COWOS_TAG is not set}"
-# shellcheck disable=SC1091
-source /etc/cowos/env
+: "${COWOS_PUBLIC_URL:?COWOS_PUBLIC_URL is not set}"
+ENV_FILE=${COWOS_ENV_FILE:-/etc/cowos/env}
+# A new server may still be installing Docker and writing its settings. cloud-init also exits
+# non-zero for mere warnings, so what matters is whether those two are there.
+cloud-init status --wait >/dev/null || true
+if [[ ! -f $ENV_FILE ]] || ! command -v docker >/dev/null; then
+  echo "The server's first boot did not finish: see /var/log/cloud-init-output.log" >&2
+  exit 1
+fi
+# shellcheck disable=SC1090
+source "$ENV_FILE"
 
 SERVICES=(api renderer worker)
-STATE_DIR=/var/lib/cowos
+STATE_DIR=${COWOS_STATE_DIR:-/var/lib/cowos}
 mkdir -p "$STATE_DIR"
 PREVIOUS_TAG=$(cat "$STATE_DIR/current-tag" 2>/dev/null || true)
 
@@ -28,9 +37,14 @@ if [[ ! -s "$STATE_DIR/app-db-password" ]]; then
   head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$STATE_DIR/app-db-password"
 fi
 app_password=$(cat "$STATE_DIR/app-db-password")
+# A generated password may hold ";" or quotes: quote the value and double any quote inside.
+quoted() {
+  local q="'"
+  printf "'%s'" "${1//$q/$q$q}"
+}
 connection() { # user, password
   printf 'Host=%s;Port=%s;Database=%s;Username=%s;Password=%s;SSL Mode=Require' \
-    "$DB_HOST" "$DB_PORT" "$DB_NAME" "$1" "$2"
+    "$DB_HOST" "$DB_PORT" "$DB_NAME" "$(quoted "$1")" "$(quoted "$2")"
 }
 printf 'ConnectionStrings__Cowos=%s\n' "$(connection cowos_app "$app_password")" > "$STATE_DIR/api.env"
 
@@ -48,6 +62,7 @@ Cowos__Auth__SigningKeyPath=/keys/signing.pem
 Cowos__Auth__EncryptionKeyPath=/keys/encryption.pem
 Cowos__Auth__DataProtectionPath=/keys/data-protection
 Cowos__Auth__TlsAtEdge=true
+Cowos__Auth__Issuer=$COWOS_PUBLIC_URL
 ENV
 printf 'ConnectionStrings__CowosOwner=%s\nCowos__AppRolePassword=%s\n' \
   "$(connection "$db_user" "$db_password")" "$app_password" > "$STATE_DIR/migrate.env"
@@ -57,11 +72,12 @@ log_opts() {
     --log-opt "awslogs-group=/cowos/$COWOS_ENV/$1" --log-opt awslogs-create-group=true
 }
 
+# Called from an "if", where "set -e" does not apply: every step that can fail returns.
 run_release() {
-  local tag=$1
-  docker network inspect cowos >/dev/null 2>&1 || docker network create cowos >/dev/null
+  local tag=$1 svc
+  docker network inspect cowos >/dev/null 2>&1 || docker network create cowos >/dev/null || return 1
   for svc in "${SERVICES[@]}"; do
-    docker pull "$ECR_REGISTRY/cowos/$svc:$tag" >/dev/null
+    docker pull "$ECR_REGISTRY/cowos/$svc:$tag" >/dev/null || return 1
   done
   # The worker gets time to finish the jobs it is running (08 §15).
   docker stop -t 40 cowos-worker >/dev/null 2>&1 || true
@@ -72,14 +88,14 @@ run_release() {
   docker run -d --name cowos-api --network cowos --restart unless-stopped \
     -p 8080:8080 --env-file "$STATE_DIR/api.env" -e ASPNETCORE_ENVIRONMENT=Staging \
     -v "$STATE_DIR/keys:/keys" \
-    $(log_opts api) "$ECR_REGISTRY/cowos/api:$tag" >/dev/null
+    $(log_opts api) "$ECR_REGISTRY/cowos/api:$tag" >/dev/null || return 1
   # shellcheck disable=SC2046
   docker run -d --name cowos-worker --network cowos --restart unless-stopped \
     -p 127.0.0.1:8081:8080 --env-file "$STATE_DIR/api.env" -e ASPNETCORE_ENVIRONMENT=Staging \
-    $(log_opts worker) "$ECR_REGISTRY/cowos/worker:$tag" >/dev/null
+    $(log_opts worker) "$ECR_REGISTRY/cowos/worker:$tag" >/dev/null || return 1
   # shellcheck disable=SC2046
   docker run -d --name cowos-renderer --network cowos --restart unless-stopped \
-    $(log_opts renderer) "$ECR_REGISTRY/cowos/renderer:$tag" >/dev/null
+    $(log_opts renderer) "$ECR_REGISTRY/cowos/renderer:$tag" >/dev/null || return 1
 }
 
 healthy() {
@@ -101,20 +117,22 @@ echo "Deploying $COWOS_TAG (previous: ${PREVIOUS_TAG:-none})"
 docker pull "$ECR_REGISTRY/cowos/api:$COWOS_TAG" >/dev/null
 docker run --rm --env-file "$STATE_DIR/migrate.env" "$ECR_REGISTRY/cowos/api:$COWOS_TAG" migrate
 
-run_release "$COWOS_TAG"
-if healthy; then
+if run_release "$COWOS_TAG" && healthy; then
   echo "$COWOS_TAG" > "$STATE_DIR/current-tag"
   docker image prune -af --filter "until=168h" >/dev/null || true
   echo "Release $COWOS_TAG is healthy"
   exit 0
 fi
 
-echo "Release $COWOS_TAG failed its health check" >&2
+echo "Release $COWOS_TAG did not start or failed its health check" >&2
 docker logs --tail 50 cowos-api >&2 || true
 docker logs --tail 50 cowos-worker >&2 || true
 if [[ -n "$PREVIOUS_TAG" ]]; then
   echo "Rolling back to $PREVIOUS_TAG" >&2
-  run_release "$PREVIOUS_TAG"
-  healthy && echo "Rolled back to $PREVIOUS_TAG" >&2
+  if run_release "$PREVIOUS_TAG" && healthy; then
+    echo "Rolled back to $PREVIOUS_TAG" >&2
+  else
+    echo "Rolling back to $PREVIOUS_TAG failed too" >&2
+  fi
 fi
 exit 1

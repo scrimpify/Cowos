@@ -68,20 +68,23 @@ jobs:
           echo "url=$(jq -r .url.value "$RUNNER_TEMP/tf.json")" >> "$GITHUB_OUTPUT"
 
       - uses: aws-actions/amazon-ecr-login@v2
-      - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
 
       - name: Build and push ARM64 images
         run: |
-          api_repo=$(jq -r '.ecr_repositories.value.api' "$RUNNER_TEMP/tf.json")
-          worker_repo=$(jq -r '.ecr_repositories.value.worker' "$RUNNER_TEMP/tf.json")
-          renderer_repo=$(jq -r '.ecr_repositories.value.renderer' "$RUNNER_TEMP/tf.json")
-          docker buildx build --platform linux/arm64 --push \
-            --build-arg PROJECT=Cowos.Api -t "$api_repo:$TAG" api
-          docker buildx build --platform linux/arm64 --push \
-            --build-arg PROJECT=Cowos.Worker -t "$worker_repo:$TAG" api
-          docker buildx build --platform linux/arm64 --push \
-            -f web/apps/renderer/Dockerfile -t "$renderer_repo:$TAG" web
+          # Tags are immutable, so a re-run of this commit keeps the images already pushed.
+          push() { # service, then the build arguments
+            repo=$(jq -r --arg s "$1" '.ecr_repositories.value[$s]' "$RUNNER_TEMP/tf.json")
+            shift
+            if aws ecr describe-images --repository-name "${repo#*/}" --image-ids "imageTag=$TAG" >/dev/null 2>&1; then
+              echo "$repo:$TAG is already pushed"
+              return
+            fi
+            docker buildx build --platform linux/arm64 --push -t "$repo:$TAG" "$@"
+          }
+          push api --build-arg PROJECT=Cowos.Api api
+          push worker --build-arg PROJECT=Cowos.Worker api
+          push renderer -f web/apps/renderer/Dockerfile web
 
       - uses: pnpm/action-setup@v4
         with:
@@ -117,12 +120,24 @@ jobs:
       - name: Deploy the app server
         run: |
           instance=$(jq -r .app_server_instance_id.value "$RUNNER_TEMP/tf.json")
-          params=$(jq -n --arg tag "$TAG" --rawfile script infra/app-server/deploy.sh \
-            '{commands: ["export COWOS_TAG=\($tag)", $script]}')
+          # A server Terraform has just made takes a while to register with SSM.
+          for _ in $(seq 1 60); do
+            ping=$(aws ssm describe-instance-information --filters "Key=InstanceIds,Values=$instance" \
+              --query 'InstanceInformationList[0].PingStatus' --output text)
+            [[ $ping == Online ]] && break
+            sleep 10
+          done
+          if [[ $ping != Online ]]; then
+            echo "::error::The app server $instance did not come online in SSM."
+            exit 1
+          fi
+          params=$(jq -n --arg tag "$TAG" --arg url "${{ steps.tf.outputs.url }}" --rawfile script infra/app-server/deploy.sh \
+            '{commands: ["export COWOS_TAG=\($tag) COWOS_PUBLIC_URL=\($url)", $script]}')
           command_id=$(aws ssm send-command --instance-ids "$instance" \
             --document-name AWS-RunShellScript --comment "cowos deploy $TAG" \
             --parameters "$params" --query Command.CommandId --output text)
-          for _ in $(seq 1 60); do
+          # Long enough for a new server's first boot and image pulls.
+          for _ in $(seq 1 180); do
             status=$(aws ssm get-command-invocation --command-id "$command_id" --instance-id "$instance" \
               --query Status --output text 2>/dev/null || echo Pending)
             case "$status" in

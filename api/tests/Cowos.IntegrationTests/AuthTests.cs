@@ -120,6 +120,75 @@ public sealed class AuthTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task A_session_does_not_let_another_tenants_user_sign_in_on_this_host()
+    {
+        await using var api = new CowosApiFactory(postgres.ConnectionString, Secret);
+        var a = await SeedUserAsync(api);
+        var b = await SeedUserAsync(api);
+        using var client = Client(api);
+        client.DefaultRequestHeaders.Add("X-Cowos-Host", a.Hostname);
+        client.DefaultRequestHeaders.Add("X-Cowos-Origin-Secret", Secret);
+        (await SignInAsync(client, a.Email, Password)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        using var other = await SignInAsync(client, b.Email, Password);
+
+        other.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await client.GetFromJsonAsync<Me>(MeUri, Cancel))!.TenantId.Should().Be(a.TenantId);
+    }
+
+    [Theory]
+    [InlineData("o'brien")]
+    [InlineData("zoë.d&co")]
+    public async Task An_email_with_punctuation_or_accents_can_have_an_account(string name)
+    {
+        await using var api = new CowosApiFactory(postgres.ConnectionString);
+        var tenant = await postgres.SeedTenantAsync();
+        var email = $"{name}@{tenant.Slug}.test";
+        await CreateUserAsync(api, tenant.Id, email);
+        using var client = Client(api);
+
+        (await SignInAsync(client, email, Password)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+    }
+
+    [Fact]
+    public async Task An_email_used_by_another_tenant_is_refused_and_the_transaction_stays_usable()
+    {
+        await using var api = new CowosApiFactory(postgres.ConnectionString);
+        var existing = await SeedUserAsync(api);
+        var tenant = await postgres.SeedTenantAsync();
+        await using var scope = api.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<TenantContext>().Use(tenant.Id);
+        var session = scope.ServiceProvider.GetRequiredService<TenantDbSession>();
+        await session.BeginAsync(Cancel);
+        var users = scope.ServiceProvider.GetRequiredService<ITenantUsers>();
+
+        var create = () => users.CreateAsync(new NewTenantUser(existing.Email, "Ben", Password, TenantRole.Owner), Cancel);
+
+        await create.Should().ThrowExactlyAsync<InvalidOperationException>().WithMessage("*already*");
+        await users.CreateAsync(new NewTenantUser($"ben@{tenant.Slug}.test", "Ben", Password, TenantRole.Owner), Cancel);
+        await session.CommitAsync(Cancel);
+    }
+
+    [Fact]
+    public async Task Discovery_advertises_the_public_address_not_the_one_the_server_was_reached_on()
+    {
+        await using var api = new CowosApiFactory(postgres.ConnectionString, issuer: "https://staging.cowos.test/");
+        using var client = api.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://internal-alb.example"),
+        });
+
+        var discovery = await client.GetFromJsonAsync<JsonElement>(
+            new Uri("/api/.well-known/openid-configuration", UriKind.Relative), Cancel);
+
+        discovery.GetProperty("issuer").GetString().Should().Be("https://staging.cowos.test/");
+        foreach (var endpoint in new[] { "authorization_endpoint", "token_endpoint", "jwks_uri" })
+        {
+            discovery.GetProperty(endpoint).GetString().Should().StartWith("https://staging.cowos.test/api/");
+        }
+    }
+
+    [Fact]
     public async Task A_client_can_exchange_the_session_for_an_access_token_that_carries_the_tenant()
     {
         await using var api = new CowosApiFactory(postgres.ConnectionString);
@@ -193,16 +262,21 @@ public sealed class AuthTests(PostgresFixture postgres)
     {
         var tenant = await postgres.SeedTenantAsync();
         var email = $"owner@{tenant.Slug}.test";
+        var id = await CreateUserAsync(api, tenant.Id, email);
 
+        return new SeededUser(id, tenant.Id, email, tenant.Hostname);
+    }
+
+    private static async Task<Guid> CreateUserAsync(CowosApiFactory api, Guid tenantId, string email)
+    {
         await using var scope = api.Services.CreateAsyncScope();
-        scope.ServiceProvider.GetRequiredService<TenantContext>().Use(tenant.Id);
+        scope.ServiceProvider.GetRequiredService<TenantContext>().Use(tenantId);
         var session = scope.ServiceProvider.GetRequiredService<TenantDbSession>();
         await session.BeginAsync(Cancel);
         var id = await scope.ServiceProvider.GetRequiredService<ITenantUsers>()
             .CreateAsync(new NewTenantUser(email, "Asha", Password, TenantRole.Owner), Cancel);
         await session.CommitAsync(Cancel);
-
-        return new SeededUser(id, tenant.Id, email);
+        return id;
     }
 
     private static async Task RegisterClientAsync(CowosApiFactory api, string clientId, Uri redirect)
@@ -234,7 +308,7 @@ public sealed class AuthTests(PostgresFixture postgres)
         await command.ExecuteNonQueryAsync(Cancel);
     }
 
-    private sealed record SeededUser(Guid Id, Guid TenantId, string Email);
+    private sealed record SeededUser(Guid Id, Guid TenantId, string Email, string Hostname);
 
     private sealed record Me(Guid Id, Guid TenantId, string Email, string Role);
 }

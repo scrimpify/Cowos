@@ -1,11 +1,16 @@
 using Cowos.Modules.Identity.Contracts;
 using Cowos.Modules.Identity.Data;
+using Cowos.SharedKernel.Data;
 using Cowos.SharedKernel.Tenancy;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Cowos.Modules.Identity;
 
-internal sealed class TenantUsers(UserManager<TenantUser> users, ITenantContext tenant) : ITenantUsers
+internal sealed class TenantUsers(
+    UserManager<TenantUser> users, ITenantContext tenant, TenantDbSession session, TenantIdentityDbContext data)
+    : ITenantUsers
 {
     public async Task<Guid> CreateAsync(NewTenantUser user, CancellationToken cancellationToken)
     {
@@ -22,7 +27,22 @@ internal sealed class TenantUsers(UserManager<TenantUser> users, ITenantContext 
             Role = user.Role,
         };
 
-        var result = await users.CreateAsync(created, user.Password);
+        IdentityResult result;
+        try
+        {
+            result = await session.AttemptAsync(() => users.CreateAsync(created, user.Password), cancellationToken);
+        }
+        catch (DbUpdateException refused) when (refused.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            TableName: "tenant_user",
+        })
+        {
+            // Identity looks for a duplicate under row-level security, so it sees this tenant only.
+            data.Entry(created).State = EntityState.Detached;
+            throw new InvalidOperationException("That email address already has an account.", refused);
+        }
+
         return result.Succeeded
             ? created.Id
             : throw new InvalidOperationException(string.Join(" ", result.Errors.Select(e => e.Description)));

@@ -1,3 +1,4 @@
+using System.Data;
 using Cowos.SharedKernel.Tenancy;
 using Npgsql;
 
@@ -26,7 +27,11 @@ public sealed class TenantDbSession(NpgsqlDataSource dataSource, ITenantContext 
             throw new InvalidOperationException("This unit of work already has a transaction.");
         }
 
-        await Connection.OpenAsync(cancellationToken);
+        if (Connection.State == ConnectionState.Closed)
+        {
+            await Connection.OpenAsync(cancellationToken);
+        }
+
         _transaction = await Connection.BeginTransactionAsync(cancellationToken);
 
         await using var command = new NpgsqlCommand("SELECT set_config('app.tenant_id', @id, true)", Connection, _transaction);
@@ -40,6 +45,29 @@ public sealed class TenantDbSession(NpgsqlDataSource dataSource, ITenantContext 
         await transaction.CommitAsync(cancellationToken);
         await transaction.DisposeAsync();
         _transaction = null;
+    }
+
+    /// <summary>
+    /// Runs work that may fail. If it throws, only its own changes are rolled back and the
+    /// transaction stays usable; PostgreSQL would otherwise refuse every later statement.
+    /// </summary>
+    public async Task<T> AttemptAsync<T>(Func<Task<T>> work, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+        var transaction = _transaction ?? throw new InvalidOperationException("There is no transaction to work in.");
+        const string Savepoint = "attempt";
+        await transaction.SaveAsync(Savepoint, cancellationToken);
+        try
+        {
+            var result = await work();
+            await transaction.ReleaseAsync(Savepoint, cancellationToken);
+            return result;
+        }
+        catch
+        {
+            await transaction.RollbackAsync(Savepoint, CancellationToken.None);
+            throw;
+        }
     }
 
     /// <summary>Rolls back anything not committed.</summary>

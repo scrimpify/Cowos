@@ -60,11 +60,9 @@ internal static class AuthEndpoints
     {
         var signIn = context.RequestServices.GetRequiredService<SignInService>();
         // A session already on this request does not decide who may sign in next; the host does.
-        var requestTenant = context.User.Identity?.IsAuthenticated == true
-            ? null
-            : context.RequestServices.GetRequiredService<ITenantContext>().TenantId;
+        var hostTenant = context.Features.Get<HostTenant>()?.TenantId;
 
-        var user = await signIn.CheckAsync(request.Email ?? "", request.Password ?? "", requestTenant, cancellationToken);
+        var user = await signIn.CheckAsync(request.Email ?? "", request.Password ?? "", hostTenant, cancellationToken);
         if (user is null)
         {
             // One answer for every failure, so it does not reveal which emails have accounts.

@@ -28,8 +28,8 @@ Status words used everywhere below: **Done**, **In progress**, **Not started**, 
 | Requirements and reviews | Done | Pack v0.5 and design doc reviewed (CEO 4, eng 7, design 5); no unresolved review decisions | 2026-11-30 |
 | Design system | Done | DESIGN.md written; tokens generated into web/packages/ui | 2026-11-30 |
 | Coding | In progress | Sprint 0 foundations built: web apps, 15 API modules, tenant context + RLS, auth skeleton, background worker, code rules. Next: user stories in BACKLOG.md order, starting with US-1.1 | 2026-12-04 |
-| Testing | In progress | Web lint, types, unit, build and 5/5 Playwright smoke tests pass locally; 54/54 .NET tests pass, including integration, tenant isolation, sign-in and worker jobs on PostgreSQL 17 | 2026-12-04 |
-| CI/CD | In progress | CI passed on GitHub for PR #2: API (54/54 tests), web (including 5/5 Playwright) and Terraform. Staging deploy has not run (needs the AWS account) | 2026-12-04 |
+| Testing | In progress | Web lint, types, unit, build and 5/5 Playwright smoke tests pass locally; 60/60 .NET tests pass, including integration, tenant isolation, sign-in and worker jobs on PostgreSQL 17. New tests cover the renderer, deploy script, CloudFront function, status script and a mocked staging plan | 2026-12-04 |
+| CI/CD | In progress | CI passed on GitHub for PR #2 before the review fixes. The fixes add a staging plan, deploy script tests and ARM64 image builds to CI; they pass locally and have not run on GitHub. Staging deploy has not run (needs the AWS account) | 2026-12-04 |
 | Infrastructure | In progress | Terraform for staging passes fmt and validate (1.13.5); setup steps in infra/README.md. Never applied; no AWS account yet | 2026-12-04 |
 | Deployments | Not started | Nothing deployed to staging or production | 2026-12-03 |
 | External approvals | Waiting | Razorpay Partner, DLT, WhatsApp, SES, domains not started; owner to begin (build plan §5) | 2026-12-03 |
@@ -147,6 +147,7 @@ Newest first. One line per status change.
 <!-- dataset: changelog -->
 | date | change |
 |------|--------|
+| 2026-12-04 | Fixed the PR #2 review findings (sign-in across tenants, user creation, public issuer, first staging deploy, rollback); 60/60 .NET tests and web checks pass locally |
 | 2026-12-04 | Sprint 0 PR #2 opened; CI passed on GitHub on its first run; review and merge remain |
 | 2026-12-04 | Fixed invalid YAML in deploy-staging.yml; every push had shown a failed run |
 | 2026-12-04 | Work now goes story by story (BACKLOG.md): 59 approved launch stories plus 31 drafts waiting for approval |

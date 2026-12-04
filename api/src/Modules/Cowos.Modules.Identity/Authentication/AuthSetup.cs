@@ -89,6 +89,13 @@ internal static class AuthSetup
             .SetConfigurationEndpointUris("api/.well-known/openid-configuration")
             .SetJsonWebKeySetEndpointUris("api/.well-known/jwks");
 
+        // Behind CloudFront the server sees the load balancer's name, so the deploy says what
+        // the public address is.
+        if (settings["Issuer"] is { Length: > 0 } issuer)
+        {
+            server.SetIssuer(new Uri(issuer, UriKind.Absolute));
+        }
+
         server.AllowAuthorizationCodeFlow()
             .RequireProofKeyForCodeExchange()
             .AllowRefreshTokenFlow();

@@ -132,6 +132,19 @@ public sealed class TenantIsolationTests(PostgresFixture postgres)
             .Should().Be(0);
     }
 
+    [Fact]
+    public async Task A_unit_of_work_can_start_another_transaction_after_committing()
+    {
+        var tenant = await postgres.SeedTenantAsync();
+        await using var source = NpgsqlDataSource.Create(postgres.ConnectionString);
+        await using var session = await OpenSessionAsync(source, tenant.Id);
+        await session.CommitAsync(Cancel);
+
+        await session.BeginAsync(Cancel);
+
+        (await TenantsVisibleAsync(session.Connection)).Should().Equal(tenant.Id);
+    }
+
     private static async Task<TenantDbSession> OpenSessionAsync(NpgsqlDataSource source, Guid tenantId)
     {
         var tenant = new TenantContext();

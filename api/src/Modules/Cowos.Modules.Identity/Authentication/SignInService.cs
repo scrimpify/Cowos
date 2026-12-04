@@ -18,13 +18,13 @@ internal sealed class SignInService(
     private static readonly string NobodysHash =
         new PasswordHasher<TenantUser>().HashPassword(new TenantUser(), Guid.NewGuid().ToString());
 
-    /// <param name="requestTenant">The tenant of the host the request arrived on, if any.</param>
+    /// <param name="hostTenant">The tenant of the host the request arrived on, if any.</param>
     public async Task<TenantUser?> CheckAsync(
-        string email, string password, Guid? requestTenant, CancellationToken cancellationToken)
+        string email, string password, Guid? hostTenant, CancellationToken cancellationToken)
     {
         var normalizedEmail = normalizer.NormalizeEmail(email);
         var tenantId = await FindTenantAsync(normalizedEmail, cancellationToken);
-        if (tenantId is null || (requestTenant is not null && requestTenant != tenantId))
+        if (tenantId is null || (hostTenant is not null && hostTenant != tenantId))
         {
             hasher.VerifyHashedPassword(new TenantUser(), NobodysHash, password);
             return null;

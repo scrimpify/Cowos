@@ -46,6 +46,13 @@ resource "aws_cloudfront_function" "spa_routing" {
   code    = file("${path.module}/spa-routing.js")
 }
 
+resource "aws_cloudfront_function" "api_host" {
+  name    = "${var.name}-api-host"
+  runtime = "cloudfront-js-2.0"
+  publish = true
+  code    = file("${path.module}/api-host.js")
+}
+
 resource "aws_cloudfront_distribution" "this" {
   enabled             = true
   comment             = "${var.name} platform apps"
@@ -97,6 +104,10 @@ resource "aws_cloudfront_distribution" "this" {
     cache_policy_id          = data.aws_cloudfront_cache_policy.disabled.id
     origin_request_policy_id = data.aws_cloudfront_origin_request_policy.all_viewer_except_host.id
     compress                 = true
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.api_host.arn
+    }
   }
 
   restrictions {

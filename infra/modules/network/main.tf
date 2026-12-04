@@ -86,4 +86,9 @@ resource "aws_route_table_association" "private" {
 
 output "vpc_id" { value = aws_vpc.this.id }
 output "public_subnet_ids" { value = aws_subnet.public[*].id }
-output "private_subnet_ids" { value = aws_subnet.private[*].id }
+# Whatever goes into a private subnet waits for its route out, so a new app server can
+# install packages on first boot.
+output "private_subnet_ids" {
+  value      = aws_subnet.private[*].id
+  depends_on = [aws_route_table_association.private]
+}

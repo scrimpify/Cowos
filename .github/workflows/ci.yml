@@ -83,8 +83,28 @@ jobs:
       - name: Validate staging
         working-directory: infra/envs/staging
         run: terraform init -backend=false -input=false && terraform validate
+      - name: Plan staging from an empty account (mocked providers)
+        working-directory: infra/envs/staging
+        run: terraform test
       - name: Check the deploy script
-        run: shellcheck infra/app-server/deploy.sh
+        run: |
+          shellcheck infra/app-server/deploy.sh infra/app-server/deploy.test.sh
+          bash infra/app-server/deploy.test.sh
+      - name: Test the CloudFront functions and the status script
+        run: node --test infra/modules/edge/functions.test.mjs scripts/status-auto.test.mjs
       # GitHub only reports a broken workflow file after the push, so lint them all here.
       - name: Check the workflow files
         run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.12 -no-color
+
+  images:
+    name: ARM64 container images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      # The same builds the staging deploy pushes, on the same kind of runner, without QEMU.
+      - name: Build the API, worker and renderer images
+        run: |
+          docker buildx build --platform linux/arm64 --build-arg PROJECT=Cowos.Api api
+          docker buildx build --platform linux/arm64 --build-arg PROJECT=Cowos.Worker api
+          docker buildx build --platform linux/arm64 -f web/apps/renderer/Dockerfile web
