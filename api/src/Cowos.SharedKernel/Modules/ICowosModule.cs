@@ -16,5 +16,10 @@ public interface ICowosModule
 
     void AddServices(IServiceCollection services, IConfiguration configuration);
 
+    /// <summary>Services only the web API needs, such as sign-in schemes. The worker skips them.</summary>
+    void AddWebServices(IServiceCollection services, IConfiguration configuration)
+    {
+    }
+
     void MapEndpoints(IEndpointRouteBuilder endpoints);
 }

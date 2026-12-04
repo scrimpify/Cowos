@@ -36,9 +36,10 @@ public sealed class IdentityModule : ICowosModule
                 provider.GetRequiredService<TenantIdentityDbContext>()));
         services.AddScoped<ITenantUsers, TenantUsers>();
         services.AddScoped<SignInService>();
-
-        services.AddCowosAuthentication(configuration);
     }
+
+    public void AddWebServices(IServiceCollection services, IConfiguration configuration)
+        => services.AddCowosAuthentication(configuration);
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)
     {

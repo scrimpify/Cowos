@@ -14,5 +14,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Cowos.Api/Cowos.Api.csproj" />
+    <ProjectReference Include="../../src/Cowos.Worker/Cowos.Worker.csproj" />
   </ItemGroup>
 </Project>

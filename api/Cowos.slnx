@@ -1,7 +1,9 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Cowos.Api/Cowos.Api.csproj" />
+    <Project Path="src/Cowos.Composition/Cowos.Composition.csproj" />
     <Project Path="src/Cowos.SharedKernel/Cowos.SharedKernel.csproj" />
+    <Project Path="src/Cowos.Worker/Cowos.Worker.csproj" />
   </Folder>
   <Folder Name="/src/Modules/">
     <Project Path="src/Modules/Cowos.Modules.Audit/Cowos.Modules.Audit.csproj" />

@@ -1,9 +1,10 @@
+using Cowos.SharedKernel.Jobs;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
 namespace Cowos.SharedKernel.Data;
 
-/// <summary>Applies every module's migrations as the schema owner. Run once per deploy (08 §15).</summary>
+/// <summary>Applies every module's migrations and the job tables as the schema owner. Run once per deploy (08 §15).</summary>
 public static class SchemaMigrator
 {
     public static async Task MigrateAsync(
@@ -19,6 +20,8 @@ public static class SchemaMigrator
             await using var context = schema.CreateForMigrations(ownerConnectionString);
             await context.Database.MigrateAsync(cancellationToken);
         }
+
+        await JobStorageSetup.InstallAsync(ownerConnectionString, cancellationToken);
 
         if (!string.IsNullOrEmpty(appRolePassword))
         {

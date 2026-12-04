@@ -8,7 +8,7 @@ set -euo pipefail
 # shellcheck disable=SC1091
 source /etc/cowos/env
 
-SERVICES=(api renderer)
+SERVICES=(api renderer worker)
 STATE_DIR=/var/lib/cowos
 mkdir -p "$STATE_DIR"
 PREVIOUS_TAG=$(cat "$STATE_DIR/current-tag" 2>/dev/null || true)
@@ -63,6 +63,8 @@ run_release() {
   for svc in "${SERVICES[@]}"; do
     docker pull "$ECR_REGISTRY/cowos/$svc:$tag" >/dev/null
   done
+  # The worker gets time to finish the jobs it is running (08 §15).
+  docker stop -t 40 cowos-worker >/dev/null 2>&1 || true
   for svc in "${SERVICES[@]}"; do
     docker rm -f "cowos-$svc" >/dev/null 2>&1 || true
   done
@@ -72,6 +74,10 @@ run_release() {
     -v "$STATE_DIR/keys:/keys" \
     $(log_opts api) "$ECR_REGISTRY/cowos/api:$tag" >/dev/null
   # shellcheck disable=SC2046
+  docker run -d --name cowos-worker --network cowos --restart unless-stopped \
+    -p 127.0.0.1:8081:8080 --env-file "$STATE_DIR/api.env" -e ASPNETCORE_ENVIRONMENT=Staging \
+    $(log_opts worker) "$ECR_REGISTRY/cowos/worker:$tag" >/dev/null
+  # shellcheck disable=SC2046
   docker run -d --name cowos-renderer --network cowos --restart unless-stopped \
     $(log_opts renderer) "$ECR_REGISTRY/cowos/renderer:$tag" >/dev/null
 }
@@ -79,6 +85,7 @@ run_release() {
 healthy() {
   for _ in $(seq 1 30); do
     if curl -fsS http://127.0.0.1:8080/readyz >/dev/null \
+      && curl -fsS http://127.0.0.1:8081/readyz >/dev/null \
       && docker exec cowos-renderer wget -qO- http://127.0.0.1:5180/healthz >/dev/null; then
       return 0
     fi
@@ -104,6 +111,7 @@ fi
 
 echo "Release $COWOS_TAG failed its health check" >&2
 docker logs --tail 50 cowos-api >&2 || true
+docker logs --tail 50 cowos-worker >&2 || true
 if [[ -n "$PREVIOUS_TAG" ]]; then
   echo "Rolling back to $PREVIOUS_TAG" >&2
   run_release "$PREVIOUS_TAG"

@@ -1,7 +1,7 @@
 variable "container_services" {
   description = "Containers on the app server, one ECR repository each."
   type        = list(string)
-  default     = ["api", "renderer"]
+  default     = ["api", "worker", "renderer"]
 }
 
 variable "app_instance_type" {

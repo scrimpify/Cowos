@@ -26,8 +26,8 @@ Status words used everywhere below: **Done**, **In progress**, **Not started**, 
 |------|--------|--------|---------|
 | Requirements and reviews | Done | Pack v0.5 and design doc reviewed (CEO 4, eng 7, design 5); no unresolved review decisions | 2026-11-30 |
 | Design system | Done | DESIGN.md written; tokens generated into web/packages/ui | 2026-11-30 |
-| Coding | In progress | Sprint 0 skeleton built (web apps, 15 API modules, Terraform, CI). Tenant context + RLS and auth skeleton built. Left: Hangfire worker | 2026-12-04 |
-| Testing | In progress | Web lint, types, unit, build and 5/5 Playwright smoke tests pass locally; 51/51 .NET tests pass, including integration, tenant isolation and sign-in on PostgreSQL 17 | 2026-12-04 |
+| Coding | In progress | Sprint 0 skeleton built (web apps, 15 API modules, Terraform, CI), plus tenant context + RLS, auth skeleton and background worker. Left: code rules in CLAUDE.md, infra/README.md | 2026-12-04 |
+| Testing | In progress | Web lint, types, unit, build and 5/5 Playwright smoke tests pass locally; 54/54 .NET tests pass, including integration, tenant isolation, sign-in and worker jobs on PostgreSQL 17 | 2026-12-04 |
 | CI/CD | In progress | ci.yml and deploy-staging.yml written; never run on GitHub (no PR opened yet) | 2026-11-30 |
 | Infrastructure | Not started | Terraform for staging written but not validated and never applied; no AWS account yet | 2026-11-30 |
 | Deployments | Not started | Nothing deployed to staging or production | 2026-12-03 |
@@ -46,7 +46,7 @@ Source: [sprint-0-handover.md](sprint-0-handover.md) §3 and §4.
 | CI and staging deploy workflows | Coding | Done | Commit 13a17f4 |
 | Tenant context + row-level security (D6) | Coding | Done | Tested locally 2026-12-04; tenant comes from the verified host or the signed session or token |
 | Auth skeleton: Identity + OpenIddict (D14) | Coding | Done | Tested locally 2026-12-04, API container checked with and without keys. MFA, breached-password check and customer OTP are later work |
-| Hangfire worker host (D13) | Coding | Not started | Handover §4 item 3 |
+| Hangfire worker host (D13) | Coding | Done | Tested locally 2026-12-04; API and worker containers ready against a migrated database |
 | Code rules in CLAUDE.md | Coding | Not started | Handover §4 item 5 |
 | infra/README.md bootstrap steps | Coding | Not started | Handover §4 item 6 |
 | Web lint, typecheck, unit tests, build | Testing | Done | Passed locally 2026-12-03 |
@@ -146,6 +146,7 @@ Newest first. One line per status change.
 <!-- dataset: changelog -->
 | date | change |
 |------|--------|
+| 2026-12-04 | Hangfire background worker built and wired into the deploy; 54/54 .NET tests pass locally |
 | 2026-12-04 | Auth skeleton built (sign-in, session cookie, OIDC server); 51/51 .NET tests and web checks pass locally |
 | 2026-12-03 | Tenant context and row-level security built; integration tests run for the first time; 42/42 .NET tests and web checks pass locally |
 | 2026-12-03 | Status page and this file created; CI and Claude Code hooks keep them current |

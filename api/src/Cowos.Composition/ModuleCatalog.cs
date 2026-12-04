@@ -15,9 +15,9 @@ using Cowos.Modules.Sites;
 using Cowos.Modules.Tenancy;
 using Cowos.SharedKernel.Modules;
 
-namespace Cowos.Api;
+namespace Cowos.Composition;
 
-/// <summary>Every module the API hosts, in the order of 08 §4 (Memberships is P2, after launch).</summary>
+/// <summary>Every module the API and the worker host, in the order of 08 §4 (Memberships is P2, after launch).</summary>
 public static class ModuleCatalog
 {
     public static IReadOnlyList<ICowosModule> All { get; } =

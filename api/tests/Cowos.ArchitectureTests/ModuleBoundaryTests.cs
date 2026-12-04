@@ -1,6 +1,6 @@
 using System.Reflection;
 using AwesomeAssertions;
-using Cowos.Api;
+using Cowos.Composition;
 using Cowos.SharedKernel.Modules;
 using NetArchTest.Rules;
 
@@ -58,7 +58,7 @@ public sealed class ModuleBoundaryTests
     }
 
     [Fact]
-    public void Every_module_project_is_registered_in_the_API_exactly_once()
+    public void Every_module_project_is_registered_exactly_once()
     {
         var registered = ModuleCatalog.All.Select(m => m.GetType().Assembly.GetName().Name).ToArray();
 

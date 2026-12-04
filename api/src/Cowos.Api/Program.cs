@@ -1,9 +1,9 @@
 using System.Reflection;
-using Cowos.Api;
-using Cowos.Api.Health;
 using Cowos.Api.Tenancy;
+using Cowos.Composition;
 using Cowos.Modules.Identity;
 using Cowos.SharedKernel.Data;
+using Cowos.SharedKernel.Health;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Npgsql;
@@ -13,6 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 foreach (var module in ModuleCatalog.All)
 {
     module.AddServices(builder.Services, builder.Configuration);
+    module.AddWebServices(builder.Services, builder.Configuration);
 }
 
 // Resolved on first use, so the build-time OpenAPI generator can start the app without a database.

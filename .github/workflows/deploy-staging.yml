@@ -73,9 +73,12 @@ jobs:
       - name: Build and push ARM64 images
         run: |
           api_repo=$(jq -r '.ecr_repositories.value.api' "$RUNNER_TEMP/tf.json")
+          worker_repo=$(jq -r '.ecr_repositories.value.worker' "$RUNNER_TEMP/tf.json")
           renderer_repo=$(jq -r '.ecr_repositories.value.renderer' "$RUNNER_TEMP/tf.json")
           docker buildx build --platform linux/arm64 --push \
             --build-arg PROJECT=Cowos.Api -t "$api_repo:$TAG" api
+          docker buildx build --platform linux/arm64 --push \
+            --build-arg PROJECT=Cowos.Worker -t "$worker_repo:$TAG" api
           docker buildx build --platform linux/arm64 --push \
             -f web/apps/renderer/Dockerfile -t "$renderer_repo:$TAG" web
 

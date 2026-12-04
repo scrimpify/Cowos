@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Cowos.SharedKernel/Cowos.SharedKernel.csproj" />
+    <ProjectReference Include="../Modules/Cowos.Modules.Identity/Cowos.Modules.Identity.csproj" />
+    <ProjectReference Include="../Modules/Cowos.Modules.Tenancy/Cowos.Modules.Tenancy.csproj" />
+    <ProjectReference Include="../Modules/Cowos.Modules.Sites/Cowos.Modules.Sites.csproj" />
+    <ProjectReference Include="../Modules/Cowos.Modules.Domains/Cowos.Modules.Domains.csproj" />
+    <ProjectReference Include="../Modules/Cowos.Modules.Inventory/Cowos.Modules.Inventory.csproj" />
+    <ProjectReference Include="../Modules/Cowos.Modules.Booking/Cowos.Modules.Booking.csproj" />
+    <ProjectReference Include="../Modules/Cowos.Modules.Payments/Cowos.Modules.Payments.csproj" />
+    <ProjectReference Include="../Modules/Cowos.Modules.Invoicing/Cowos.Modules.Invoicing.csproj" />
+    <ProjectReference Include="../Modules/Cowos.Modules.Crm/Cowos.Modules.Crm.csproj" />
+    <ProjectReference Include="../Modules/Cowos.Modules.Promotions/Cowos.Modules.Promotions.csproj" />
+    <ProjectReference Include="../Modules/Cowos.Modules.Notifications/Cowos.Modules.Notifications.csproj" />
+    <ProjectReference Include="../Modules/Cowos.Modules.PlatformBilling/Cowos.Modules.PlatformBilling.csproj" />
+    <ProjectReference Include="../Modules/Cowos.Modules.PlatformAdmin/Cowos.Modules.PlatformAdmin.csproj" />
+    <ProjectReference Include="../Modules/Cowos.Modules.Audit/Cowos.Modules.Audit.csproj" />
+    <ProjectReference Include="../Modules/Cowos.Modules.Reporting/Cowos.Modules.Reporting.csproj" />
+  </ItemGroup>
+</Project>
