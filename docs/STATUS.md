@@ -17,7 +17,7 @@ Status words used everywhere below: **Done**, **In progress**, **Not started**, 
 | Current week | Week 1 of 23 (week 1 counted from 2026-11-30, the Sprint 0 start) |
 | Launch target | Week 23 [estimated]; owner still to confirm (pack 13 OQ42) |
 | Next checkpoint | End of week 4: first paid booking demoed end to end |
-| Working branch | claude/angry-volhard-eacc73 (Sprint 0), open as PR #2, not yet merged to main; Seq logging on claude/seq-logging, on top of it |
+| Working branch | claude/angry-volhard-eacc73 (Sprint 0), open as PR #2, not yet merged to main; Seq logging on claude/seq-logging, open as PR #3 on top of it |
 | Production | Not live |
 
 ## 2. Workstreams
@@ -56,7 +56,7 @@ Source: [sprint-0-handover.md](sprint-0-handover.md) §3 and §4.
 | Integration tests on PostgreSQL (Testcontainers) | Testing | Done | Passed locally 2026-12-03 |
 | Tenant isolation tests | Testing | Done | Passed locally 2026-12-03; the RDS Proxy leak test (NFR-MT-09) has only run against a direct connection pool |
 | terraform fmt and validate | Testing | Done | Passed locally 2026-12-04 with Terraform 1.13.5, after formatting two files |
-| Logging to Seq: API, worker, renderer and deploy (D17) | Coding | Done | Tested locally 2026-12-04, including against a real Seq server; no PR yet |
+| Logging to Seq: API, worker, renderer and deploy (D17) | Coding | Done | Tested locally 2026-12-04, including against a real Seq server; open as PR #3 |
 | CI green on GitHub | Testing | Done | Passed on PR #2, 2026-12-04 |
 | Open the Sprint 0 PR to main | Deployment | Done | PR #2 opened 2026-12-04; second developer review and merge remain |
 | AWS account, deploy role and repo variables | Deployment | Waiting | Owner creates them (owner answer 5, 2026-11-30) |
@@ -150,6 +150,7 @@ Newest first. One line per status change.
 <!-- dataset: changelog -->
 | date | change |
 |------|--------|
+| 2026-12-04 | Opened PR #3 (Seq logging), stacked on PR #2 |
 | 2026-12-04 | Fixed the Seq logging review findings: wider masking shared by API and renderer, tenant and route on errors, an 8 GB disk and time limits for Seq on the server, delivery problems reported; 69/69 .NET tests pass locally |
 | 2026-12-04 | Owner chose Seq for logging (D17): structured, masked logs from API, worker and renderer; Seq on the app server with CloudWatch as the 1-year copy; 64/64 .NET tests pass locally |
 | 2026-12-04 | Fixed the PR #2 review findings (sign-in across tenants, user creation, public issuer, first staging deploy, rollback); 60/60 .NET tests and web checks pass locally |
