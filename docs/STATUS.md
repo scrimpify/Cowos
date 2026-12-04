@@ -17,7 +17,7 @@ Status words used everywhere below: **Done**, **In progress**, **Not started**, 
 | Current week | Week 1 of 23 (week 1 counted from 2026-11-30, the Sprint 0 start) |
 | Launch target | Week 23 [estimated]; owner still to confirm (pack 13 OQ42) |
 | Next checkpoint | End of week 4: first paid booking demoed end to end |
-| Working branch | claude/angry-volhard-eacc73 (Sprint 0), open as PR #2, not yet merged to main; Seq logging on claude/seq-logging, open as PR #3 on top of it |
+| Working branch | claude/angry-volhard-eacc73 (Sprint 0 and Seq logging), open as PR #2, not yet merged to main |
 | Production | Not live |
 
 ## 2. Workstreams
@@ -27,9 +27,9 @@ Status words used everywhere below: **Done**, **In progress**, **Not started**, 
 |------|--------|--------|---------|
 | Requirements and reviews | Done | Pack v0.5 and design doc reviewed (CEO 4, eng 7, design 5); no unresolved review decisions | 2026-11-30 |
 | Design system | Done | DESIGN.md written; tokens generated into web/packages/ui | 2026-11-30 |
-| Coding | In progress | Sprint 0 foundations built: web apps, 15 API modules, tenant context + RLS, auth skeleton, background worker, code rules. Structured logging to Seq with masking (D17) built on claude/seq-logging. Next: user stories in BACKLOG.md order, starting with US-1.1 | 2026-12-04 |
-| Testing | In progress | Web lint, types, unit, build and 5/5 Playwright smoke tests pass locally; 69/69 .NET tests pass on claude/seq-logging, including integration, tenant isolation, sign-in and worker jobs on PostgreSQL 17. New tests cover the renderer, deploy script, CloudFront function, status script and a mocked staging plan | 2026-12-04 |
-| CI/CD | In progress | CI passed on GitHub for PR #2 before the review fixes. The fixes add a staging plan, deploy script tests and ARM64 image builds to CI; they pass locally and have not run on GitHub. Staging deploy has not run (needs the AWS account) | 2026-12-04 |
+| Coding | In progress | Sprint 0 foundations built: web apps, 15 API modules, tenant context + RLS, auth skeleton, background worker, code rules. Structured logging to Seq with masking (D17) built, in PR #2. Next: user stories in BACKLOG.md order, starting with US-1.1 | 2026-12-04 |
+| Testing | In progress | Web lint, types, unit, build and 5/5 Playwright smoke tests pass locally; 69/69 .NET tests pass, including integration, tenant isolation, sign-in and worker jobs on PostgreSQL 17. New tests cover the renderer, deploy script, CloudFront function, status script and a mocked staging plan | 2026-12-04 |
+| CI/CD | In progress | CI passed on GitHub for PR #2, including the Seq logging changes, the staging plan, deploy script tests and ARM64 image builds. Staging deploy has not run (needs the AWS account) | 2026-12-04 |
 | Infrastructure | In progress | Terraform for staging passes fmt and validate (1.13.5); setup steps in infra/README.md. Never applied; no AWS account yet | 2026-12-04 |
 | Deployments | Not started | Nothing deployed to staging or production | 2026-12-03 |
 | External approvals | Waiting | Razorpay Partner, DLT, WhatsApp, SES, domains not started; owner to begin (build plan §5) | 2026-12-03 |
@@ -56,8 +56,8 @@ Source: [sprint-0-handover.md](sprint-0-handover.md) §3 and §4.
 | Integration tests on PostgreSQL (Testcontainers) | Testing | Done | Passed locally 2026-12-03 |
 | Tenant isolation tests | Testing | Done | Passed locally 2026-12-03; the RDS Proxy leak test (NFR-MT-09) has only run against a direct connection pool |
 | terraform fmt and validate | Testing | Done | Passed locally 2026-12-04 with Terraform 1.13.5, after formatting two files |
-| Logging to Seq: API, worker, renderer and deploy (D17) | Coding | Done | Tested locally 2026-12-04, including against a real Seq server; open as PR #3 |
-| CI green on GitHub | Testing | Done | Passed on PR #2, 2026-12-04 |
+| Logging to Seq: API, worker, renderer and deploy (D17) | Coding | Done | Tested locally 2026-12-04, including against a real Seq server; merged into the PR #2 branch through PR #3; second developer review remains |
+| CI green on GitHub | Testing | Done | Passed on PR #2, 2026-12-04, including the Seq logging changes |
 | Open the Sprint 0 PR to main | Deployment | Done | PR #2 opened 2026-12-04; second developer review and merge remain |
 | AWS account, deploy role and repo variables | Deployment | Waiting | Owner creates them (owner answer 5, 2026-11-30) |
 | First deploy to staging | Deployment | Blocked | Needs the AWS account and the merged PR |
@@ -150,6 +150,7 @@ Newest first. One line per status change.
 <!-- dataset: changelog -->
 | date | change |
 |------|--------|
+| 2026-12-04 | PR #3 merged into the PR #2 branch without a review, so PR #2 now carries Sprint 0 and Seq logging; CI passed; review and merge remain |
 | 2026-12-04 | Opened PR #3 (Seq logging), stacked on PR #2 |
 | 2026-12-04 | Fixed the Seq logging review findings: wider masking shared by API and renderer, tenant and route on errors, an 8 GB disk and time limits for Seq on the server, delivery problems reported; 69/69 .NET tests pass locally |
 | 2026-12-04 | Owner chose Seq for logging (D17): structured, masked logs from API, worker and renderer; Seq on the app server with CloudWatch as the 1-year copy; 64/64 .NET tests pass locally |
