@@ -17,7 +17,7 @@ Status words used everywhere below: **Done**, **In progress**, **Not started**, 
 | Current week | Week 1 of 23 (week 1 counted from 2026-11-30, the Sprint 0 start) |
 | Launch target | Week 23 [estimated]; owner still to confirm (pack 13 OQ42) |
 | Next checkpoint | End of week 4: first paid booking demoed end to end |
-| Working branch | claude/angry-volhard-eacc73 (Sprint 0), not yet merged to main |
+| Working branch | claude/angry-volhard-eacc73 (Sprint 0), open as PR #2, not yet merged to main |
 | Production | Not live |
 
 ## 2. Workstreams
@@ -29,7 +29,7 @@ Status words used everywhere below: **Done**, **In progress**, **Not started**, 
 | Design system | Done | DESIGN.md written; tokens generated into web/packages/ui | 2026-11-30 |
 | Coding | In progress | Sprint 0 foundations built: web apps, 15 API modules, tenant context + RLS, auth skeleton, background worker, code rules. Next: user stories in BACKLOG.md order, starting with US-1.1 | 2026-12-04 |
 | Testing | In progress | Web lint, types, unit, build and 5/5 Playwright smoke tests pass locally; 54/54 .NET tests pass, including integration, tenant isolation, sign-in and worker jobs on PostgreSQL 17 | 2026-12-04 |
-| CI/CD | In progress | Fixed the invalid deploy-staging.yml that failed on every push; workflows pass actionlint, which CI now runs. CI itself has not run yet (needs the PR) | 2026-12-04 |
+| CI/CD | In progress | CI passed on GitHub for PR #2: API (54/54 tests), web (including 5/5 Playwright) and Terraform. Staging deploy has not run (needs the AWS account) | 2026-12-04 |
 | Infrastructure | In progress | Terraform for staging passes fmt and validate (1.13.5); setup steps in infra/README.md. Never applied; no AWS account yet | 2026-12-04 |
 | Deployments | Not started | Nothing deployed to staging or production | 2026-12-03 |
 | External approvals | Waiting | Razorpay Partner, DLT, WhatsApp, SES, domains not started; owner to begin (build plan §5) | 2026-12-03 |
@@ -56,8 +56,8 @@ Source: [sprint-0-handover.md](sprint-0-handover.md) §3 and §4.
 | Integration tests on PostgreSQL (Testcontainers) | Testing | Done | Passed locally 2026-12-03 |
 | Tenant isolation tests | Testing | Done | Passed locally 2026-12-03; the RDS Proxy leak test (NFR-MT-09) has only run against a direct connection pool |
 | terraform fmt and validate | Testing | Done | Passed locally 2026-12-04 with Terraform 1.13.5, after formatting two files |
-| CI green on GitHub | Testing | Not started | Runs when the PR is opened |
-| Open the Sprint 0 PR to main | Deployment | Not started | Handover §4 item 7 |
+| CI green on GitHub | Testing | Done | Passed on PR #2, 2026-12-04 |
+| Open the Sprint 0 PR to main | Deployment | Done | PR #2 opened 2026-12-04; second developer review and merge remain |
 | AWS account, deploy role and repo variables | Deployment | Waiting | Owner creates them (owner answer 5, 2026-11-30) |
 | First deploy to staging | Deployment | Blocked | Needs the AWS account and the merged PR |
 
@@ -147,6 +147,7 @@ Newest first. One line per status change.
 <!-- dataset: changelog -->
 | date | change |
 |------|--------|
+| 2026-12-04 | Sprint 0 PR #2 opened; CI passed on GitHub on its first run; review and merge remain |
 | 2026-12-04 | Fixed invalid YAML in deploy-staging.yml; every push had shown a failed run |
 | 2026-12-04 | Work now goes story by story (BACKLOG.md): 59 approved launch stories plus 31 drafts waiting for approval |
 | 2026-12-04 | Terraform checks pass; code rules and infra/README.md added |

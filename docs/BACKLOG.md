@@ -11,7 +11,7 @@
 
 | Item | Status |
 |------|--------|
-| Foundations: skeleton apps, tenant isolation, sign-in, background worker, infrastructure code | In progress: built and tested locally; the PR and CI run remain |
+| Foundations: skeleton apps, tenant isolation, sign-in, background worker, infrastructure code | In progress: CI passed on [PR #2](https://github.com/scrimpify/Cowos/pull/2); review and merge remain |
 | AWS account and first staging deploy | Waiting on the product owner ([steps](../infra/README.md)) |
 
 ## 1. Owner signs up and sets up (plan week 2)
