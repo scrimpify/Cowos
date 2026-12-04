@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - packages/*
+  - e2e
+
+# One TypeScript for the whole workspace. Held on 6.x because typescript-eslint does not
+# support TypeScript 7 yet; move together when it does.
+catalog:
+  typescript: ~6.0.3

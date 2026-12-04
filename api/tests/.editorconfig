@@ -1,0 +1,3 @@
+[*.cs]
+# Test names read as sentences: Module_uses_other_modules_only_through_their_contracts.
+dotnet_diagnostic.CA1707.severity = none

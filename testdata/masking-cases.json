@@ -1,0 +1,31 @@
+{
+  "about": "What must be masked in logs (NFR-OBS-01). Read by the API's LoggingTests and the renderer's log.test.ts, so the two implementations agree.",
+  "text": [
+    { "input": "mail asha@example.com now", "expected": "mail ***@example.com now" },
+    { "input": "SMS to 9876543210 failed", "expected": "SMS to ***10 failed" },
+    { "input": "SMS to 09876543210 failed", "expected": "SMS to ***10 failed" },
+    { "input": "call 987-654-3210", "expected": "call ***10" },
+    { "input": "call 98765 43210.", "expected": "call ***10." },
+    { "input": "to +91 98765 43210", "expected": "to ***10" },
+    { "input": "to (+91) 98765-43210", "expected": "to ***10" },
+    { "input": "to +91-98765-43210", "expected": "to ***10" },
+    { "input": "Password='db-pa''ss' rejected", "expected": "Password=*** rejected" },
+    { "input": "pwd=\"two words\";x=1", "expected": "pwd=***;x=1" },
+    { "input": "client_secret=xyz&state=1", "expected": "client_secret=***&state=1" },
+    { "input": "code_verifier=abc123 sent", "expected": "code_verifier=*** sent" },
+    { "input": "/cb?code=zzz&refresh_token=rrr", "expected": "/cb?code=***&refresh_token=***" },
+    { "input": "Authorization: Bearer abc.def.ghi", "expected": "Authorization: Bearer ***" },
+    { "input": "got eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln end", "expected": "got *** end" },
+    { "input": "booking 0192f3a4-9876-7000-8000-123456789012 total 125000", "expected": "booking 0192f3a4-9876-7000-8000-123456789012 total 125000" },
+    { "input": "id 98765432-1012-4000-a000-000000000000", "expected": "id 98765432-1012-4000-a000-000000000000" },
+    { "input": "at 2026-12-04 11:04:55 after 1850000 ms", "expected": "at 2026-12-04 11:04:55 after 1850000 ms" }
+  ],
+  "properties": [
+    { "name": "Mobile", "value": 9876543210, "expected": "***10" },
+    { "name": "Phone", "value": "+44 20 7946 0958", "expected": "***58" },
+    { "name": "MobileCount", "value": 3, "expected": 3 },
+    { "name": "ClientSecret", "value": "s3cr3t", "expected": "***" },
+    { "name": "Otp", "value": 482913, "expected": "***" },
+    { "name": "AccessToken", "value": "abc", "expected": "***" }
+  ]
+}

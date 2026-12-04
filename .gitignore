@@ -1,0 +1,27 @@
+# .NET
+api/**/bin/
+api/**/obj/
+api/**/TestResults/
+*.user
+
+# Node
+web/**/node_modules/
+web/**/dist/
+web/e2e/playwright-report/
+web/e2e/test-results/
+web/e2e/blob-report/
+
+# Terraform
+infra/**/.terraform/
+infra/**/*.tfstate
+infra/**/*.tfstate.*
+infra/**/*.tfplan
+infra/**/.terraform.lock.hcl.bak
+*.auto.tfvars
+
+# Local secrets
+.env
+.env.*
+
+# Claude Code: which STATUS.md the live status page shows (per machine)
+.claude/status-last-published

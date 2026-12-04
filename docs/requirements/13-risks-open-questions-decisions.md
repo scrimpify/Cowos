@@ -103,7 +103,7 @@ Likelihood (L) and Impact (I): H / M / L.
 
 ## 3. Decision log
 
-Status: **Proposed** until you approve. Change the status column as you decide. D1 and D2 are Decided (D1 revised again on 2026-11-04 to add the Fixed and Usage plans); D3–D16 are still Proposed. The build plan (14 §1) uses the recommended defaults unless they are changed by the end of build week 1.
+Status: **Proposed** until you approve. Change the status column as you decide. D1, D2 and D17 are Decided (D1 revised again on 2026-11-04 to add the Fixed and Usage plans); D3–D16 are still Proposed. The build plan (14 §1) uses the recommended defaults unless they are changed by the end of build week 1.
 
 | ID | Decision | Options | Recommendation | Status | Needed by |
 |----|----------|---------|----------------|--------|-----------|
@@ -123,6 +123,7 @@ Status: **Proposed** until you approve. Change the status column as you decide. 
 | D14 | Auth server | ASP.NET Identity + OpenIddict vs Cognito vs Keycloak vs Duende | Identity + OpenIddict | Proposed | Sprint 0 |
 | D15 | Custom-domain edge | CloudFront SaaS Manager vs distribution per tenant vs Caddy edge | SaaS Manager, subject to spike | Proposed | End of sprint 0 |
 | D16 | Trial publish | Allowed on subdomain vs pay first | Allowed on subdomain (noindex) | Proposed | Week 8 |
+| D17 | Application logging | (a) CloudWatch Logs only (b) Seq (c) Managed Grafana/Loki stack | **Owner chose (b) on 2026-12-04:** self-hosted Seq on the app server, not public; CloudWatch keeps a 1-year copy of console output. The owner accepted the Seq licence; the free licence covers one user, so buy a subscription before more people use a shared server. Cost: a larger app server (staging t4g.medium) and the subscription; Seq's events are lost if the server is replaced (the CloudWatch copy remains) (08 §3, NFR-OBS-01, NFR-OBS-07) | **Decided 2026-12-04** | Done |
 
 ## 4. Alternative product ideas worth considering
 

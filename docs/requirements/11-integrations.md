@@ -18,6 +18,7 @@
 | GSTIN verification | Validate tenant/customer GSTIN | Local format + checksum (P1); online legal-name lookup via a GST Suvidha Provider (GSP) or KYC API vendor (onboarding lookup, CEO-S2) | Manual check by reviewer | P1 |
 | Calendar | Add booking to customer calendar | `.ics` + Google Calendar link | Google/Outlook API push (P3) | P1 / P3 |
 | Analytics (tenant) | Tenant's own tracking | GA4, GTM, Meta Pixel by ID | — | P1 |
+| Application logs | Structured logs from the API, worker and renderer | Seq (Datalust), self-hosted on the app server (D17) | CloudWatch Logs Insights over the archive | P1 |
 | Error monitoring | Frontend + backend errors | Sentry | CloudWatch RUM | P1 |
 | Help desk | Tenant support tickets | Freshdesk or Zoho Desk | Built-in simple tickets | P1 |
 | Malware scan | Uploaded files | ClamAV in worker, or a managed S3 malware scanning service | — | P1 |
@@ -116,6 +117,7 @@
 
 | Integration | Notes |
 |-------------|-------|
+| Seq | Events in compact JSON (CLEF) over HTTP inside the app server's private network; personal data masked before sending; 30-day retention; UI through an AWS Systems Manager port forward only. Server setting `Cowos:Seq:ServerUrl` (renderer: `SEQ_URL`) |
 | Sentry | Separate projects per app; tenant tag; PII scrubbing on |
 | Help desk | Tenant identity passed via signed widget token; ticket links to tenant ID in Super Admin |
 | Malware scanning | Scan before media becomes public; quarantine bucket for flagged files |

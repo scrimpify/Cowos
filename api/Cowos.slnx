@@ -1,0 +1,29 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Cowos.Api/Cowos.Api.csproj" />
+    <Project Path="src/Cowos.Composition/Cowos.Composition.csproj" />
+    <Project Path="src/Cowos.SharedKernel/Cowos.SharedKernel.csproj" />
+    <Project Path="src/Cowos.Worker/Cowos.Worker.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/">
+    <Project Path="src/Modules/Cowos.Modules.Audit/Cowos.Modules.Audit.csproj" />
+    <Project Path="src/Modules/Cowos.Modules.Booking/Cowos.Modules.Booking.csproj" />
+    <Project Path="src/Modules/Cowos.Modules.Crm/Cowos.Modules.Crm.csproj" />
+    <Project Path="src/Modules/Cowos.Modules.Domains/Cowos.Modules.Domains.csproj" />
+    <Project Path="src/Modules/Cowos.Modules.Identity/Cowos.Modules.Identity.csproj" />
+    <Project Path="src/Modules/Cowos.Modules.Inventory/Cowos.Modules.Inventory.csproj" />
+    <Project Path="src/Modules/Cowos.Modules.Invoicing/Cowos.Modules.Invoicing.csproj" />
+    <Project Path="src/Modules/Cowos.Modules.Notifications/Cowos.Modules.Notifications.csproj" />
+    <Project Path="src/Modules/Cowos.Modules.Payments/Cowos.Modules.Payments.csproj" />
+    <Project Path="src/Modules/Cowos.Modules.PlatformAdmin/Cowos.Modules.PlatformAdmin.csproj" />
+    <Project Path="src/Modules/Cowos.Modules.PlatformBilling/Cowos.Modules.PlatformBilling.csproj" />
+    <Project Path="src/Modules/Cowos.Modules.Promotions/Cowos.Modules.Promotions.csproj" />
+    <Project Path="src/Modules/Cowos.Modules.Reporting/Cowos.Modules.Reporting.csproj" />
+    <Project Path="src/Modules/Cowos.Modules.Sites/Cowos.Modules.Sites.csproj" />
+    <Project Path="src/Modules/Cowos.Modules.Tenancy/Cowos.Modules.Tenancy.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Cowos.ArchitectureTests/Cowos.ArchitectureTests.csproj" />
+    <Project Path="tests/Cowos.IntegrationTests/Cowos.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

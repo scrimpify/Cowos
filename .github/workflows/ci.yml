@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # Superseded pull request runs are cancelled; runs on main always finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  api:
+    name: API build and tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: api/global.json
+      - name: Build (warnings are errors)
+        run: dotnet build Cowos.slnx -c Release
+      - name: OpenAPI document is committed and current
+        run: git diff --exit-code -- openapi/
+      - name: Architecture and integration tests (Testcontainers PostgreSQL 17)
+        run: dotnet test --solution Cowos.slnx -c Release --no-build
+
+  web:
+    name: Web lint, types, tests, build and Playwright
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Generated files match their sources (DESIGN.md tokens, OpenAPI client)
+        run: |
+          pnpm --filter @cowos/ui tokens
+          pnpm api-client:generate
+          git diff --exit-code -- packages/ui/src/styles packages/api-client/src
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: Install Chromium for Playwright
+        run: pnpm --filter @cowos/e2e exec playwright install --with-deps chromium
+      - name: Playwright smoke test per app
+        run: pnpm e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: web/e2e/playwright-report
+          retention-days: 7
+
+  infra:
+    name: Terraform format and validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.13.x
+      - run: terraform fmt -check -recursive infra
+      - name: Validate bootstrap
+        working-directory: infra/bootstrap
+        run: terraform init -backend=false -input=false && terraform validate
+      - name: Validate staging
+        working-directory: infra/envs/staging
+        run: terraform init -backend=false -input=false && terraform validate
+      - name: Plan staging from an empty account (mocked providers)
+        working-directory: infra/envs/staging
+        run: terraform test
+      - name: Check the deploy script
+        run: |
+          shellcheck infra/app-server/deploy.sh infra/app-server/deploy.test.sh
+          bash infra/app-server/deploy.test.sh
+      - name: Test the CloudFront functions and the status script
+        run: node --test infra/modules/edge/functions.test.mjs scripts/status-auto.test.mjs
+      # GitHub only reports a broken workflow file after the push, so lint them all here.
+      - name: Check the workflow files
+        run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.12 -no-color
+
+  images:
+    name: ARM64 container images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      # The same builds the staging deploy pushes, on the same kind of runner, without QEMU.
+      - name: Build the API, worker and renderer images
+        run: |
+          docker buildx build --platform linux/arm64 --build-arg PROJECT=Cowos.Api api
+          docker buildx build --platform linux/arm64 --build-arg PROJECT=Cowos.Worker api
+          docker buildx build --platform linux/arm64 -f web/apps/renderer/Dockerfile web

@@ -116,13 +116,13 @@
 
 | ID | Requirement |
 |----|-------------|
-| NFR-OBS-01 | Structured JSON logs (Serilog) with correlation ID, tenant ID, user ID (pseudonymous), route; no OTPs, tokens, secrets, or full phone/email in logs (masked). |
+| NFR-OBS-01 | Structured JSON logs (Serilog in the .NET services, the same event format from the Site Renderer) sent to a self-hosted **Seq** server (D17), with correlation (trace) ID, tenant ID, user ID (pseudonymous), route; no OTPs, tokens, secrets, or full phone/email in logs (masked before an event leaves the process). |
 | NFR-OBS-02 | OpenTelemetry traces and metrics from API and workers, exported to CloudWatch / X-Ray or a managed Grafana stack. |
 | NFR-OBS-03 | Frontend error monitoring (e.g. Sentry) for all React apps, with tenant tag and release version. |
 | NFR-OBS-04 | Business metrics: bookings/min, hold-to-confirm conversion, payment failure rate, webhook lag, notification delivery rate per channel. |
 | NFR-OBS-05 | Alerts (PagerDuty/Opsgenie or SNS → on-call): API 5xx > 1% for 5 min, p95 latency breach, queue age > 5 min, `edge_sync` outbox age > 2 min (R17), suspend render failed 3 times (CEO-A1), demo request notification failed (CEO-A2), payment webhook failures, certificate expiry < 14 days, DB CPU > 80%, disk, replication lag, failed backups, app server health alarms (NFR-AV-12), a daily metering job failed or not finished for its day, the rating job on the 1st failed (NFR-MTR-01 to 06, Pricing Rules #3, #5). |
 | NFR-OBS-06 | Synthetic checks every 5 minutes: demo tenant website, booking availability, hold creation (test tenant), admin login. |
-| NFR-OBS-07 | Audit logs retained 3 years (append-only, separate table/stream, tamper-evident hashing optional). Application logs retained 30 days hot, 1 year archive. |
+| NFR-OBS-07 | Audit logs retained 3 years (append-only, separate table/stream, tamper-evident hashing optional). Application logs retained 30 days searchable in Seq, with a 1-year archive of the services' console output in CloudWatch Logs (D17). Seq stores its events on a disk of fixed size (8 GB on staging), so logs cannot fill the app server's disk. Seq is reachable only from inside AWS, never from the internet, and an unavailable Seq never stops a request or a release. |
 | NFR-OBS-08 | SSPL cost view: the production AWS bill is read from AWS Data Exports (CUR 2.0) and messaging-provider cost from the recorded per-message cost, and shown in Super Admin next to billed revenue (server invoices and wallet debits) per month, so SSPL can set slab prices and track goal G3. CUR is never used to bill tenants (Pricing Rule #10, CEO-A5). AWS cost allocation tags are kept for cost-to-serve. |
 
 ## 8. Accessibility (WCAG 2.1 AA)

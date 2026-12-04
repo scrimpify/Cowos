@@ -38,6 +38,7 @@ flowchart LR
             API[Cowos API<br/>ASP.NET Core]
             WRK[Worker<br/>.NET, Hangfire jobs]
             RND[Site Renderer<br/>Node + React SSR]
+            SEQ[(Seq<br/>application logs, 30 days)]
         end
         DB[(RDS PostgreSQL<br/>Multi-AZ, backups + PITR)]
         RED[(ElastiCache Valkey/Redis<br/>cache, rate limits)]
@@ -65,6 +66,7 @@ flowchart LR
     WRK --> DB & RED
     WRK --> RND
     RND --> S3S
+    API & WRK & RND -- logs --> SEQ
     API --> RZ
     RZ -- webhooks --> ALB
     WRK --> MSG & SES
@@ -84,6 +86,7 @@ flowchart LR
 | Worker | .NET 10 Worker + Hangfire (PostgreSQL storage) | Same app server, one process (container) | Background and scheduled jobs, including the single EdgeSyncWorker consumer (§6, R17) and the metering and rating jobs (§4.1) |
 | Site Renderer | Node.js 22 LTS + React `renderToString`, shares theme packages with admin preview | Same app server, container fed by the job queue, with a concurrency limit | Only Node service; stateless |
 | Database | PostgreSQL 17 on RDS, Multi-AZ, gp3, automated backups and point-in-time recovery | RDS (managed) | `btree_gist`, `pg_trgm`, `citext` extensions |
+| Log server | Seq (Datalust), self-hosted | Same app server (container), events on its disk | Searchable application logs for 30 days (D17, NFR-OBS-01, NFR-OBS-07). Not public: opened through an AWS Systems Manager port forward. The free licence covers one user; more users need a subscription |
 | Cache | ElastiCache (Valkey) | Single small node in v1 | Rate limiting, host→tenant cache, OTP throttles |
 
 ## 4. Backend modules (modular monolith)
@@ -387,7 +390,7 @@ Every job is idempotent and tenant-scoped: each job step runs in an explicit tra
 | Edge | CloudFront (tenant multi-tenant distribution + platform distributions), AWS WAF, Route 53 |
 | Messaging | SES (ap-south-1), external SMS/WhatsApp providers |
 | Secrets | Secrets Manager + KMS (separate keys: general, payment credentials, KYC documents) |
-| Observability | CloudWatch Logs/metrics, X-Ray or managed Grafana/Prometheus via OpenTelemetry, Sentry for frontends |
+| Observability | Application logs in self-hosted Seq on the app server, with a 1-year console archive in CloudWatch Logs (D17); CloudWatch metrics and alarms; X-Ray or managed Grafana/Prometheus via OpenTelemetry for traces and metrics; Sentry for frontends |
 | IaC | Terraform (modules per environment); state in S3 with locking |
 | Metering inputs | CloudFront standard logs from the tenant distribution to S3 (page views and `/api/*` calls, R22); daily storage snapshot; notification counts at send time (§4.1, Pricing Rule #3) |
 | Cost data | AWS Data Exports (CUR 2.0) from the `prod` account to S3, daily refresh; feeds only the SSPL cost view, never tenant bills (Pricing Rule #10) |
@@ -397,13 +400,14 @@ Indicative monthly base cost for production v1 (on-demand, Mumbai, Oct 2026; val
 | Item | USD / month |
 |------|------------:|
 | RDS PostgreSQL db.t4g.medium Multi-AZ + 100 GB gp3 + backups | ~150 |
-| App server, one EC2 ARM instance (API, worker, renderer) | Not yet priced; size to be chosen |
+| App server, one EC2 ARM instance (API, worker, renderer, Seq) | Not yet priced; size to be chosen, with memory for Seq |
 | ALB | ~25 |
 | NAT gateway (1, plus VPC endpoints) | ~45 |
 | CloudFront + S3 (first 200 tenants) | ~30–60 |
 | ElastiCache Valkey (small) | ~15 |
 | WAF + managed rules | ~20 |
 | CloudWatch logs/metrics | ~30 |
+| Seq subscription (more than one user, D17) | Not yet priced |
 | Cross-region backup copies, KMS, Secrets Manager, Route 53 | ~25 |
 | **Total** | **~340–370 plus the app server** |
 

@@ -1,8 +1,10 @@
 # Cowos
 
-SSPL's product: a white-label website + booking app platform for independent coworking spaces (Directoo model applied to coworking). No application code yet; the repo holds the requirements pack.
+SSPL's product: a white-label website + booking app platform for independent coworking spaces (Directoo model applied to coworking). The repo holds the requirements pack and the Sprint 0 code skeleton (`api/`, `web/`, `infra/`).
 
 ## Start here
+- `docs/BACKLOG.md`: the user stories in build order, with their status. Work is done one story at a time.
+- `docs/STATUS.md`: where the project stands now (coding, testing, deployments, decisions, waiting on). It feeds the live status page https://claude.ai/artifact/NTGMr7bZKGHE7FwpqQQJ4m (artifact slug `adbab728-98dc-4ba5-a00f-002347e99f06`).
 - `docs/HANDOFF.md`: current status, what is decided vs open, and where the strategy review stopped. Read first.
 - `docs/original-brief.md`: the product owner's original brief and later clarifications.
 - `docs/requirements/`: requirements pack v0.5 (start with `00-start-here.md`).
@@ -19,8 +21,62 @@ SSPL's product: a white-label website + booking app platform for independent cow
 - The approved design doc is `docs/designs/cowos-platform-v1.md` (premises, pricing and billing rules, chosen approach).
 - Decisions D3–D16 in `docs/requirements/13-risks-open-questions-decisions.md` are still Proposed. Don't treat them as approved.
 
-## Fixed stack (when code starts)
-ASP.NET Core (.NET LTS) API, React + TypeScript, PostgreSQL, AWS (ap-south-1).
+## Keeping the status current
+- Whenever work changes the status of coding, testing, CI, deployments, a decision or a waiting-on item, update `docs/STATUS.md` §1–§8 in the same commit. Use the status words Done / In progress / Not started / Blocked / Waiting and dates as YYYY-MM-DD, change "Last updated" in §1 and add a line to the §8 change log. Leave the `<!-- dataset: ... -->` lines and table headers as they are. Never edit §9: GitHub Actions writes it after every push to main.
+- Hooks in `.claude/settings.json` (script `.claude/hooks/status-hook.mjs`) remind you after `git commit`. On the machine that publishes the page, they also remind you when STATUS.md on `origin/main` differs from what the page shows. When reminded, refresh the page from `origin/main`, never from a branch:
+  1. `git fetch origin main`, then `node scripts/status-export.mjs <scratch dir> --ref origin/main`.
+  2. `upload_asset` every JSON file it wrote to the artifact.
+  3. For each file, `db_get` then `update` `datasets/<id>` with the new `source.url` and `updated: {at, by}`. A file with no dataset yet needs one created (`set`) and a section on the page.
+  4. `node scripts/status-export.mjs --ref origin/main --mark`.
+- Only the artifact's owner can upload to it. Teammates who don't publish never get the refresh reminder, because they have no `.claude/status-last-published`.
+
+## Fixed stack
+ASP.NET Core (.NET 10 LTS) API, React + TypeScript, PostgreSQL, AWS (ap-south-1). Logs: Serilog to a self-hosted Seq server (D17).
+
+## Code
+
+### Work one user story at a time
+- `docs/BACKLOG.md` is the ordered list of stories and their status. Take the first one that is not Done or Blocked. The order and the checkpoints come from `docs/requirements/14-build-plan.md`; weeks are estimates.
+- Stories are in `docs/requirements/05-user-stories.md`. Drafts in `05a-draft-stories.md` are not approved: don't build one until the product owner approves it.
+- Read the story and the requirements it cites (pack 04). Write a failing test for each acceptance criterion first, then the code.
+- A story is **Done** only when every criterion has a test, CI is green, a second developer has reviewed it, it is deployed to staging and the product owner has accepted it. Until then it stays In progress.
+- Update `docs/BACKLOG.md` and `docs/STATUS.md` in the same commit as the work.
+
+### API layout (`api/`)
+- One project per module in `src/Modules/`. A module reaches another only through its `Contracts` namespace or domain events, and never reads its tables. Everything else in a module is `internal`.
+- `Cowos.SharedKernel` depends on no module. `Cowos.Composition` lists the modules for both hosts: `Cowos.Api` and `Cowos.Worker`.
+- Services both hosts need go in `ICowosModule.AddServices`; web-only ones in `AddWebServices`.
+- Endpoints require sign-in unless marked `AllowAnonymous`. Endpoints that touch tenant data call `RequireTenant()`, which runs them in one tenant transaction.
+
+### Tenant isolation (never skip)
+- Every tenant table has `tenant_id`, its entity implements `ITenantOwned`, and its migration calls `migrationBuilder.EnableTenantIsolation("<table>")`. Add composite foreign keys that include `tenant_id` where practical.
+- The tenant comes from the verified host or the signed session or token, never from anything else the client sends.
+- No session-level `SET`. Use `set_config(name, value, true)` inside the transaction.
+- Jobs do each tenant's work in its own `TenantStep`.
+- Data that is not tenant data goes in its own schema, outside `public`.
+- A new way to read before the tenant is known (like the host or sign-in lookups) needs a policy that exposes only the one row named, and a test.
+
+### Logging (D17, NFR-OBS-01)
+- Log through `ILogger` with message templates and named properties (`"Booking {BookingId} paid"`), never string interpolation. Both hosts get the setup from `AddCowosLogging`; the renderer uses `createLog`.
+- Tenant ID, user ID, route and trace ID are added for you; job steps get the tenant from `TenantStep`.
+- Never log OTPs, passwords, tokens, keys or full phone numbers and email addresses. Masking is a safety net, not permission: it goes by property names and by the shape of the text, so it cannot spot a bare code in free text. Name such a property `Otp`, `Token`, `Password` or `Secret`.
+- A new kind of sensitive value needs a masking rule in `SensitiveData` and the renderer's `mask`, and a case in `testdata/masking-cases.json`, which tests both.
+
+### Migrations
+- `dotnet ef migrations add <Name> --context <Module>DbContext --project src/Modules/Cowos.Modules.<Module> --startup-project src/Cowos.Api --output-dir Data/Migrations` (run `dotnet tool restore` first). The Identity module uses `Data/Migrations/Users` and `Data/Migrations/AuthServer`.
+- Add packages by editing `api/Directory.Packages.props`.
+- Migrations stay backward-compatible, so the previous release still runs after a rollback.
+
+### Web (`web/`)
+- pnpm workspace. API types are generated: after changing an endpoint, build the API, then run `pnpm api-client:generate` and commit both files.
+- Design tokens are generated from `DESIGN.md`: after changing it, run `pnpm --filter @cowos/ui tokens`.
+
+### Checks before a commit
+```
+cd api && dotnet build Cowos.slnx && dotnet test --solution Cowos.slnx    # Docker must be running
+cd web && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm e2e
+```
+Infrastructure checks are in `infra/README.md`.
 
 ## Skill routing
 
