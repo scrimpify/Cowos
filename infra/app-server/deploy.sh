@@ -18,6 +18,12 @@ fi
 source "$ENV_FILE"
 
 SERVICES=(api renderer worker)
+# Logs go to Seq on this server (D17). A new version is a change to this line.
+SEQ_IMAGE=datalust/seq:2026.2.17775
+SEQ_URL=http://cowos-seq:5341
+# No step of setting Seq up may take longer than this, in seconds: a release must not wait on it.
+SEQ_STEP_LIMIT=${COWOS_SEQ_STEP_LIMIT:-60}
+FSTAB=${COWOS_FSTAB:-/etc/fstab}
 STATE_DIR=${COWOS_STATE_DIR:-/var/lib/cowos}
 mkdir -p "$STATE_DIR"
 PREVIOUS_TAG=$(cat "$STATE_DIR/current-tag" 2>/dev/null || true)
@@ -33,9 +39,12 @@ secret=$(aws secretsmanager get-secret-value --region "$AWS_REGION" --secret-id 
 db_user=$(jq -r .username <<<"$secret")
 db_password=$(jq -r .password <<<"$secret")
 umask 077
-if [[ ! -s "$STATE_DIR/app-db-password" ]]; then
-  head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$STATE_DIR/app-db-password"
-fi
+make_password() { # file: written once, kept across releases
+  [[ -s $1 ]] || head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$1"
+}
+make_password "$STATE_DIR/app-db-password"
+make_password "$STATE_DIR/seq-first-password"
+make_password "$STATE_DIR/seq-admin-password"
 app_password=$(cat "$STATE_DIR/app-db-password")
 # A generated password may hold ";" or quotes: quote the value and double any quote inside.
 quoted() {
@@ -63,19 +72,94 @@ Cowos__Auth__EncryptionKeyPath=/keys/encryption.pem
 Cowos__Auth__DataProtectionPath=/keys/data-protection
 Cowos__Auth__TlsAtEdge=true
 Cowos__Auth__Issuer=$COWOS_PUBLIC_URL
+Cowos__Seq__ServerUrl=$SEQ_URL
 ENV
 printf 'ConnectionStrings__CowosOwner=%s\nCowos__AppRolePassword=%s\n' \
   "$(connection "$db_user" "$db_password")" "$app_password" > "$STATE_DIR/migrate.env"
 
+# The console output of every container is also kept in CloudWatch for a year (NFR-OBS-07).
+# Terraform makes the log groups.
 log_opts() {
   echo --log-driver awslogs --log-opt "awslogs-region=$AWS_REGION" \
-    --log-opt "awslogs-group=/cowos/$COWOS_ENV/$1" --log-opt awslogs-create-group=true
+    --log-opt "awslogs-group=/cowos/$COWOS_ENV/$1"
+}
+
+ensure_network() {
+  docker network inspect cowos >/dev/null 2>&1 || docker network create cowos >/dev/null
+}
+
+limited() { timeout "$SEQ_STEP_LIMIT" "$@"; }
+seq_curl() { curl -fsS --connect-timeout 2 --max-time 5 "$@"; }
+
+# Seq's events live on a disk of their own size, a file mounted as a filesystem, so that they
+# cannot fill the server's disk and stop releases. A full Seq disk only stops new events.
+ensure_seq_disk() {
+  mountpoint -q "$STATE_DIR/seq" && return 0
+  # A Seq running without its disk would be writing to the server's.
+  limited docker rm -f cowos-seq >/dev/null 2>&1 || true
+  mkdir -p "$STATE_DIR/seq" || return 1
+  if [[ ! -f $STATE_DIR/seq.img ]]; then
+    if ! { limited fallocate -l 8G "$STATE_DIR/seq.img.new" \
+      && limited mkfs.xfs -q "$STATE_DIR/seq.img.new" \
+      && mv "$STATE_DIR/seq.img.new" "$STATE_DIR/seq.img"; }; then
+      rm -f "$STATE_DIR/seq.img.new"
+      return 1
+    fi
+  fi
+  if ! grep -qF "$STATE_DIR/seq.img " "$FSTAB" 2>/dev/null; then
+    echo "$STATE_DIR/seq.img $STATE_DIR/seq xfs loop,nofail 0 0" >> "$FSTAB" || return 1
+  fi
+  limited mount "$STATE_DIR/seq"
+}
+
+# Seq runs beside the app and outlives releases: it is restarted only when its version changes.
+# Its UI listens on this server alone; open it through an SSM port forward (infra/README.md).
+# Starting it accepts the Datalust licence (ACCEPT_EULA), as the product owner agreed.
+start_seq() {
+  ensure_network || return 1
+  ensure_seq_disk || return 1
+  if [[ $(limited docker inspect -f '{{.Config.Image}} {{.State.Running}}' cowos-seq 2>/dev/null) == "$SEQ_IMAGE true" ]]; then
+    return 0
+  fi
+  timeout $((SEQ_STEP_LIMIT * 5)) docker pull "$SEQ_IMAGE" >/dev/null || return 1
+  limited docker rm -f cowos-seq >/dev/null 2>&1 || true
+  # shellcheck disable=SC2046
+  limited docker run -d --name cowos-seq --network cowos --restart unless-stopped --memory 1g \
+    -p 127.0.0.1:5340:80 -v "$STATE_DIR/seq:/data" \
+    -e "SEQ_FIRSTRUN_ADMINPASSWORD=$(cat "$STATE_DIR/seq-first-password")" -e ACCEPT_EULA=Y \
+    $(log_opts seq) "$SEQ_IMAGE" >/dev/null
+}
+
+# Once per server: Seq insists the first password is changed, and keeps events for ever unless
+# told otherwise.
+configure_seq() {
+  [[ -f $STATE_DIR/seq-configured ]] && return 0
+  local first admin key up='' deadline=$((SECONDS + SEQ_STEP_LIMIT))
+  for _ in $(seq 1 30); do
+    seq_curl http://127.0.0.1:5340/health >/dev/null && up=yes && break
+    ((SECONDS < deadline)) || break
+    sleep 2
+  done
+  [[ -n $up ]] || return 1
+  first=$(cat "$STATE_DIR/seq-first-password")
+  admin=$(cat "$STATE_DIR/seq-admin-password")
+  # Fails harmlessly if an earlier, interrupted run already changed it.
+  seq_curl -o /dev/null -H 'Content-Type: application/json' \
+    -d "{\"Username\":\"admin\",\"Password\":\"$first\",\"NewPassword\":\"$admin\"}" \
+    http://127.0.0.1:5340/api/users/login || true
+  key=$(limited docker exec cowos-seq seqcli apikey create -t cowos-setup --permissions Read,Write,Project,System \
+    -s http://localhost --connect-username admin --connect-password "$admin" | tail -n 1) || return 1
+  # 30 days of searchable events (NFR-OBS-07).
+  limited docker exec cowos-seq seqcli retention create --after 30d --data-source stream --delete-all \
+    -s http://localhost -a "$key" >/dev/null || return 1
+  limited docker exec cowos-seq seqcli apikey remove -t cowos-setup -s http://localhost -a "$key" >/dev/null || true
+  touch "$STATE_DIR/seq-configured"
 }
 
 # Called from an "if", where "set -e" does not apply: every step that can fail returns.
 run_release() {
   local tag=$1 svc
-  docker network inspect cowos >/dev/null 2>&1 || docker network create cowos >/dev/null || return 1
+  ensure_network || return 1
   for svc in "${SERVICES[@]}"; do
     docker pull "$ECR_REGISTRY/cowos/$svc:$tag" >/dev/null || return 1
   done
@@ -95,6 +179,7 @@ run_release() {
     $(log_opts worker) "$ECR_REGISTRY/cowos/worker:$tag" >/dev/null || return 1
   # shellcheck disable=SC2046
   docker run -d --name cowos-renderer --network cowos --restart unless-stopped \
+    -e "SEQ_URL=$SEQ_URL" -e COWOS_ENVIRONMENT=Staging \
     $(log_opts renderer) "$ECR_REGISTRY/cowos/renderer:$tag" >/dev/null || return 1
 }
 
@@ -111,6 +196,12 @@ healthy() {
 }
 
 echo "Deploying $COWOS_TAG (previous: ${PREVIOUS_TAG:-none})"
+
+# A release never waits on logging: without Seq the logs still reach CloudWatch.
+if ! { start_seq && configure_seq; }; then
+  # On standard output, where GitHub Actions turns it into a warning on the run.
+  echo "::warning::Seq is not ready: logs still reach CloudWatch, and the next deploy tries again"
+fi
 
 # Migrations run before the restart. They stay backward-compatible (NFR-AV-05), so a failure
 # here leaves the previous release serving, and a rollback needs no schema change.

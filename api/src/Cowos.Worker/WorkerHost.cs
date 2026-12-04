@@ -2,6 +2,7 @@ using Cowos.Composition;
 using Cowos.SharedKernel.Data;
 using Cowos.SharedKernel.Health;
 using Cowos.SharedKernel.Jobs;
+using Cowos.SharedKernel.Logging;
 using Hangfire;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Npgsql;
@@ -25,6 +26,7 @@ public static class WorkerHost
         builder.Services.AddSingleton(sp => NpgsqlDataSource.Create(
             sp.GetRequiredService<IConfiguration>().GetConnectionString("Cowos")
             ?? throw new InvalidOperationException("ConnectionStrings:Cowos is not set.")));
+        builder.Services.AddCowosLogging("cowos-worker");
         builder.Services.AddTenantData();
         builder.Services.AddCowosJobStorage();
 

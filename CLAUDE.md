@@ -31,7 +31,7 @@ SSPL's product: a white-label website + booking app platform for independent cow
 - Only the artifact's owner can upload to it. Teammates who don't publish never get the refresh reminder, because they have no `.claude/status-last-published`.
 
 ## Fixed stack
-ASP.NET Core (.NET 10 LTS) API, React + TypeScript, PostgreSQL, AWS (ap-south-1).
+ASP.NET Core (.NET 10 LTS) API, React + TypeScript, PostgreSQL, AWS (ap-south-1). Logs: Serilog to a self-hosted Seq server (D17).
 
 ## Code
 
@@ -55,6 +55,12 @@ ASP.NET Core (.NET 10 LTS) API, React + TypeScript, PostgreSQL, AWS (ap-south-1)
 - Jobs do each tenant's work in its own `TenantStep`.
 - Data that is not tenant data goes in its own schema, outside `public`.
 - A new way to read before the tenant is known (like the host or sign-in lookups) needs a policy that exposes only the one row named, and a test.
+
+### Logging (D17, NFR-OBS-01)
+- Log through `ILogger` with message templates and named properties (`"Booking {BookingId} paid"`), never string interpolation. Both hosts get the setup from `AddCowosLogging`; the renderer uses `createLog`.
+- Tenant ID, user ID, route and trace ID are added for you; job steps get the tenant from `TenantStep`.
+- Never log OTPs, passwords, tokens, keys or full phone numbers and email addresses. Masking is a safety net, not permission: it goes by property names and by the shape of the text, so it cannot spot a bare code in free text. Name such a property `Otp`, `Token`, `Password` or `Secret`.
+- A new kind of sensitive value needs a masking rule in `SensitiveData` and the renderer's `mask`, and a case in `testdata/masking-cases.json`, which tests both.
 
 ### Migrations
 - `dotnet ef migrations add <Name> --context <Module>DbContext --project src/Modules/Cowos.Modules.<Module> --startup-project src/Cowos.Api --output-dir Data/Migrations` (run `dotnet tool restore` first). The Identity module uses `Data/Migrations/Users` and `Data/Migrations/AuthServer`.

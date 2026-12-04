@@ -1,4 +1,5 @@
 using Cowos.SharedKernel.Data;
+using Cowos.SharedKernel.Logging;
 using Cowos.SharedKernel.Tenancy;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -15,11 +16,20 @@ public sealed class TenantStep(IServiceScopeFactory scopes)
     {
         ArgumentNullException.ThrowIfNull(step);
 
-        await using var scope = scopes.CreateAsyncScope();
-        scope.ServiceProvider.GetRequiredService<TenantContext>().Use(tenantId);
-        var session = scope.ServiceProvider.GetRequiredService<TenantDbSession>();
-        await session.BeginAsync(cancellationToken);
-        await step(scope.ServiceProvider, cancellationToken);
-        await session.CommitAsync(cancellationToken);
+        using var tenantInLogs = CowosLogging.ForTenant(tenantId);
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            scope.ServiceProvider.GetRequiredService<TenantContext>().Use(tenantId);
+            var session = scope.ServiceProvider.GetRequiredService<TenantDbSession>();
+            await session.BeginAsync(cancellationToken);
+            await step(scope.ServiceProvider, cancellationToken);
+            await session.CommitAsync(cancellationToken);
+        }
+        catch (Exception error)
+        {
+            CowosLogging.RememberTenant(error, tenantId);
+            throw;
+        }
     }
 }

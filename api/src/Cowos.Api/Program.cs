@@ -4,6 +4,7 @@ using Cowos.Composition;
 using Cowos.Modules.Identity;
 using Cowos.SharedKernel.Data;
 using Cowos.SharedKernel.Health;
+using Cowos.SharedKernel.Logging;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Npgsql;
@@ -21,6 +22,7 @@ builder.Services.AddSingleton(sp => NpgsqlDataSource.Create(
     sp.GetRequiredService<IConfiguration>().GetConnectionString("Cowos")
     ?? throw new InvalidOperationException("ConnectionStrings:Cowos is not set.")));
 
+builder.Services.AddCowosLogging("cowos-api");
 builder.Services.AddTenantData();
 // Deny by default (NFR-SEC-01): an endpoint is public only if it says AllowAnonymous.
 builder.Services.AddAuthorizationBuilder()
@@ -39,15 +41,20 @@ if (args is ["migrate"])
         app.Configuration.GetConnectionString("CowosOwner")
             ?? throw new InvalidOperationException("ConnectionStrings:CowosOwner is not set."),
         app.Configuration["Cowos:AppRolePassword"]);
+    // Sends what is still waiting to be logged.
+    await app.DisposeAsync();
     return;
 }
 
+// First, so that it sees how every request ended.
+app.UseCowosRequestLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseMiddleware<HostTenantMiddleware>();
 IdentityModule.UsePublicOpenIdAddress(app);
 app.UseAuthentication();
 app.UseMiddleware<PrincipalTenantMiddleware>();
+app.UseCowosLogContext();
 app.UseAuthorization();
 
 // Liveness: the process answers. Readiness: it can reach PostgreSQL.

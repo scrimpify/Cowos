@@ -65,6 +65,8 @@ public sealed class WorkerTests(PostgresFixture postgres)
             $"--ConnectionStrings:Cowos={postgres.ConnectionString}",
             "--urls=http://127.0.0.1:0",
             "--environment=Development",
+            // No Seq runs beside the tests.
+            "--Cowos:Seq:ServerUrl=",
         ]);
         await worker.StartAsync(Cancel);
         return worker;

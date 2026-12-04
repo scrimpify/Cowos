@@ -43,6 +43,14 @@ resource "aws_vpc_security_group_egress_rule" "all" {
   ip_protocol       = "-1"
 }
 
+# The archive copy of every container's console output: one year (NFR-OBS-07). Searching is
+# done in Seq (D17).
+resource "aws_cloudwatch_log_group" "containers" {
+  for_each          = toset(["api", "worker", "renderer", "seq"])
+  name              = "/cowos/${var.environment}/${each.key}"
+  retention_in_days = 365
+}
+
 data "aws_iam_policy_document" "assume_ec2" {
   statement {
     actions = ["sts:AssumeRole"]

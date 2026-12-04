@@ -5,6 +5,7 @@
       "applicationUrl": "http://localhost:5081",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
+        "Cowos__Seq__ServerUrl": "http://localhost:5341",
         "ConnectionStrings__Cowos": "Host=localhost;Port=5432;Database=cowos;Username=cowos_app;Password=cowos_dev_only"
       }
     }

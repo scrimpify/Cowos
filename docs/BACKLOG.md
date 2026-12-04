@@ -12,6 +12,7 @@
 | Item | Status |
 |------|--------|
 | Foundations: skeleton apps, tenant isolation, sign-in, background worker, infrastructure code | In progress: CI passed on [PR #2](https://github.com/scrimpify/Cowos/pull/2); review and merge remain |
+| Logging to Seq with masking (D17) | In progress: built and tested locally, open as PR #3; review and staging remain |
 | AWS account and first staging deploy | Waiting on the product owner ([steps](../infra/README.md)) |
 
 ## 1. Owner signs up and sets up (plan week 2)
