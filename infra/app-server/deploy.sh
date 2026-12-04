@@ -33,6 +33,22 @@ connection() { # user, password
     "$DB_HOST" "$DB_PORT" "$DB_NAME" "$1" "$2"
 }
 printf 'ConnectionStrings__Cowos=%s\n' "$(connection cowos_app "$app_password")" > "$STATE_DIR/api.env"
+
+# Token signing and encryption keys, and the cookie key ring, are made on this server and kept
+# across releases. A replaced server makes new ones, which signs everyone out. The API image
+# runs as UID 1654, which must own them.
+KEY_DIR="$STATE_DIR/keys"
+mkdir -p "$KEY_DIR/data-protection"
+for key in signing encryption; do
+  [[ -s "$KEY_DIR/$key.pem" ]] || openssl genrsa -out "$KEY_DIR/$key.pem" 3072 2>/dev/null
+done
+chown -R 1654:1654 "$KEY_DIR"
+cat >> "$STATE_DIR/api.env" <<ENV
+Cowos__Auth__SigningKeyPath=/keys/signing.pem
+Cowos__Auth__EncryptionKeyPath=/keys/encryption.pem
+Cowos__Auth__DataProtectionPath=/keys/data-protection
+Cowos__Auth__TlsAtEdge=true
+ENV
 printf 'ConnectionStrings__CowosOwner=%s\nCowos__AppRolePassword=%s\n' \
   "$(connection "$db_user" "$db_password")" "$app_password" > "$STATE_DIR/migrate.env"
 
@@ -53,6 +69,7 @@ run_release() {
   # shellcheck disable=SC2046
   docker run -d --name cowos-api --network cowos --restart unless-stopped \
     -p 8080:8080 --env-file "$STATE_DIR/api.env" -e ASPNETCORE_ENVIRONMENT=Staging \
+    -v "$STATE_DIR/keys:/keys" \
     $(log_opts api) "$ECR_REGISTRY/cowos/api:$tag" >/dev/null
   # shellcheck disable=SC2046
   docker run -d --name cowos-renderer --network cowos --restart unless-stopped \

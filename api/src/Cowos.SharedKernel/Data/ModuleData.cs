@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 namespace Cowos.SharedKernel.Data;
 
 /// <summary>A module's tables and migrations. <see cref="Order"/> is the order migrations run in.</summary>
-public sealed record ModuleSchema(int Order, Func<string, TenantDbContext> CreateForMigrations);
+public sealed record ModuleSchema(int Order, Func<string, DbContext> CreateForMigrations);
 
 public static class ModuleData
 {

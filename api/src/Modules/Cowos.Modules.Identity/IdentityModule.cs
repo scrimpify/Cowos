@@ -1,4 +1,10 @@
+using Cowos.Modules.Identity.Authentication;
+using Cowos.Modules.Identity.Contracts;
+using Cowos.Modules.Identity.Data;
+using Cowos.SharedKernel.Data;
 using Cowos.SharedKernel.Modules;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,9 +18,33 @@ public sealed class IdentityModule : ICowosModule
 
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {
+        services.AddModuleDbContext<TenantIdentityDbContext>(
+            order: 30, TenantIdentityDbContext.HistoryTable, (options, tenant) => new TenantIdentityDbContext(options, tenant));
+        services.AddSingleton(new ModuleSchema(40, connectionString => new AuthServerDbContext(
+            ModuleData.MigrationOptions<AuthServerDbContext>(connectionString, AuthServerDbContext.HistoryTable))));
+
+        services.AddIdentityCore<TenantUser>(options =>
+        {
+            options.User.RequireUniqueEmail = true;
+            options.Password.RequiredLength = 10;
+            // NFR-SEC-02: lockout after 5 failed attempts.
+            options.Lockout.MaxFailedAccessAttempts = 5;
+            options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+        });
+        services.AddScoped<IUserStore<TenantUser>>(provider =>
+            new UserOnlyStore<TenantUser, TenantIdentityDbContext, Guid, TenantUserClaim, TenantUserLogin, TenantUserToken>(
+                provider.GetRequiredService<TenantIdentityDbContext>()));
+        services.AddScoped<ITenantUsers, TenantUsers>();
+        services.AddScoped<SignInService>();
+
+        services.AddCowosAuthentication(configuration);
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)
     {
+        endpoints.MapAuthEndpoints();
     }
+
+    /// <summary>The OpenID Connect endpoints, which sit outside the versioned API.</summary>
+    public static void MapOpenIdConnect(IEndpointRouteBuilder endpoints) => endpoints.MapOidcEndpoints();
 }

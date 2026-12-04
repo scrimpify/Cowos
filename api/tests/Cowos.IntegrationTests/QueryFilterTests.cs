@@ -17,6 +17,11 @@ public sealed class QueryFilterTests
         foreach (var schema in schemas)
         {
             using var context = schema.CreateForMigrations("Host=unused");
+            if (context is not TenantDbContext)
+            {
+                continue; // Platform data, in its own schema.
+            }
+
             var unfiltered = context.Model.GetEntityTypes()
                 .Where(entity => entity.GetDeclaredQueryFilters().Count == 0)
                 .Select(entity => entity.ClrType.Name);

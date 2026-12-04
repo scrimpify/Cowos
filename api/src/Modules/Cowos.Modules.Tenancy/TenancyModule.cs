@@ -23,6 +23,7 @@ public sealed class TenancyModule : ICowosModule
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)
         => endpoints.MapGet("/public/tenant", GetPublicTenant)
+            .AllowAnonymous()
             .RequireTenant()
             .WithName("GetPublicTenant")
             .WithSummary("The business this hostname belongs to.");

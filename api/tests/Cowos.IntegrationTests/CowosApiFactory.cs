@@ -11,5 +11,6 @@ public sealed class CowosApiFactory(string connectionString, string? originSecre
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Cowos", connectionString);
         builder.UseSetting("Cowos:OriginSecret", originSecret);
+        builder.UseSetting("Cowos:Auth:EphemeralKeys", "true");
     }
 }

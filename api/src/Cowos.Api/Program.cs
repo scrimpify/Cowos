@@ -2,7 +2,9 @@ using System.Reflection;
 using Cowos.Api;
 using Cowos.Api.Health;
 using Cowos.Api.Tenancy;
+using Cowos.Modules.Identity;
 using Cowos.SharedKernel.Data;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Npgsql;
 
@@ -19,6 +21,9 @@ builder.Services.AddSingleton(sp => NpgsqlDataSource.Create(
     ?? throw new InvalidOperationException("ConnectionStrings:Cowos is not set.")));
 
 builder.Services.AddTenantData();
+// Deny by default (NFR-SEC-01): an endpoint is public only if it says AllowAnonymous.
+builder.Services.AddAuthorizationBuilder()
+    .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
@@ -39,15 +44,20 @@ if (args is ["migrate"])
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseMiddleware<HostTenantMiddleware>();
+app.UseAuthentication();
+app.UseMiddleware<PrincipalTenantMiddleware>();
+app.UseAuthorization();
 
 // Liveness: the process answers. Readiness: it can reach PostgreSQL.
-app.MapHealthChecks("/healthz", new HealthCheckOptions { Predicate = _ => false });
-app.MapHealthChecks("/readyz", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
+app.MapHealthChecks("/healthz", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
+app.MapHealthChecks("/readyz", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") }).AllowAnonymous();
 
-app.MapOpenApi("/api/openapi/{documentName}.json");
+app.MapOpenApi("/api/openapi/{documentName}.json").AllowAnonymous();
+IdentityModule.MapOpenIdConnect(app);
 
 var api = app.MapGroup("/api/v1");
 api.MapGet("/status", () => new StatusResponse("cowos-api", ApiVersion.Current))
+    .AllowAnonymous()
     .WithName("GetStatus")
     .WithSummary("Which API build is running.");
 
