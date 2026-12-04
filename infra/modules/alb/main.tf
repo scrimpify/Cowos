@@ -35,10 +35,10 @@ resource "aws_vpc_security_group_egress_rule" "all" {
 }
 
 resource "aws_lb" "this" {
-  name               = var.name
-  load_balancer_type = "application"
-  subnets            = var.subnet_ids
-  security_groups    = [aws_security_group.this.id]
+  name                       = var.name
+  load_balancer_type         = "application"
+  subnets                    = var.subnet_ids
+  security_groups            = [aws_security_group.this.id]
   drop_invalid_header_fields = true
 }
 

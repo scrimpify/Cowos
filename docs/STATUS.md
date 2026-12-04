@@ -2,6 +2,7 @@
 
 > **The one place for where Cowos stands:** coding, testing, deployments, decisions and what we are waiting on.
 > Live page: [Cowos Project Status](https://claude.ai/artifact/NTGMr7bZKGHE7FwpqQQJ4m) (shows this file; see "How to update" at the end).
+> Story by story progress: [BACKLOG.md](BACKLOG.md).
 > Plan it is measured against: [14-build-plan.md](requirements/14-build-plan.md). History and reviews: [HANDOFF.md](HANDOFF.md).
 
 Status words used everywhere below: **Done**, **In progress**, **Not started**, **Blocked**, **Waiting** (on someone outside the dev team).
@@ -26,10 +27,10 @@ Status words used everywhere below: **Done**, **In progress**, **Not started**, 
 |------|--------|--------|---------|
 | Requirements and reviews | Done | Pack v0.5 and design doc reviewed (CEO 4, eng 7, design 5); no unresolved review decisions | 2026-11-30 |
 | Design system | Done | DESIGN.md written; tokens generated into web/packages/ui | 2026-11-30 |
-| Coding | In progress | Sprint 0 skeleton built (web apps, 15 API modules, Terraform, CI), plus tenant context + RLS, auth skeleton and background worker. Left: code rules in CLAUDE.md, infra/README.md | 2026-12-04 |
+| Coding | In progress | Sprint 0 foundations built: web apps, 15 API modules, tenant context + RLS, auth skeleton, background worker, code rules. Next: user stories in BACKLOG.md order, starting with US-1.1 | 2026-12-04 |
 | Testing | In progress | Web lint, types, unit, build and 5/5 Playwright smoke tests pass locally; 54/54 .NET tests pass, including integration, tenant isolation, sign-in and worker jobs on PostgreSQL 17 | 2026-12-04 |
 | CI/CD | In progress | ci.yml and deploy-staging.yml written; never run on GitHub (no PR opened yet) | 2026-11-30 |
-| Infrastructure | Not started | Terraform for staging written but not validated and never applied; no AWS account yet | 2026-11-30 |
+| Infrastructure | In progress | Terraform for staging passes fmt and validate (1.13.5); setup steps in infra/README.md. Never applied; no AWS account yet | 2026-12-04 |
 | Deployments | Not started | Nothing deployed to staging or production | 2026-12-03 |
 | External approvals | Waiting | Razorpay Partner, DLT, WhatsApp, SES, domains not started; owner to begin (build plan §5) | 2026-12-03 |
 
@@ -47,14 +48,14 @@ Source: [sprint-0-handover.md](sprint-0-handover.md) §3 and §4.
 | Tenant context + row-level security (D6) | Coding | Done | Tested locally 2026-12-04; tenant comes from the verified host or the signed session or token |
 | Auth skeleton: Identity + OpenIddict (D14) | Coding | Done | Tested locally 2026-12-04, API container checked with and without keys. MFA, breached-password check and customer OTP are later work |
 | Hangfire worker host (D13) | Coding | Done | Tested locally 2026-12-04; API and worker containers ready against a migrated database |
-| Code rules in CLAUDE.md | Coding | Not started | Handover §4 item 5 |
-| infra/README.md bootstrap steps | Coding | Not started | Handover §4 item 6 |
+| Code rules in CLAUDE.md | Coding | Done | Added 2026-12-04, with story-by-story working |
+| infra/README.md bootstrap steps | Coding | Done | Added 2026-12-04 |
 | Web lint, typecheck, unit tests, build | Testing | Done | Passed locally 2026-12-03 |
 | Playwright smoke tests (one per app) | Testing | Done | 5 of 5 passed locally 2026-12-03 |
 | Architecture tests (module boundaries) | Testing | Done | Passed locally 2026-12-03, with the new ban on session-level SET |
 | Integration tests on PostgreSQL (Testcontainers) | Testing | Done | Passed locally 2026-12-03 |
 | Tenant isolation tests | Testing | Done | Passed locally 2026-12-03; the RDS Proxy leak test (NFR-MT-09) has only run against a direct connection pool |
-| terraform fmt and validate | Testing | Not started | Terraform CLI not set up yet |
+| terraform fmt and validate | Testing | Done | Passed locally 2026-12-04 with Terraform 1.13.5, after formatting two files |
 | CI green on GitHub | Testing | Not started | Runs when the PR is opened |
 | Open the Sprint 0 PR to main | Deployment | Not started | Handover §4 item 7 |
 | AWS account, deploy role and repo variables | Deployment | Waiting | Owner creates them (owner answer 5, 2026-11-30) |
@@ -146,6 +147,8 @@ Newest first. One line per status change.
 <!-- dataset: changelog -->
 | date | change |
 |------|--------|
+| 2026-12-04 | Work now goes story by story (BACKLOG.md): 59 approved launch stories plus 31 drafts waiting for approval |
+| 2026-12-04 | Terraform checks pass; code rules and infra/README.md added |
 | 2026-12-04 | Hangfire background worker built and wired into the deploy; 54/54 .NET tests pass locally |
 | 2026-12-04 | Auth skeleton built (sign-in, session cookie, OIDC server); 51/51 .NET tests and web checks pass locally |
 | 2026-12-03 | Tenant context and row-level security built; integration tests run for the first time; 42/42 .NET tests and web checks pass locally |
