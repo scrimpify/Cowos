@@ -85,3 +85,6 @@ jobs:
         run: terraform init -backend=false -input=false && terraform validate
       - name: Check the deploy script
         run: shellcheck infra/app-server/deploy.sh
+      # GitHub only reports a broken workflow file after the push, so lint them all here.
+      - name: Check the workflow files
+        run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.12 -no-color

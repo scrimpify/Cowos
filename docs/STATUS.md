@@ -29,7 +29,7 @@ Status words used everywhere below: **Done**, **In progress**, **Not started**, 
 | Design system | Done | DESIGN.md written; tokens generated into web/packages/ui | 2026-11-30 |
 | Coding | In progress | Sprint 0 foundations built: web apps, 15 API modules, tenant context + RLS, auth skeleton, background worker, code rules. Next: user stories in BACKLOG.md order, starting with US-1.1 | 2026-12-04 |
 | Testing | In progress | Web lint, types, unit, build and 5/5 Playwright smoke tests pass locally; 54/54 .NET tests pass, including integration, tenant isolation, sign-in and worker jobs on PostgreSQL 17 | 2026-12-04 |
-| CI/CD | In progress | ci.yml and deploy-staging.yml written; never run on GitHub (no PR opened yet) | 2026-11-30 |
+| CI/CD | In progress | Fixed the invalid deploy-staging.yml that failed on every push; workflows pass actionlint, which CI now runs. CI itself has not run yet (needs the PR) | 2026-12-04 |
 | Infrastructure | In progress | Terraform for staging passes fmt and validate (1.13.5); setup steps in infra/README.md. Never applied; no AWS account yet | 2026-12-04 |
 | Deployments | Not started | Nothing deployed to staging or production | 2026-12-03 |
 | External approvals | Waiting | Razorpay Partner, DLT, WhatsApp, SES, domains not started; owner to begin (build plan §5) | 2026-12-03 |
@@ -147,6 +147,7 @@ Newest first. One line per status change.
 <!-- dataset: changelog -->
 | date | change |
 |------|--------|
+| 2026-12-04 | Fixed invalid YAML in deploy-staging.yml; every push had shown a failed run |
 | 2026-12-04 | Work now goes story by story (BACKLOG.md): 59 approved launch stories plus 31 drafts waiting for approval |
 | 2026-12-04 | Terraform checks pass; code rules and infra/README.md added |
 | 2026-12-04 | Hangfire background worker built and wired into the deploy; 54/54 .NET tests pass locally |

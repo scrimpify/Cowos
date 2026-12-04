@@ -70,6 +70,7 @@ terraform fmt -check -recursive infra
 terraform -chdir=infra/bootstrap init -backend=false && terraform -chdir=infra/bootstrap validate
 terraform -chdir=infra/envs/staging init -backend=false && terraform -chdir=infra/envs/staging validate
 shellcheck infra/app-server/deploy.sh
+docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.12
 ```
 
 Commit changes to the `.terraform.lock.hcl` files. After changing providers, refresh them for all platforms:
