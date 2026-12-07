@@ -12,6 +12,12 @@ describe("renderer requests", () => {
     expect(preview.body).toContain("theme</h1>");
   });
 
+  it.each(["loft", "metro", "courtyard", "campus", "suite"])("renders the %s launch theme from the registry", (key) => {
+    const preview = respond("GET", `/preview/${key}`);
+    expect(preview.status).toBe(200);
+    expect(preview.body).toContain("Made for:");
+  });
+
   it.each(["/preview/nothing", "/preview/constructor", "/preview/valueof"])("has no page for %s", (url) => {
     expect(respond("GET", url).status).toBe(404);
   });

@@ -59,9 +59,9 @@
 | ID | Requirement | Target |
 |----|-------------|--------|
 | NFR-PERF-01 | Tenant website Core Web Vitals (field data, p75, mobile) | LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 |
-| NFR-PERF-02 | Tenant website Lighthouse mobile performance score on a published demo site of every launched theme (2 at launch; themes 3-4 must pass before their release) (CEO-S3) | ≥ 90 |
+| NFR-PERF-02 | Tenant website Lighthouse mobile performance score on a published demo site of every launched theme (5 at launch; a theme added later must pass before its release) (00 §C22) | ≥ 90 |
 | NFR-PERF-03 | Tenant website page weight (home, excluding hero media); self-hosted fonts count against it (25A) | ≤ 300 KB transferred; JS ≤ 50 KB gzip |
-| NFR-PERF-04 | Booking app main JS bundle (excluding theme shell chunks), checked in CI (R13) | ≤ 200 KB gzip; route-level code splitting |
+| NFR-PERF-04 | Booking app main JS bundle, one build for every tenant and theme (fonts excluded), checked in CI (00 §C22) | ≤ 200 KB gzip; route-level code splitting |
 | NFR-PERF-05 | Booking app time to interactive on a mid-range Android on 4G (Moto G Power class, simulated) | ≤ 3.5 s |
 | NFR-PERF-07 | Seat map in the booking app: a 40 × 60 map with live availability is interactive within 1 s of the time being chosen on the same mid-range Android; the seat map code loads as its own chunk, outside the NFR-PERF-04 main bundle | ≤ 1 s |
 | NFR-PERF-06 | Public API latency (availability, holds) | p95 ≤ 300 ms, p99 ≤ 800 ms at design load |
@@ -70,7 +70,7 @@
 | NFR-PERF-09 | Builder preview refresh after an edit | ≤ 1 s |
 | NFR-PERF-10 | Notification dispatch after booking confirmation | ≤ 60 s p95 |
 | NFR-PERF-11 | Design load (year 3) | 1,500 tenants, 50 req/s sustained public API, 300 req/s peak, 5,000 bookings/hour peak |
-| NFR-PERF-12 | Booking app theme shell chunk, one per theme, loaded only for the tenant's theme (16A, R13); checked in CI; a test asserts a tenant on theme X never downloads theme Y | ≤ 40 KB gzip each (fonts excluded) |
+| NFR-PERF-12 | Booking app brand payload: the branding CSS variables, logo URL and font-face rules inlined with site-config; no per-theme code is downloaded (00 §C22; replaces the per-theme shell chunk of 16A and R13); checked in CI | ≤ 4 KB gzip |
 | NFR-PERF-13 | Website pages correct after a tenant enters or leaves Suspended or Restricted (R11, CEO-A1, Pricing Rule #8) | ≤ ~2 min p95 |
 | NFR-PERF-14 | Core Web Vitals (NFR-PERF-01) and Lighthouse budgets (NFR-PERF-02) met on every launched theme: a launch checklist item and a release gate for each later theme (CEO-S3) | Pass |
 
@@ -136,7 +136,7 @@
 | NFR-A11Y-05 | Alt text required for content images (FR-TA-024); decorative images marked as such. |
 | NFR-A11Y-06 | Availability conveyed by text ("2 left", "Sold out"), not colour alone (1A). |
 | NFR-A11Y-07 | Respects `prefers-reduced-motion`; no auto-playing video with sound; hero video has pause control. |
-| NFR-A11Y-08 | Automated axe-core checks in CI for every launched theme (including its booking shell) and the booking flow; manual screen reader pass (NVDA + TalkBack) on the booking flow each release and before each theme release. Launch ships 2 themes; themes 3-4 pass Lighthouse, axe and the screen reader pass before release (CEO-S3, 27A). |
+| NFR-A11Y-08 | Automated axe-core checks in CI for every launched theme, and for the booking flow under several sample brandings (light, dark, a dark background colour); manual screen reader pass (NVDA + TalkBack) on the booking flow, the seat preview sheet included, each release and before each theme release. Launch ships 5 themes, each passing Lighthouse, axe and the screen reader pass; a theme added later passes them before release (00 §C22, 27A). |
 | NFR-A11Y-09 | Touch targets ≥ 44×44 px in booking app. |
 | NFR-A11Y-10 | Seat maps (FR-BA-013, FR-TA-068): seat state is shown by colour plus a pattern or icon and in the seat's accessible name ("A3, window, free"), never by colour alone; a List view offers every seat choice the map offers; arrow keys move between seats on the map and Enter or Space picks one; a picked or lost seat is announced through an `aria-live` region. |
 

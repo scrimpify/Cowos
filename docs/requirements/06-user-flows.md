@@ -19,7 +19,7 @@ flowchart TD
     E -- Booking app only --> F2[Business details + GSTIN]
     F --> G[Location and hours]
     G --> I[Choose theme: previewed with<br/>own logo, photos, Sample spaces]
-    I --> H[Branding: logo, colours,<br/>font pair, button shape, mode]
+    I --> H[Branding: logo, colours, background,<br/>font pair, button shape, mode]
     H --> K
     F2 --> K[Inventory: products, units,<br/>prices, availability, add-ons<br/>Sample items removable in one click]
     K --> SM[Seat map: pick a template,<br/>paint desks, cabins, rooms,<br/>assign seats, publish map<br/>optional, can be done later]

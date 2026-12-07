@@ -52,7 +52,7 @@ This BRD states what the business needs from Cowos, the rules the product must e
 | Operating hours | Per day of week, open/close, 24×7 flag, holiday calendar, member-only extended hours | Yes |
 | Amenities | Pick list (Wi-Fi speed, power backup, AC, parking, cafeteria, printing, lockers, phone booths, mail handling, 24×7 access, CCTV, pet friendly, wheelchair access) + custom amenities with icon | No (recommended) |
 | Policies | House rules, cancellation policy (template-based), refund policy, privacy policy (generated from template, tenant as data fiduciary), terms of booking | Cancellation, refund, privacy and terms: yes (defaults offered) |
-| Branding | Logo (SVG/PNG, light + dark variant optional), favicon (auto-generated from logo if not supplied), primary / secondary / accent colours (with automatic contrast check), font pair from a curated list, button shape (rounded / pill / square), theme mode (light / dark / auto) | Logo and primary colour: yes |
+| Branding | Logo (SVG/PNG, light + dark variant optional), favicon (auto-generated from logo if not supplied), primary / secondary / accent colours and page background colour (with automatic contrast check), font pair from a shared catalogue (used by the website and the booking app), all editable at any time after publishing (00 §C20), button shape (rounded / pill / square), theme mode (light / dark / auto) | Logo and primary colour: yes |
 | Website content | Header (nav items auto-built from enabled sections, CTA button text + target), hero (headline, sub-headline, image or video, CTA), about, amenities, spaces/plans (auto-built from inventory), gallery, testimonials, FAQ, contact form, location block, footer (text, links, social links: Instagram, LinkedIn, Facebook, X, YouTube, Google Business Profile), SEO title/description per page | Hero headline + 1 image: yes. Others optional with sensible defaults |
 | Inventory | Workspace types (hot desk, dedicated desk, private cabin, meeting room, event space, virtual office, plus "custom"), name, description, capacity, count of units, seat/room labels, photos, amenities, floor/zone, booking mode (Instant / Request / Enquire), min and max duration, pricing per hour / half-day / day / week / month, member pricing, add-ons (projector, catering, extra chair, locker, parking), buffer before/after, lead time, advance booking window | At least one product with booking mode set: yes |
 | Payments | Gateway connection (Razorpay OAuth or keys), accepted methods, tax settings (prices inclusive/exclusive of GST, SAC code default, rate), invoice prefix and numbering, invoice footer (bank details, signature image), security deposit rules | Gateway: required for Instant Book products. Tenants without a gateway can publish with Enquire/Request modes and offline payments only |
@@ -61,7 +61,7 @@ This BRD states what the business needs from Cowos, the rules the product must e
 
 | ID | Requirement |
 |----|-------------|
-| BR-06 | Tenants build their site by choosing one of several prebuilt themes and customising branding and content. There is no free-form drag-and-drop editor in v1 (justification in §6). |
+| BR-06 | Tenants build their site by choosing one of several prebuilt themes and customising branding and content. There is no free-form drag-and-drop editor in v1 (justification in §6). Themes differ in page structure for different kinds of coworking business; the booking app is the same for every theme and takes the tenant's branding (00 §C22). |
 | BR-07 | Every tenant website and booking app shows a "Powered by Cowos" badge in the footer, linked to the Cowos marketing site with the tenant's referral code. Tenants cannot remove or hide it in v1. |
 | BR-08 | Tenants can preview the draft website and booking app on desktop, tablet and mobile sizes before publishing, including real inventory and prices. |
 | BR-09 | Every publish creates an immutable version. Tenants can view the version history and roll back to any of the last 20 versions in one click. |
@@ -141,7 +141,7 @@ This BRD states what the business needs from Cowos, the rules the product must e
 
 ## 6. Builder approach: theme-based with sections, not drag-and-drop
 
-**Decision:** v1 has four named theme directions (24A): Loft, Metro, Courtyard and Campus. Two ship at launch (Loft and Metro, or the 2 that early validation favours); themes 3–4 ship about 6 weeks after launch, after validation with 3 early tenant owners (CEO-S3). Each theme is a fixed set of section types (Hero, About, Spaces, Amenities, Gallery, Pricing, Testimonials, FAQ, Location, Contact, CTA band, Footer). Tenants switch sections on/off, reorder them within allowed slots, edit content through forms, and set branding tokens (colours, fonts, button shape, light/dark).
+**Decision:** v1 has five structural themes at launch, each made for one kind of coworking business: Loft, Metro, Courtyard, Campus and Suite (00 §C22, decided 2026-12-07; replaces the 2-at-launch rule of CEO-S3). Themes are packages, so more can be added later without platform changes. Each theme is a fixed set of section types (Hero, About, Spaces, Amenities, Gallery, Pricing, Testimonials, FAQ, Location, Contact, CTA band, Footer). Tenants switch sections on/off, reorder them within allowed slots, edit content through forms, and set branding tokens (colours, background colour, fonts, button shape, light/dark) at any time, before or after publishing.
 
 **Why:**
 
@@ -151,7 +151,7 @@ This BRD states what the business needs from Cowos, the rules the product must e
 | Mobile quality | Guaranteed by the theme | Tenants break mobile layouts without knowing |
 | Performance and SEO | Controlled HTML, image sizes, semantic headings | Arbitrary nesting, oversized images, missing headings |
 | Accessibility (WCAG 2.1 AA) | Built into themes; colour contrast checked on input | Tenants can create inaccessible combinations |
-| Build cost | ~2–3 months for builder + 4 themes | 6–12 months for a competent editor |
+| Build cost | ~2–3 months for builder + 5 themes | 6–12 months for a competent editor |
 | Support cost | Low; "how do I change X" has one answer | High; every site is unique |
 | Badge integrity | Badge is part of the footer section | Tenants can cover or hide it |
 | Upgrades | Theme improvements roll out to every tenant | Each custom site must be checked |

@@ -8,7 +8,7 @@
 |-------|------|-------|-------------------|---------------|
 | Sprint 0 | P1 | Foundations and long-lead approvals | Weeks 1–3 | Domains bought; Razorpay Partner, DLT, WhatsApp, SES production applications submitted; CloudFront multi-tenant routing spike passed or Caddy fallback chosen (R5); repo, CI, Terraform skeleton, environments up; DESIGN.md and the 2 launch theme designs approved (22A) |
 | Phase 1 (MVP launch) | P1 | "Sign up, draw the space, publish a site, take paid bookings, pay SSPL" | Weeks 2–20 with the small-team build plan (14) [estimated]; weeks 4–28 with the full team (§3) | Production entry gate passed (§4.1); 10 tenants live at launch (Pricing Rule #1); launch checklist (§4.2) passed |
-| Themes 3–4 | P1 | Remaining 2 theme directions (24A) | Launch + about 6 weeks [estimated] | Directions validated with 3 early tenant owners; each theme passes Lighthouse, axe and the screen-reader pass before release (CEO-S3) |
+| Later themes | P1 | More structural themes, added as packages (FR-TA-020a) | When a business case needs one | Each passes Lighthouse, axe and the screen-reader pass before SSPL releases it in the catalog (00 §C22) |
 | Phase 2 | P2 | "Run the space on Cowos" | Months 7–10 | Memberships live for tenants; widget used by ≥10 tenants; PWA installs measurable |
 | Phase 3 | P3 | "Scale and integrate" | Months 11–18 | Dedicated cell for first large tenant; e-invoicing; accounting exports; WordPress plugin |
 
@@ -22,7 +22,7 @@ There is no Billing release. Every tenant pays from the end of its trial, so met
 |------|--------------------------|---------|---------|
 | Marketing site | Product pages, pricing page with the 0% commission promise, Fixed and Usage plan cards and the current rate card (slab tables per meter) (28A, Pricing Rules #5, #12), savings calculator, demo sites (one per launched theme), "Book a demo" form with spam protection, privacy notice and storage in Super Admin as Demo requests (CEO-A2), public sign-up (FR-MW-005), referral capture (FR-MW-006), slug availability check (FR-MW-012), help centre | Blog, city landing pages, case studies | Partner/reseller portal |
 | Onboarding | 10-step wizard in the 4A order (FR-TA-001), GSTIN format/checksum, PAN derivation and GSTIN legal-name lookup, Places autocomplete (FR-TA-004), booking-only path (FR-TA-006), demo inventory with the "Sample" label and its publish check (FR-TA-008); settings screens for every setup step (business details, location, hours, theme, branding, inventory, policies, Razorpay connect with MFA); dashboard checklist with the owner-only steps (FR-TA-002) (Pricing Rule #9) | AI copy assistant, assisted-onboarding tooling | Import from existing website (scrape content) |
-| Site builder | 2 themes at launch (Loft and Metro, or the 2 that early validation favours), each with its booking shell (16A); themes 3–4 about 6 weeks after launch (CEO-S3); branding tokens with OKLCH colour roles and contrast check (23A); 12 section types, custom pages, SEO fields, analytics IDs, device preview, share preview | 2–4 more themes, blog, draft vs live compare, scheduled publish | Multi-language content, HTML embed, white-label admin |
+| Site builder | 5 structural themes at launch (Loft, Metro, Courtyard, Campus, Suite), registered through the theme registry; one booking app structure for every theme (FR-BA-045) (00 §C22); branding tokens with OKLCH colour roles and contrast check (23A), the background colour included and editable at any time after publishing (00 §C20); 12 section types, custom pages, SEO fields, analytics IDs, device preview, share preview | More themes as packages, blog, draft vs live compare, scheduled publish | Multi-language content, HTML embed, white-label admin |
 | Publish & domains | Versions + rollback, first-publish review, platform subdomain, custom domain with DNS guides + auto SSL, 301 canonicalisation, health alerts | Badge removal (if decided, 13 OQ4), domain change history | Domain purchase via reseller, static IPs for apex |
 | Inventory | Locations (1 in UI, many in data), 6 product types, units + pools, seat maps with templates, paint tools, auto labels, seat assignment and draft/publish (FR-TA-068 to 068d), hourly/daily/weekly/monthly pricing, member price field, add-ons, buffers, lead time, holidays, maintenance, tour slots, deposits | Multi-location UI, peak/off-peak pricing | Dynamic pricing (the floor plan behind the grid moved to launch in v0.5, FR-TA-068g and 068h) |
 | Booking app | Phone/email OTP, browse, availability as duration then a list of start times (1A), unit list selection, seat picking on the seat map with "Any available seat", "Seat us together" and an accessible list view (FR-BA-013), price breakdown with GST, coupons, checkout in the 2A order (summary, OTP, hold, pay), Razorpay Checkout, confirmation + QR + `.ics`, desk pass, Request to Book, Enquire/Tour, my bookings, cancel, reschedule, invoices, bill-to-company | PWA + push, member credits at checkout, membership purchase, virtual office application with KYC upload, company admin, self check-in, in-app notifications | Waitlist, gift cards / passes, single "Cowos Member" native app (only if data supports it) |
@@ -48,13 +48,12 @@ This table is the full-team plan (2 BE, 2 FE, 1 DevOps, 1 QA). The plan the owne
 |-------|-----------|---------|
 | 1–3 | M0 Foundations | Sprint 0 items above; architecture spikes (CloudFront SaaS Manager, Razorpay OAuth, renderer), the app server and managed PostgreSQL defined as infrastructure as code (Rule #11), RLS + tenant context skeleton, CI with isolation test harness |
 | 4–7 | M1 Tenant core | Auth + MFA, self-serve sign-up with referral capture and slug availability check (FR-MW-005, 006, 012), tenant state model with the 14-day trial (BRD §7.3), onboarding wizard in the 4A order with GSTIN legal-name lookup and Places autocomplete (FR-TA-001, 004), settings screens for business/location/hours, branding, media pipeline |
-| 8–11 | M2 Builder + publish | 2 themes, section editors, preview, site renderer, versions/rollback, platform subdomain publishing, review queue, booking-only path (FR-TA-006) |
+| 8–11 | M2 Builder + publish | 5 themes, section editors, preview, site renderer, versions/rollback, platform subdomain publishing, review queue, booking-only path (FR-TA-006) |
 | 12–15 | M3 Inventory + booking | Products, units, pools, pricing, rules, availability engine, holds with constraints, booking app browse → OTP → hold (1A, 2A), demo inventory with its sample publish check (FR-TA-008) |
 | 16–19 | M3b Seat maps | Seat map builder (templates, paint tools, auto labels, assignment, draft/publish with booked-seat protection), seat units in availability and holds, the customer seat picker with list view and "Seat us together", Today on the map with seat moves (FR-TA-068 to 068e, FR-BA-013, NFR-A11Y-10, NFR-PERF-07). Builder tested with 3 early tenant owners (13 R31) |
 | 20–22 | M4 Money | Razorpay OAuth + Checkout, webhooks, reconciliation, invoices + credit notes, cancellations/refunds, offline payments; metering of request and storage units, rate card with the Fixed plan fee, allowances and versioned slab tables, rating job on the 1st and server invoices (Fixed plan line or meter lines) with GST, payment link and UPI Autopay / e-mandate collection (Pricing Rules #3–#5) |
 | 23–25 | M5 Operations | Front desk views, requests, leads/tours, notifications (email/SMS/WhatsApp) with the slab-priced prepaid wallet (Pricing Rule #6, eng R4), billing and wallet pages, dunning with automatic Restricted and Suspended moves (Rule #8), custom domains + SSL, Super Admin essentials (Demo requests, tenant scorecard, dunning dashboard, business dashboard, SSPL cost view, suspend/reinstate with the suspended page, support grants) |
-| 26–28 | M6 Hardening + launch | Accessibility and performance passes on the 2 launch themes and the seat picker, pen test and fixes, DR drill, app server recovery and rebuild test, production entry gate (§4.1). 10 tenants live, launch (Pricing Rule #1). No themes 3–4: they follow after launch (CEO-S3) |
-| Launch + ~6 weeks | Themes 3–4 | Themes 3–4 after validation with 3 early tenant owners, each passing Lighthouse, axe and the screen-reader pass (CEO-S3) |
+| 26–28 | M6 Hardening + launch | Accessibility and performance passes on the 5 launch themes and the seat picker, pen test and fixes, DR drill, app server recovery and rebuild test, production entry gate (§4.1). 10 tenants live, launch (Pricing Rule #1). All 5 themes ship at launch (00 §C22) |
 
 M7 and M8 of v0.2 are removed in v0.3: there is no Billing release, and the pilot programme is removed. Billing, metering, the rate card, sign-up and the wizard are back in M1–M5. That adds roughly 3 weeks of 1 BE + 1 FE and about 1.5 weeks of FE before launch [estimated, from the CEO review], with launch then still at week 24 (13 R22). v0.4 adds M3b and moves launch to week 28 (§1).
 
@@ -64,7 +63,7 @@ Recruiting the first tenants in the beachhead city runs in parallel with the bui
 
 ### 4.1 Production entry gate (Pricing Rule #1)
 
-Tenants go live on production (publishing and live payments) only after every item below passes. That is no earlier than week 20, when the first 3 to 5 tenants go live, and the launch is week 23, with the small-team build plan (14) [estimated].
+Tenants go live on production (publishing and live payments) only after every item below passes. That is no earlier than week 22, when the first 3 to 5 tenants go live, and the launch is week 25, with the small-team build plan (14) [estimated] after the v0.6 re-estimate (14 §4b).
 
 - [ ] Cross-tenant isolation suite green for every endpoint; RLS enabled and forced on every tenant table
 - [ ] Third-party penetration test done; all critical/high findings fixed
@@ -88,7 +87,7 @@ Tenants go live on production (publishing and live payments) only after every it
 - [ ] Super Admin Demo requests and tenant scorecard live, and manual suspend/reinstate tested with the suspended page (CEO-A1, CEO-A2, CEO-A4)
 - [ ] 10 tenants live; at least 5 with paid online bookings (Pricing Rule #1)
 
-Each later theme (themes 3–4) passes the same performance and accessibility checks before its release (CEO-S3).
+Each theme added after launch passes the same performance and accessibility checks before its release (FR-TA-020a).
 
 ## 5. What we deliberately cut from MVP (and why)
 
@@ -99,7 +98,7 @@ Each later theme (themes 3–4) passes the same performance and accessibility ch
 | PWA | Responsive web works; add install + push once booking volume shows repeat use |
 | Peak pricing, recurring bookings, broadcasts | Nice to have; low early demand expected |
 | Second gateway | Razorpay covers the market; add when a tenant can't use Razorpay |
-| Themes 3–4 → launch + about 6 weeks (CEO-S3) | Keeps design work out of the launch-gate weeks, and the directions are validated with 3 early tenant owners first (24A). Frees about 2 weeks of FE + designer time in weeks 22–24 [estimated] |
+| ~~Themes 3–4 → launch + about 6 weeks (CEO-S3)~~ Reversed 2026-12-07: all 5 themes ship at launch (00 §C22, 13 D18) | Keeps design work out of the launch-gate weeks, and the directions are validated with 3 early tenant owners first (24A). Frees about 2 weeks of FE + designer time in weeks 22–24 [estimated] |
 | Feature tiers, plan limits, annual plans, plan coupons → Removed in v0.2 (D1) | Two pricing plans (Fixed, Usage) differ only in how SSPL charges; every tenant gets every feature (v0.4) |
 
 Removed in v0.3: the v0.2 rows that deferred platform billing and the onboarding wizard to the Billing release (CEO-S1, CEO-S2). Both ship at launch (§1).

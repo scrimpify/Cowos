@@ -1,6 +1,6 @@
 # 00 · Start Here: Questions, Assumptions, and What I'd Change
 
-> Cowos requirements pack · Version 0.5 (draft) · Owner: SSPL Product · Date: 2026-11-11
+> Cowos requirements pack · Version 0.6 (draft) · Owner: SSPL Product · Date: 2026-12-07
 
 This pack has 13 deliverables (files `01` to `13`). Read this file first. It holds five things:
 
@@ -15,6 +15,8 @@ v0.3 applies the product owner's revision of 2026-11-04 to the approved design d
 v0.4 applies revision 2 of the same day: two pricing plans, Fixed and Usage (Pricing Rule #12), and grid seat maps that owners build and customers pick seats from, at launch (Rule #13, change C13). It adds a build plan for a small team using Claude Code (14), with a launch target of week 20 [estimated]. Revision 2 was reviewed on 2026-11-05 (CEO review 3, eng review 5, Design Review 3 in the design doc).
 
 v0.5 (2026-11-11) adds five requested changes, C15 to C19 in section 2: floors with an uploaded floor plan to trace over and prices by seat type; renewals and "booking ending" alerts; a tenant-managed amenity list; check-in by QR or code inside a configurable window; and SSPL offer codes that make Cowos free for the first 3 to 5 tenants. They were reviewed on 2026-11-11 (CEO review 4, eng review 6, Design Review 4 in the design doc), and the build plan was re-estimated for them on 2026-11-30 (14 §4a). Decided 2026-11-11: Cowos launches only when all the features are complete, so all five are launch scope and the launch date follows the re-estimated build plan: week 23 [estimated], up from week 20 (13 OQ42, owner to confirm).
+
+v0.6 (2026-12-07) adds three requested changes, C20 to C22 in section 2. First, owners can change any part of their brand at any time after the site is built, the background colour and logo included, and one publish updates the website and the booking app together. Second, owners add photos of each seat, cabin and room in the seat map builder, and customers see those photos before they pick. Third, five structural website themes, each made for one kind of coworking business, ship at launch; the booking app keeps one structure for every tenant and takes only the tenant's branding, and themes are packages, so more can be added later. The product owner decided two points on 2026-12-07: all 5 themes are launch scope (13 D18), and the brand font pair applies to the booking app too (13 D19). v0.6 has not been through CEO, eng or design review yet (13 OQ53). It adds about 7 developer-weeks and moves launch from week 23 to week 25 [estimated] (14 §4b; 13 OQ50, owner to confirm).
 
 ---
 
@@ -310,6 +312,56 @@ This changes the v0.3 statement "no free pilot programme": there is still no sep
 
 Affects: 04 SRS (FR-SA-059, FR-TA-183), 05 stories (US-10.9), 09 data model, 13 (OQ48), 14 build plan weeks 17–18.
 
+### C20. Change any part of the brand at any time, on the website and the booking app (added 2026-12-07, v0.6)
+
+**Request (2026-12-07):** after the site is built, the owner can still edit it, including the background colour and the logo: everything on the website and the booking app.
+
+**What the pack now says:**
+- **Everything stays editable after publishing.** The owner can edit the theme, branding, sections, pages and content in the draft at any time. The live site doesn't change until the owner publishes (FR-TA-040, FR-TA-022a). Only the first publish goes to SSPL review; later publishes go live within about 2 minutes (FR-TA-042).
+- **Background colour.** The branding editor adds a page background colour for light mode and, optionally, one for dark mode (FR-TA-022). Surfaces, text and borders are derived from it and checked for contrast the same way as the other colours. If a choice fails, its lightness is adjusted and the owner sees a before/after (23A).
+- **One publish updates both apps.** Branding (logo, favicon, colours, background, font pair, button shape and light/dark mode) is part of the published site version. The booking app reads it from that same version, so one publish updates the website and the booking app together, and a rollback restores both (FR-TA-022a, FR-BA-045). A booking-only tenant (FR-TA-006) publishes branding for its booking app the same way.
+- **Tenant Admin keeps its own background.** Tenant Admin uses the owner's colour on buttons and navigation (DESIGN.md) but not the owner's background colour, so the screens staff work in stay plain and readable.
+
+Affects: 04 SRS (FR-TA-022, FR-TA-022a, FR-BA-045), 05 stories (US-2.2, US-2.9), 08 §9, 09 data model (Site branding), DESIGN.md, 13 (R38).
+
+### C21. Photos of each seat, cabin and room (added 2026-12-07, v0.6)
+
+**Request (2026-12-07):** the tenant adds a photo of a seat or room while building or changing the seat map, so customers can preview seats and cabins.
+
+**What the pack now says:**
+- **In the builder.** Selecting a desk, cabin or meeting-room block opens its details panel, which has a Photos field: up to 5 photos per seat or unit, each with alt text (FR-TA-068m). With several seats selected, "Add photos to 12 seats" gives them all the same photos, stored once. Units that aren't on a map get the same field in the product's Units list.
+- **Photos go live with the map.** Photo changes made in the builder go live with the next "Publish map", like every other map change. "Preview as customer" shows them first.
+- **In the booking app.** Tapping a seat, cabin or room opens a sheet with its photos (swipe, full screen), label, floor, seat type, tags and price, and a "Pick this seat" button (FR-BA-013b). A seat with no photos of its own shows its seat type's photo (FR-TA-068i). With neither, the sheet shows the details without an image. Booked seats can be viewed but not picked. The list view offers the same photos.
+- **Fast on phones.** Photos load only when a seat is opened, as small responsive variants from the media pipeline (FR-PL-030). The map itself carries no images.
+
+This replaces "tapping a seat shows its type photo" in FR-BA-013a with a photo of the seat itself. It doesn't change OQ44: customers still never see the uploaded floor plan.
+
+Affects: 04 SRS (FR-TA-068m, FR-BA-013a, FR-BA-013b), 05 stories (US-4.15, US-6.9), 09 data model (UnitPhoto), 10 API (seat map draft, unit photos), 13 (R39, OQ51).
+
+### C22. Five structural website themes for different kinds of coworking business, and one booking app for all (added 2026-12-07, v0.6)
+
+**Request (2026-12-07):** add 3 to 5 structural themes for tenant websites, based on coworking business cases. The booking site stays the same for every tenant; tenants change only the colours, background colour, logos and so on. The design and code must make it possible to add more structural themes later.
+
+**What the pack now says:**
+- **Five themes at launch (decided 2026-12-07, D18).** Each theme gives a different page structure for one kind of coworking business, not just a colour scheme. They differ in section order and which sections are on by default, hero layout, how spaces and prices are shown, the primary action, density and type:
+
+| Theme | Made for | Structure |
+|-------|----------|-----------|
+| Loft | Creative and maker spaces in converted buildings; studios | Full-bleed photo hero with a solid scrim; Gallery straight after the hero; About and Testimonials before Spaces & Pricing; bold condensed type |
+| Metro | Business-district and tech-park spaces selling desks and meeting rooms by the hour or day | Split hero with today's seats left and the next free meeting room; Spaces & Pricing straight after the hero as dense rows; Location and transit high; primary action Book |
+| Courtyard | Boutique, neighbourhood and wellness-led spaces; small teams; women-first spaces | Calm split hero; About and Amenities before prices; Testimonials prominent; generous spacing and warm humanist type |
+| Campus | Startup hubs, incubators and community spaces selling memberships and day passes | Photo-led hero with the community line; Gallery and member Testimonials early; monthly plans and day passes lead Spaces & Pricing; FAQ high |
+| Suite | Managed offices, private cabins and virtual offices sold through tours and quotes | Quiet split hero with Book a tour as the primary action; cabins and suites first in Spaces & Pricing, enquire-only products allowed; Contact form and trust lines (address, GSTIN, hours) high |
+
+  The content stays theme-independent, so switching theme keeps everything (FR-TA-021). Every theme meets the shared rules: the first-screen contract, hero rules, word limits and the badge (FR-TA-033 to FR-TA-035, FR-TW-003).
+- **One booking app for every tenant (decided 2026-12-07, D19).** The booking app no longer takes a header, footer or type scale from the website theme. This replaces design 16A and eng re-review R13. Every tenant's booking app has the same screens and layout, and takes only the tenant's branding: logo, colours, background colour, font pair, button shape and light/dark mode (FR-BA-045).
+- **Fonts are a brand choice.** Font pairs now form one shared catalogue instead of 2 per theme. Each theme suggests 2 pairs, and the owner may pick any pair in the catalogue. The chosen pair applies to the website and the booking app (FR-TA-022; 25A as amended).
+- **Built so more themes can be added.** A theme is a self-contained package that registers itself in the theme registry. It has a manifest (key, name, business case, supported sections with their order and defaults, hero kind, density, primary action, suggested font pairs and version), its section components, and CSS that may use only the branding tokens. One shared contract test runs on every registered theme. Adding a theme means adding one package and passing those checks: no database migration and no change to the booking app, builder, renderer or API. SSPL releases the theme in the Super Admin catalog once its Lighthouse, axe and screen-reader checks pass (FR-TA-020a, FR-SA-040).
+
+This reverses CEO-S3 (2 themes at launch, themes 3–4 six weeks later) and the four-direction limit in 24A.
+
+Affects: 01, 03 (BR-06, §6), 04 SRS (FR-MW-007, FR-TA-020, FR-TA-020a, FR-TA-022, FR-BA-045, FR-SA-040), 05 stories (US-2.1, US-2.10), 07 (NFR-PERF-02, NFR-PERF-04, NFR-PERF-12, NFR-A11Y-08), 08 §8–§9, 09 data model (Theme, ThemeVersion), 12 release plan, 13 (D18, D19, R37, OQ52), 14 build plan §4b, design doc "Revision 3", DESIGN.md, `web/packages/themes`.
+
 ---
 
 ## 3. Decisions you need to make
@@ -351,7 +403,7 @@ The release plan (12 §1) has the detail. Requirement tables use these phase cod
 
 | Code | Phase | Indicative timing | What ships |
 |------|-------|-------------------|------------|
-| P1 | Phase 1 (MVP launch) | Weeks 1–20 (small-team build plan, 14) [estimated] | Everything needed for tenants to sign up, publish, take paid bookings and pay SSPL: self-serve sign-up with the 14-day trial and the onboarding wizard, settings screens with the owner checklist, builder with 2 themes, seat maps with seat picking (C13), booking app, payments and invoices, front desk, CRM, notifications with the slab-priced wallet, custom domains, the Fixed and Usage plans, metering, the rate card, server invoices, collection and dunning, and Super Admin with Demo requests, the tenant scorecard, the dunning dashboard, the business dashboard and the SSPL cost view. Themes 3–4 follow about 6 weeks after launch (CEO-S3). |
+| P1 | Phase 1 (MVP launch) | Weeks 1–25 (small-team build plan, 14) [estimated] | Everything needed for tenants to sign up, publish, take paid bookings and pay SSPL: self-serve sign-up with the 14-day trial and the onboarding wizard, settings screens with the owner checklist, builder with 2 themes, seat maps with seat picking (C13), booking app, payments and invoices, front desk, CRM, notifications with the slab-priced wallet, custom domains, the Fixed and Usage plans, metering, the rate card, server invoices, collection and dunning, and Super Admin with Demo requests, the tenant scorecard, the dunning dashboard, the business dashboard and the SSPL cost view. Themes 3–4 follow about 6 weeks after launch (CEO-S3). |
 | P2 | Phase 2 | Months 7–10 | "Run the space on Cowos": memberships, widget, PWA. |
 | P3 | Phase 3 | Months 11–18 | "Scale and integrate". |
 

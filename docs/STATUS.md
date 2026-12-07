@@ -12,10 +12,10 @@ Status words used everywhere below: **Done**, **In progress**, **Not started**, 
 <!-- dataset: summary -->
 | item | value |
 |------|-------|
-| Last updated | 2026-12-04 |
+| Last updated | 2026-12-07 |
 | Current phase | Build: Sprint 0 (foundations) |
-| Current week | Week 1 of 23 (week 1 counted from 2026-11-30, the Sprint 0 start) |
-| Launch target | Week 23 [estimated]; owner still to confirm (pack 13 OQ42) |
+| Current week | Week 2 of 25 (week 1 counted from 2026-11-30, the Sprint 0 start) |
+| Launch target | Week 25 [estimated] after the v0.6 additions (week 23 before them); owner still to confirm (pack 13 OQ42, OQ50) |
 | Next checkpoint | End of week 4: first paid booking demoed end to end |
 | Working branch | claude/angry-volhard-eacc73 (Sprint 0 and Seq logging), open as PR #2, not yet merged to main |
 | Production | Not live |
@@ -25,9 +25,9 @@ Status words used everywhere below: **Done**, **In progress**, **Not started**, 
 <!-- dataset: workstreams -->
 | area | status | detail | updated |
 |------|--------|--------|---------|
-| Requirements and reviews | Done | Pack v0.5 and design doc reviewed (CEO 4, eng 7, design 5); no unresolved review decisions | 2026-11-30 |
-| Design system | Done | DESIGN.md written; tokens generated into web/packages/ui | 2026-11-30 |
-| Coding | In progress | Sprint 0 foundations built: web apps, 15 API modules, tenant context + RLS, auth skeleton, background worker, code rules. Structured logging to Seq with masking (D17) built, in PR #2. Next: user stories in BACKLOG.md order, starting with US-1.1 | 2026-12-04 |
+| Requirements and reviews | In progress | Pack v0.6 (2026-12-07) adds C20–C22: rebrand at any time with a background colour, seat and unit photos, 5 structural themes at launch with one booking app (D18, D19). Not reviewed yet (OQ53). v0.5 was reviewed (CEO 4, eng 7, design 5) | 2026-12-07 |
+| Design system | In progress | DESIGN.md updated for v0.6: shared font pair catalogue (Courtyard, Campus and Suite pairs proposed, OQ52), SeatSheet and PhotoField, theme contract; tokens regenerated, unchanged | 2026-12-07 |
+| Coding | In progress | Sprint 0 foundations built: web apps, 15 API modules, tenant context + RLS, auth skeleton, background worker, code rules. Structured logging to Seq with masking (D17) built, in PR #2. Theme registry with the 5 launch theme manifests, shared font pair catalogue and contract test added to web/packages/themes (v0.6). Next: user stories in BACKLOG.md order, starting with US-1.1 | 2026-12-07 |
 | Testing | In progress | Web lint, types, unit, build and 5/5 Playwright smoke tests pass locally; 69/69 .NET tests pass, including integration, tenant isolation, sign-in and worker jobs on PostgreSQL 17. New tests cover the renderer, deploy script, CloudFront function, status script and a mocked staging plan | 2026-12-04 |
 | CI/CD | In progress | CI passed on GitHub for PR #2, including the Seq logging changes, the staging plan, deploy script tests and ARM64 image builds. Staging deploy has not run (needs the AWS account) | 2026-12-04 |
 | Infrastructure | In progress | Terraform for staging passes fmt and validate (1.13.5); setup steps in infra/README.md. Never applied; no AWS account yet | 2026-12-04 |
@@ -83,10 +83,11 @@ Weeks from [14-build-plan.md](requirements/14-build-plan.md) §4. Update the sta
 | 12 | Renewals and ending alerts | Not started |
 | 13–15 | SSPL billing with both plans and offer codes | Not started |
 | 16 | Super Admin and the marketing site | Not started |
-| 17 | Feature freeze: finish and polish | Not started |
-| 18–19 | Hardening: isolation suite, pen test, restore drill | Not started |
-| 20–21 | First 3–5 real tenants on production | Not started |
-| 22–23 | Launch: 10 tenants live | Not started |
+| 17–18 | Three more themes and seat photos (v0.6) | Not started |
+| 19 | Feature freeze: finish and polish | Not started |
+| 20–21 | Hardening: isolation suite, pen test, restore drill | Not started |
+| 22–23 | First 3–5 real tenants on production | Not started |
+| 24–25 | Launch: 10 tenants live | Not started |
 
 ## 5. Environments
 
@@ -95,7 +96,7 @@ Weeks from [14-build-plan.md](requirements/14-build-plan.md) §4. Update the sta
 |-------------|--------|-----|-------------|-------|
 | Local | Done | localhost | 2026-11-30 | Web and API build and test locally |
 | Staging (AWS ap-south-1) | Not started | none yet | never | Terraform written; deploy job skips until AWS_DEPLOY_ROLE_ARN is set. Last deploy is filled in by CI |
-| Production | Not started | none yet | never | First real tenants planned for week 20 |
+| Production | Not started | none yet | never | First real tenants planned for week 22 |
 
 ## 6. Decisions
 
@@ -121,6 +122,8 @@ From [13-risks-open-questions-decisions.md](requirements/13-risks-open-questions
 | D15 | Custom-domain edge | Owner-confirmed | CloudFront SaaS Manager; spike later (2026-11-30) |
 | D16 | Trial publish | Proposed | Allowed on subdomain |
 | D17 | Application logging | Decided | Self-hosted Seq on the app server; CloudWatch keeps a 1-year copy (2026-12-04) |
+| D18 | Website themes at launch | Decided | 5 structural themes at launch: Loft, Metro, Courtyard, Campus, Suite (2026-12-07) |
+| D19 | Booking app look | Decided | One booking app for every theme; tenant branding and font pair only (2026-12-07) |
 
 ## 7. Waiting on
 
@@ -129,19 +132,21 @@ Things outside the code that set the date ([14-build-plan.md](requirements/14-bu
 <!-- dataset: waiting -->
 | item | owner | needed_by | status |
 |------|-------|-----------|--------|
-| Confirm launch week 23 (OQ42) | Product owner | Week 1 | Waiting |
+| Confirm launch week 25 (OQ42, OQ50) | Product owner | Week 2 | Waiting |
+| Review pack v0.6 (CEO, eng, design) before branding and the theme registry are built (OQ53) | Product owner | Week 6 | Waiting |
 | Confirm D3, D4, D5 and D7–D12, D16 (defaults used otherwise) | Product owner | End of week 1 | Waiting |
 | AWS account, deploy role and repo variables for staging | Product owner | Week 1 | Waiting |
 | Seq subscription before a second person uses a shared Seq server (D17) | Product owner | Before staging is shared | Not started |
 | Buy cowos.in and cowos.site (D4) | Product owner | Week 2 | Not started |
-| Razorpay Partner application (D3) | Product owner | Week 18 | Not started |
+| Razorpay Partner application (D3) | Product owner | Week 20 | Not started |
 | TRAI DLT registration and SMS templates | Dev D | Week 9 | Not started |
 | WhatsApp Business templates | Dev D | Week 9 | Not started |
 | SES production access | Dev D | Week 4 | Not started |
-| Designs: 2 themes and seat map screens | Designer | Weeks 6 and 8 | Not started |
+| Designs: themes Loft and Metro, seat map screens | Designer | Weeks 6 and 8 | Not started |
+| Designs for v0.6: background colour in branding; themes Courtyard, Campus, Suite; seat photo panel and sheet; font pairs checked (OQ52) | Designer | Weeks 6 and 16 | Not started |
 | 3 to 5 real floor plans from candidate tenants | Product owner | Week 8 | Not started |
 | Fixed plan fee, allowances and slab prices (OQ35) | Product owner | Week 13 | Not started |
-| 10 launch tenants recruited | Product owner | Week 20 | Not started |
+| 10 launch tenants recruited | Product owner | Week 22 | Not started |
 
 ## 8. Change log
 
@@ -150,6 +155,8 @@ Newest first. One line per status change.
 <!-- dataset: changelog -->
 | date | change |
 |------|--------|
+| 2026-12-07 | The 31 draft stories moved from 05a-draft-stories.md into 05-user-stories.md under their epics, tagged "Draft, not approved"; 05a removed; the four v0.6 stories (US-2.9, US-2.10, US-4.15, US-6.9) are tagged Draft too; all 35 wait for approval |
+| 2026-12-07 | Pack v0.6: rebrand at any time with a background colour, seat and unit photos, 5 structural themes at launch with one booking app (D18, D19 decided); launch estimate week 23 → 25, owner to confirm; theme registry and contract test added to the code; web checks pass locally |
 | 2026-12-04 | PR #3 merged into the PR #2 branch without a review, so PR #2 now carries Sprint 0 and Seq logging; CI passed; review and merge remain |
 | 2026-12-04 | Opened PR #3 (Seq logging), stacked on PR #2 |
 | 2026-12-04 | Fixed the Seq logging review findings: wider masking shared by API and renderer, tenant and route on errors, an 8 GB disk and time limits for Seq on the server, delivery problems reported; 69/69 .NET tests pass locally |
