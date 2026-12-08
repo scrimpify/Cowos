@@ -9,6 +9,7 @@ SSPL's product: a white-label website + booking app platform for independent cow
 - `docs/HANDOFF.md`: current status, what is decided vs open, and where the strategy review stopped. Read first.
 - `docs/original-brief.md`: the product owner's original brief and later clarifications.
 - `docs/requirements/`: requirements pack v0.6 (start with `00-start-here.md`).
+- `docs/adr/`: Architecture Decision Records, one per decision D1 onwards.
 
 ## Ground rules from the product owner
 - "0% commission" means Cowos takes no share of a tenant's booking revenue. What tenants charge their customers (prices, promo codes, fees) is the tenant's decision.
@@ -22,6 +23,7 @@ SSPL's product: a white-label website + booking app platform for independent cow
 - v0.6 additions (2026-12-07, `00-start-here.md` C20 to C22, design doc "Revision 3"), decided by the owner but **not yet reviewed** (pack 13 OQ53): owners change any branding at any time after publishing, the background colour included, and one publish updates the website and booking app together; owners add up to 5 photos per seat, cabin or room in the seat map builder and customers see them on tap; 5 structural website themes, one per coworking business case (Loft, Metro, Courtyard, Campus, Suite), all at launch (D18); one booking app structure for every tenant, which takes only the tenant's branding, the brand font pair included (D19). Themes are registered in one theme registry (pack 08); a theme is added there, never by naming it in an app. Adds about 7 developer-weeks: launch week 23 → week 25, estimated (14 §4b).
 - The approved design doc is `docs/designs/cowos-platform-v1.md` (premises, pricing and billing rules, chosen approach).
 - Decisions D3–D16 in `docs/requirements/13-risks-open-questions-decisions.md` are still Proposed. Don't treat them as approved.
+- Every decision is recorded as an ADR in `docs/adr/` (rules in `docs/adr/README.md`, template in `docs/adr/template.md`). ADR numbers match the D-numbers (D1 is ADR-0001). A new decision gets the next number in both the pack 13 §3 table and an ADR, in the same commit. Never rewrite an Accepted ADR: supersede it with a new one.
 
 ## Fixed stack
 ASP.NET Core (.NET 10 LTS) API, React + TypeScript, PostgreSQL, AWS (ap-south-1). Logs: Serilog to a self-hosted Seq server (D17).

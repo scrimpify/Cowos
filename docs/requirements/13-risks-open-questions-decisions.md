@@ -110,6 +110,8 @@ Likelihood (L) and Impact (I): H / M / L.
 
 ## 3. Decision log
 
+Each decision has an Architecture Decision Record (ADR) in [docs/adr/](../adr/README.md) with the same number (D1 is ADR-0001): its context, options, decision and consequences. This table is the one-line summary; the ADR is the full record. A new decision gets the next D-number and an ADR in the same commit.
+
 Status: **Proposed** until you approve. Change the status column as you decide. D1, D2, D17, D18 and D19 are Decided (D1 revised again on 2026-11-04 to add the Fixed and Usage plans); D3–D16 are still Proposed. The build plan (14 §1) uses the recommended defaults unless they are changed by the end of build week 1.
 
 | ID | Decision | Options | Recommendation | Status | Needed by |
@@ -132,7 +134,7 @@ Status: **Proposed** until you approve. Change the status column as you decide. 
 | D16 | Trial publish | Allowed on subdomain vs pay first | Allowed on subdomain (noindex) | Proposed | Week 8 |
 | D17 | Application logging | (a) CloudWatch Logs only (b) Seq (c) Managed Grafana/Loki stack | **Owner chose (b) on 2026-12-04:** self-hosted Seq on the app server, not public; CloudWatch keeps a 1-year copy of console output. The owner accepted the Seq licence; the free licence covers one user, so buy a subscription before more people use a shared server. Cost: a larger app server (staging t4g.medium) and the subscription; Seq's events are lost if the server is replaced (the CloudWatch copy remains) (08 §3, NFR-OBS-01, NFR-OBS-07) | **Decided 2026-12-04** | Done |
 | D18 | Website themes at launch | (a) 2 at launch, 2 about 6 weeks later (CEO-S3) (b) 3 at launch, 2 later (c) 5 at launch | **Owner chose (c) on 2026-12-07:** Loft, Metro, Courtyard, Campus and Suite, each made for one kind of coworking business; themes are packages, so more can be added later (00 §C22, FR-TA-020, FR-TA-020a). Adds about 4 developer-weeks (14 §4b) | **Decided 2026-12-07** | Done |
-| D19 | Booking app look | (a) A booking shell per theme (16A) (b) One booking app for every theme, tenant branding only, platform fonts (c) One booking app for every theme, tenant branding including the brand font pair | **Owner chose (c) on 2026-12-07** (00 §C22, FR-BA-045); replaces 16A and R13 | **Decided 2026-12-07** | Done |
+| D19 | Booking app look | (a) A booking shell per theme (16A) (b) One booking app for every theme, tenant branding only, platform fonts (c) One booking app for every theme, tenant branding including the brand font pair | **Owner chose (c) on 2026-12-07** (00 §C22, FR-BA-045); replaces design 16A and eng R13 | **Decided 2026-12-07** | Done |
 
 ## 4. Alternative product ideas worth considering
 
