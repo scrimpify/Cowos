@@ -2,7 +2,7 @@
 
 > Cowos requirements pack · v0.7 draft · Story IDs `US-<epic>.<n>`; each story lists the FRs it covers. Stories without a phase mark are P1. A story marked "(Phase 2, v0.7 C27)" moved out of launch scope on 2026-12-08 (00 §C27, D22).
 >
-> **Draft, not approved** after a story title marks a story drafted on 2026-12-04 for a launch requirement that had no story, written on 2026-12-07 for a feature the owner requested in pack v0.6 (US-2.9, US-2.10, US-4.15, US-6.9), or written on 2026-12-08 for a change the owner requested in pack v0.7 (US-4.16, US-7.4, US-9.11, US-10.15, US-10.16, US-10.17, US-10.18). It is not approved or reviewed, and text marked **[proposed]** is a detail the requirements don't state. Don't build a Draft story until the product owner approves it; then remove the tag and mark it Approved in [BACKLOG.md](../BACKLOG.md). The owner's open questions about the drafts are below the epic index.
+> **Draft, not approved** after a story title marks a story drafted on 2026-12-04 for a launch requirement that had no story, written on 2026-12-07 for a feature the owner requested in pack v0.6 (US-2.9, US-2.10, US-4.15, US-6.9), or written on 2026-12-08 for a change the owner requested in pack v0.7 (US-4.16, US-7.4, US-8.14, US-8.15, US-9.11, US-10.15 to US-10.20). It is not approved or reviewed, and text marked **[proposed]** is a detail the requirements don't state. Don't build a Draft story until the product owner approves it; then remove the tag and mark it Approved in [BACKLOG.md](../BACKLOG.md). The owner's open questions about the drafts are below the epic index.
 
 ## Epic index
 
@@ -90,7 +90,7 @@ As a coworking owner, I want a live demo and help articles so that I can see it 
 - **Given** I open demo sites, **when** I pick a launch theme, **then** I can browse its sample inventory and book with a test payment.
 - **Given** I search the help centre for "GoDaddy", **when** results show, **then** the DNS guide for GoDaddy is listed.
 
-**US-1.10 Choose my web address** (FR-TA-001, FR-TA-002, FR-TA-050, FR-MW-010) · Added v0.7 · **Draft, not approved**
+**US-1.10 Choose my web address** (FR-TA-001, FR-TA-002, FR-TA-050, FR-MW-010) · Added v0.7 · Approved 2026-12-08
 As a new owner, I want to choose my web address before I publish, and be told how to get my own domain, so that I can go live now and add a domain later.
 - **Given** I reach the "Your web address" step, **when** it opens, **then** "Use a Cowos address" is selected and shows `acme-hub.cowos.in` and `acme-hub.cowos.in/book`.
 - **Given** I choose "Use my own domain" and don't have one, **when** I read the line under it, **then** it tells me to buy one from a registrar such as GoDaddy, Hostinger or BigRock and come back, links to "How to buy a domain", and shows no price.
@@ -610,7 +610,7 @@ As a tenant owner, I want a banner when my trial, wallet or invoice needs action
 - **Given** nothing needs action, **when** I open the Tenant Admin, **then** no banner shows, and there is no Billing, plan or wallet page in the menu (Phase 2, C27).
 - **Given** I'm Staff, **when** I sign in, **then** I don't see the banner's amounts or payment links [proposed].
 
-**US-9.12 Ask for dedicated hosting** (FR-TA-185, FR-SA-057, FR-SA-054) · Added v0.7 · Phase 2 · **Draft, not approved**
+**US-9.12 Ask for dedicated hosting** (FR-TA-185, FR-SA-057, FR-SA-054) · Added v0.7 · Phase 2 · Approved 2026-12-08
 As a tenant owner, I want to ask Cowos for my own server and database so that my space runs separately from others.
 - **Given** I'm the Owner, **when** I open Settings, **then** I see a "Dedicated hosting" card that explains what it is, with no price, and a Request button; a Manager sees no Request button.
 - **Given** I tap Request and add a note, **when** I send it, **then** I get an email confirming it, the card shows "Requested on <date> · Cowos will contact you", and SSPL sees the request in Demo requests tagged "Dedicated hosting" with my tenant linked.

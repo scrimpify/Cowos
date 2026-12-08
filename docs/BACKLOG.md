@@ -92,7 +92,7 @@
 | 43 | US-3.5 | Reach the space from the website | Draft | Not started |
 | 44 | US-3.2 | Republish and roll back | Approved | Not started |
 | 45 | US-3.3 | Connect my own domain | Approved | Not started |
-| 46 | US-1.10 | Choose my web address | Draft | Not started |
+| 46 | US-1.10 | Choose my web address | Approved | Not started |
 | 47 | US-3.6 | Be warned when my domain breaks | Draft | Not started |
 | 48 | US-11.1 | Booking app on my subdomain | Approved | Not started |
 
@@ -203,7 +203,7 @@ The leads pipeline and the Owner's self-serve plans and billing in the Tenant Ad
 | P2-6 | US-9.10 | Be warned about rising usage | Draft | Not started |
 | P2-7 | US-10.19 | Price dedicated hosting and custom domains as add-ons | Draft | Not started |
 | P2-8 | US-10.20 | Move a tenant to dedicated hosting | Draft | Not started |
-| P2-9 | US-9.12 | Ask for dedicated hosting | Draft | Not started |
+| P2-9 | US-9.12 | Ask for dedicated hosting | Approved | Not started |
 
 ## Things outside the code that block stories
 
