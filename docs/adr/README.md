@@ -19,7 +19,7 @@ Each significant decision about Cowos (product model, architecture, technology, 
 | [0001](0001-commercial-model.md) | Commercial model: Fixed or Usage plan, 0% commission (amended by 0020) | Accepted | 2026-11-04 |
 | [0002](0002-hosting-model.md) | Hosting: one shared app server and managed PostgreSQL | Accepted | 2026-11-04 |
 | [0003](0003-payment-model.md) | Payments: tenant's own Razorpay account through OAuth | Proposed | 2026-10-30 |
-| [0004](0004-domain-structure.md) | Domains: `<slug>.cowos.site` with `/book` | Proposed | 2026-10-30 |
+| [0004](0004-domain-structure.md) | Domains: `<slug>.cowos.in` with `/book`; admin on a separate domain | Accepted | 2026-12-08 |
 | [0005](0005-badge-text.md) | Badge text: "Powered by Cowos" | Proposed | 2026-10-30 |
 | [0006](0006-multi-tenancy-database.md) | Multi-tenancy: shared schema with row-level security | Proposed | 2026-10-30 |
 | [0007](0007-messaging-pricing.md) | Messaging pricing: slab prices per channel from the wallet | Accepted | 2026-12-08 |

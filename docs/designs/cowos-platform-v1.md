@@ -152,7 +152,7 @@ Owners told SSPL that describing their own space is the hardest part of setting 
 5. How much notice does a tenant get before a new rate card version takes effect?
 6. What availability target does the single app server need to meet, and is a few minutes of downtime per deploy acceptable?
 7. Metering details raised while updating the pack (pack OQ26-OQ34): rounding of partial units and price precision; whether Trial usage counts toward slabs; late CloudFront logs vs rating on the 1st; ₹0 invoices and SSPL test tenants; what counts as stored files; invoices above the ₹5,000 e-mandate maximum; GST on wallet top-ups; retention of raw CloudFront logs (visitor IPs); whether Super Admin and support requests count.
-8. D1 stays decided (revised by Premise 5, and by revision 2 for the two plans; amended on 2026-12-08 by D20, the plan catalogue). D2 (hosting) was decided on 2026-11-04 (Rule #11). D7 and D16 were accepted on 2026-12-08. D17 to D23 are decided (D18 and D19 in Revision 3, D20 to D23 in Revision 4). D3–D6 and D8–D15 in `docs/requirements/13-risks-open-questions-decisions.md` are still Proposed, and D3–D6 block engineering.
+8. D1 stays decided (revised by Premise 5, and by revision 2 for the two plans; amended on 2026-12-08 by D20, the plan catalogue). D2 (hosting) was decided on 2026-11-04 (Rule #11). D4 (domains), D7 and D16 were decided on 2026-12-08. D17 to D23 are decided (D18 and D19 in Revision 3, D20 to D23 in Revision 4). D3, D5, D6 and D8–D15 in `docs/requirements/13-risks-open-questions-decisions.md` are still Proposed, and D3, D5 and D6 block engineering.
 9. The Fixed plan fee and its monthly message allowances per channel (Rule #12): the product owner sets them in the rate card before launch.
 10. Seat map limits (Rule #13): are 10 maps per location and 40 × 60 cells per map enough for the largest beachhead spaces?
 
@@ -5933,7 +5933,7 @@ OQ50 (launch week 25), OQ51 (photo limit and storage), OQ52 (font pairs for Cour
 
 ## Revision 4: configurable plans, public pricing without units, customer promo codes, verification flag, SSPL-operated billing at launch (pack v0.7, 2026-12-08)
 
-**Status:** requested and decided by the product owner on 2026-12-08. **Not yet reviewed** (CEO, eng and design review recommended, together with Revision 3, pack 13 OQ54). The requirements are in the pack: 00 §C23 to C28, 04 (FR-SA-010a, FR-SA-020a, FR-SA-041a, FR-SA-042, FR-SA-060, FR-TA-150a, FR-TA-184, FR-MW-013), 07 (NFR-CFG-01), 12 §2, 14 §4c.
+**Status:** requested and decided by the product owner on 2026-12-08. **Not yet reviewed** (CEO, eng and design review recommended, together with Revision 3, pack 13 OQ54). The requirements are in the pack: 00 §C23 to C29, 04 (FR-SA-010a, FR-SA-020a, FR-SA-041a, FR-SA-042, FR-SA-060, FR-TA-150a, FR-TA-184, FR-MW-013), 07 (NFR-CFG-01), 12 §2, 14 §4c.
 
 **Requests (2026-12-08):**
 1. Subscriptions and plans are configurable, like the free trial and offer percentages. The Usage plan is shown only when a feature flag is on. Once the platform is built, no commercial change needs a code change.
@@ -5983,6 +5983,11 @@ The Owner, or a Manager for assigned locations, can limit a promo code to one or
 - Off by default, per location. The Owner chooses a **printed poster** (default; a static QR, so each check-in is marked "Self (poster)") or a **door screen** (a linked tablet or TV showing a QR that changes every 30 seconds, each code accepted for 60 seconds [proposed]) (FR-TA-083, FR-TA-096b).
 - The customer scans from the desk pass ("Check in at the door", no sign-in) or with the phone camera (check-in page, OTP sign-in if needed) (FR-BA-048). The checks are those at the desk (FR-TA-096a); customers can't override the window.
 - Today view shows the method; a Manager can undo a self check-in with a reason [proposed]. Risk: 13 R43. Hardware (turnstiles, door locks, desk scanners) is not in scope (13 OQ61).
+
+### RV4-7 Domains: two choices, Cowos addresses on `cowos.in` (00 §C29, D4)
+
+- Tenant Admin's domain screen has two radio buttons: **Use a Cowos address** (`<slug>.cowos.in`, booking app at `<slug>.cowos.in/book`) or **Use my own domain** (enter the address; booking app at `<address>/book`). The `book.<domain>` or `/book` choice is removed; booking-only tenants enter their own subdomain [proposed].
+- Tenant Admin and Super Admin move to a separate admin domain (name open, 13 OQ7), so tenant pages never share a site with admin sessions. Booking app sessions use host-only `__Host-` cookies with CSRF and Origin checks (NFR-SEC-07). Risk: a flagged tenant site can hurt `cowos.in` (13 R44). Replaces the v0.1 `cowos.site` recommendation (00 §C5).
 
 ### Revision 4: Pricing and Billing Rules amended
 

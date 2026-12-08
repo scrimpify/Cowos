@@ -15,7 +15,7 @@
 
 ## Options considered
 
-1. **Allowed on the platform subdomain, noindex.** The tenant can go live during the trial on `<slug>.cowos.site` only; search engines are told not to index it. Pros: the owner sees a live site before paying. Cons: a site goes live before any payment method is added.
+1. **Allowed on the platform subdomain, noindex.** The tenant can go live during the trial on its platform subdomain only (`<slug>.cowos.site` when written; `<slug>.cowos.in` since D4, [ADR-0004](0004-domain-structure.md)); search engines are told not to index it. Pros: the owner sees a live site before paying. Cons: a site goes live before any payment method is added.
 2. **Pay first.** As in the brief: no publish until the tenant pays. The pack does not record its trade-offs.
 
 ## Decision

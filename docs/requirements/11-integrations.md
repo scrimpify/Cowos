@@ -74,7 +74,7 @@
 
 ## 5. Email: Amazon SES
 
-- Sending domain `notify.cowos.site` (tenant-facing) and `cowos.in` (platform mail), SPF, DKIM, DMARC (`p=quarantine` then `reject`), custom MAIL FROM.
+- Sending domain `notify.cowos.in` (tenant-facing, with its own DKIM so its reputation is kept apart, 00 §C29) and `cowos.in` (platform mail), SPF, DKIM, DMARC (`p=quarantine` then `reject`), custom MAIL FROM.
 - Configuration sets for bounce/complaint events → suppress addresses, show "email bouncing" on customer profiles.
 - Request SES production access early (sandbox by default). SES production access is part of the production entry gate (Pricing Rule #1).
 - Every email is a notification unit on the email meter, debited from the wallet at the email slab price; emails and OTPs continue down to the wallet floor (−₹500 by default, FR-SA-042) (Pricing Rules #3, #6). SES cost per message is recorded for the cost view (Pricing Rule #10).

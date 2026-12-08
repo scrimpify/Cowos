@@ -44,7 +44,7 @@
 | FR-MW-009 | The site shall be pre-rendered for SEO, with structured data (Organization, SoftwareApplication, FAQPage) and a sitemap. | M | P1 |
 | FR-MW-010 | The site shall host a help centre (searchable articles: DNS guides per registrar, Razorpay connection, GST setup). | S | P1 |
 | FR-MW-011 | The site shall host a blog / SEO landing pages ("coworking software India", city pages). | C | P2 |
-| FR-MW-012 | The site shall show a domain availability check during sign-up for the platform subdomain slug (Pricing Rule #9). | M | P1 |
+| FR-MW-012 | The site shall show a domain availability check during sign-up for the platform subdomain slug, shown as `<slug>.cowos.in`; slugs that clash with platform hosts are reserved (FR-SA-041, 00 §C29) (Pricing Rule #9). | M | P1 |
 | FR-MW-013 | **Changed v0.7 (00 §C23, §C24):** the pricing page shall be rebuilt from the plan catalogue (FR-SA-020a) and the published rate card (FR-SA-020) when SSPL publishes a version, when a version takes effect on the 1st, when a plan's visibility, status or display order changes, and when `usage_plan_enabled` changes (FR-SA-041a). It lists only Public, Active plans, and no Usage-type plan while that flag is off. It never shows units, meter definitions or slab tables (FR-MW-003), any tenant's usage, the tenant count or SSPL's AWS bill. If a rebuild fails, the page keeps the last published content (Pricing Rule #4, 28A, D21). | M | P1 |
 
 ---
@@ -105,10 +105,10 @@
 
 | ID | Requirement | Pri | Phase |
 |----|-------------|:---:|:---:|
-| FR-TA-050 | The portal shall show the platform URLs (`<slug>.cowos.site`, `<slug>.cowos.site/book`) as always available. | M | P1 |
-| FR-TA-051 | The tenant shall add a custom domain by entering it; the system detects the DNS provider (via NS lookup) and shows provider-specific instructions: CNAME `www` → tenant edge target; CNAME `book` → booking target (if chosen); TXT `_cowos-verify` for ownership; apex forwarding instructions. | M | P1 |
+| FR-TA-050 | **Changed v0.7 (00 §C29).** The domain screen shall offer exactly two choices as radio buttons: **Use a Cowos address** (default), with the website at `<slug>.cowos.in` and the booking app at `<slug>.cowos.in/book`; or **Use my own domain**, where the Owner enters the address (FR-TA-051). The Cowos address stays available in both cases and is always shown on the screen. | M | P1 |
+| FR-TA-051 | The tenant shall add a custom domain by entering it; the system detects the DNS provider (via NS lookup) and shows provider-specific instructions: CNAME for the entered host (usually `www`; for a booking-only tenant a subdomain such as `book`) → tenant edge target; TXT `_cowos-verify` for ownership; apex forwarding instructions. | M | P1 |
 | FR-TA-052 | The system shall check DNS every 5 minutes for 72 hours after adding a domain (and on "Check now"), show per-record status (found / wrong value / missing), and on success request an SSL certificate automatically. | M | P1 |
-| FR-TA-053 | The tenant shall choose booking app placement on custom domain: `book.<domain>` (default) or `<domain>/book`. | M | P1 |
+| FR-TA-053 | **Changed v0.7 (00 §C29).** On the tenant's own domain the booking app is at `<entered address>/book`, the same pattern as the Cowos address; there is no separate placement choice. For a booking-only tenant (FR-TA-006, FR-EM-001) the entered address, usually a subdomain such as `book.<domain>`, serves the booking app [proposed]. | M | P1 |
 | FR-TA-054 | When a custom domain is live, the platform subdomain shall 301-redirect to it (canonical URL) for SEO. | M | P1 |
 | FR-TA-055 | The system shall alert the tenant (email + admin banner) if DNS later stops pointing to Cowos or the certificate cannot renew. | M | P1 |
 | FR-TA-056 | "Buy a domain" via a registrar reseller API. | C | P3 |
@@ -335,7 +335,7 @@
 
 | ID | Requirement | Pri | Phase |
 |----|-------------|:---:|:---:|
-| FR-EM-001 | Booking-only tenants shall get a booking app on `<slug>.cowos.site/book` and can map `book.<theirdomain>` via CNAME with automatic SSL. | M | P1 |
+| FR-EM-001 | Booking-only tenants shall get a booking app on `<slug>.cowos.in/book` and can map their own subdomain, such as `book.<theirdomain>`, via CNAME with automatic SSL (FR-TA-053). | M | P1 |
 | FR-EM-002 | The integration page shall generate copy-paste snippets: button HTML linking to the booking app (styled with tenant colours), direct links per product, and a QR code poster (PDF) for the reception. | M | P1 |
 | FR-EM-003 | Booking app shall support a "return to website" link configured by the tenant. | M | P1 |
 | FR-EM-004 | Script widget: one `<script>` tag that adds a floating "Book a space" button and/or inline buttons (`data-cowos-product`), opening the booking flow in a modal on desktop and full-page on mobile; login and payment steps open in a top-level window to avoid third-party cookie and UPI-intent issues. | S | P2 |
@@ -449,6 +449,6 @@ Added 2026-11-11 at the product owner's request. It is **not launch scope**: the
 |----|-------------|:---:|:---:|
 | FR-AI-010 | **Marketing site assistant** (`cowos.in`): tenant sign-up (FR-MW-005: name, work email, mobile, business name, city, slug) and "Book a demo" (FR-MW-008). The password and the email and mobile OTP checks stay on the sign-up form (FR-AI-014). | C | P2 |
 | FR-AI-011 | **Booking app assistant** (each tenant's booking app): Instant Book, Request to Book, and Enquire / Book a Tour (FR-BA §5.2). It collects location, product, date, start time or duration and number of people. The seat is chosen on the seat map on the form (FR-BA-013); the prefill uses "Any available seat" unless the person named one. Sign-in, the hold and payment happen on the form as today. The assistant carries the tenant's name and theme and never shows Cowos branding (white label, 00 Q9, Q16). | C | P2 |
-| FR-AI-012 | **Tenant Admin assistant** (`app.cowos.in`): the onboarding wizard steps (FR-TA-001), adding a product and its prices (§3.5), creating a promo code (FR-TA-150), recording an offline payment (§3.9) and making a staff booking (§3.7). It offers only the forms the signed-in user's role may use (02). | C | P2 |
+| FR-AI-012 | **Tenant Admin assistant** (`app.<admin domain>`): the onboarding wizard steps (FR-TA-001), adding a product and its prices (§3.5), creating a promo code (FR-TA-150), recording an offline payment (§3.9) and making a staff booking (§3.7). It offers only the forms the signed-in user's role may use (02). | C | P2 |
 | FR-AI-013 | The tenant website and the Super Admin Portal have no assistant of their own. The tenant website's "Book now" and "Book a tour" buttons already lead to the booking app; the Super Admin Portal is for SSPL staff only. | C | P2 |
 | FR-AI-019 | A tenant Owner shall be able to turn the booking app assistant on or off for their space (proposed; depends on who pays for it, 13 OQ38). | C | P2 |

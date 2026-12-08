@@ -36,7 +36,7 @@ v0.6 (2026-12-07) adds three requested changes, C20 to C22 in section 2. First, 
 | Q10 | Do you need native mobile apps in v1? | No. Responsive web in Phase 1, installable PWA in Phase 2. Per-tenant native apps are not recommended (see Change C9). |
 | Q11 | Is the Super Admin "publishing approval" a manual review of every publish? | Only the tenant's **first** publish (plus any custom-domain change) needs SSPL approval, after a KYC check. Later republishes go live immediately and are audited. See Change C8. |
 | Q12 | What team will build this, and what is the target MVP date? | 2 backend (.NET), 2 frontend (React), 1 full-stack/DevOps, 1 QA, 1 designer (part-time), 1 PM. MVP in ~5–6 months. |
-| Q13 | Do you have the domains? | SSPL owns or will buy `cowos.in` (marketing + admin) and a **separate** domain for tenant sites, for example `cowos.site`. See Change C5. |
+| Q13 | Do you have the domains? | SSPL owns or will buy `cowos.in` (marketing and tenant sites) and a **separate** admin domain for Tenant Admin and Super Admin (name to choose, placeholder `cowosadmin.in`). See Changes C5 and C29 (decided 2026-12-08). |
 | Q14 | Language support? | English only in Phase 1. Content model stores text so Telugu/Hindi can be added in Phase 3. |
 | Q15 | Is a free trial allowed? | Yes, for every new tenant from launch (Pricing Rule #7). 14-day trial, no card needed, publish allowed on a platform subdomain only, with a "Trial" ribbon in admin (not on the public site). Server usage is not billed during the trial; notifications need wallet balance from day one. |
 | Q16 | Who handles customer support for end customers (members)? | The tenant. SSPL supports tenants only. The booking app shows the tenant's contact details, never SSPL's. |
@@ -148,6 +148,8 @@ Affects: 04 SRS (FR-TA-PAY, FR-BA-PAY), 08 Architecture, 11 Integrations.
 **Problems:**
 - A wildcard certificate `*.cowos.in` covers one level only. `booking.acme.cowos.in` is two levels deep, so every tenant needs its own certificate. That is avoidable.
 - If tenant sites (which display tenant-supplied content) share the parent domain with the admin portal (`app.cowos.in`), a compromised or malicious tenant page can set cookies for `.cowos.in` (cookie tossing) and attack admin sessions. GitHub serves user pages from `github.io` instead of `github.com` for this reason.
+
+> **Amended 2026-12-08 (C29, D4 decided):** tenant sites moved to `<slug>.cowos.in` with the booking app at `/book`, and Tenant Admin and Super Admin moved to a separate admin domain. The table below is the v0.1 recommendation, kept for the record.
 
 **Better:**
 
@@ -451,18 +453,34 @@ Affects: 03 BRD §7, 04 SRS (FR-TA-112, FR-TA-113, FR-TA-173, FR-TA-174, FR-TA-1
 
 Affects: 04 SRS (FR-TA-083, FR-TA-096, FR-TA-096b, FR-BA-037, FR-BA-048), 05 stories (US-8.14, US-8.15), 06 Flow 8, 09 data model (CheckInPoint, CheckIn), 10 API, 12, 13 (R43, OQ61), 14 §4c, design doc "Revision 4" (RV4-6).
 
+### C29. Domains: two choices in Tenant Admin, and Cowos addresses on `cowos.in` (added 2026-12-08, v0.7)
+
+**Request (2026-12-08):** the Tenant Admin domain screen has only two radio buttons: "your own domain", where the Owner enters the address, or Cowos, which gives addresses like `abc.cowos.in` and `abc.cowos.in/book`.
+
+**What the pack now says (decided 2026-12-08, D4):**
+- **Two radio buttons (FR-TA-050).** **Use a Cowos address** (the default): the website at `<slug>.cowos.in` and the booking app at `<slug>.cowos.in/book`. **Use my own domain:** the Owner enters the address (for example `www.acmehub.in`) and gets the DNS steps (FR-TA-051). The Cowos address keeps working in both cases and is always shown.
+- **The booking app is always at `/book`.** On the Owner's own domain it is at `<entered address>/book`, the same pattern as the Cowos address. The separate choice between `book.<domain>` and `<domain>/book` is removed (FR-TA-053). A booking-only tenant, whose website is elsewhere, enters a subdomain such as `book.acmehub.in`, which then serves the booking app [proposed] (FR-EM-001, 13 OQ62).
+- **Tenant sites move to `cowos.in`; the admin portals move off it.** Tenant Admin and Super Admin move to a separate admin domain (`app.` and `ops.`; the name is still to choose, placeholder `cowosadmin.in`, 13 OQ7), so a tenant page can never reach an admin session. `cowos.in` keeps the marketing site, and its apex holds no signed-in session [proposed].
+- **Safeguards between tenants.** Tenant hosts on `cowos.in` are the same site for the browser, so the booking app uses host-only `__Host-` cookies and checks a CSRF token and the Origin header on every call that changes data (NFR-SEC-07). Slugs that clash with platform hosts (`www`, `app`, `ops`, `api`, `admin`, `mail`, `notify`, `edge`, `book`, `help`, `blog`, `status` and similar) are reserved (FR-SA-041).
+- **One wildcard certificate `*.cowos.in`** covers every Cowos address; `abc.cowos.in` is one level deep, so the wildcard covers it.
+- **Accepted risk (13 R44).** If a tenant site is flagged for phishing or spam, the flag can cover `cowos.in` and so the marketing site. Tenant emails go from a separate sending subdomain, `notify.cowos.in` (11 §5).
+
+This replaces the v0.1 recommendation in C5 (tenant sites on a separate `cowos.site`, admin on `cowos.in`), and drops the plan to add `cowos.site` to the Public Suffix List.
+
+Affects: 04 SRS (FR-TA-050, FR-TA-051, FR-TA-053, FR-EM-001, FR-MW-012, FR-SA-041), 05 stories (US-3.1, US-3.3 and the settings and DNS-check stories), 06 flows, 07 (NFR-SEC-07), 08 §3, §6, §7, 11 §5, 13 (D4, OQ7, R44, OQ62), 14 §5, ADR-0004, design doc "Revision 4" (RV4-7).
+
 ---
 
 ## 3. Decisions you need to make
 
-The full list with owners and deadlines is in [13-risks-open-questions-decisions.md](13-risks-open-questions-decisions.md). D1, D2, D7, D16 and D17 to D23 are decided (D20 to D23 on 2026-12-08, pack v0.7). D3–D6 are still Proposed and block engineering:
+The full list with owners and deadlines is in [13-risks-open-questions-decisions.md](13-risks-open-questions-decisions.md). D1, D2, D4, D7, D16 and D17 to D23 are decided (D4 and D20 to D23 on 2026-12-08, pack v0.7). D3, D5 and D6 are still Proposed and block engineering:
 
 | ID | Decision | My recommendation | Needed by |
 |----|----------|-------------------|-----------|
 | D1 | Pricing model | **Decided 2026-11-02, revised 2026-11-04 (revision 2 the same day):** the tenant chooses a Fixed plan (flat monthly fee, unlimited server usage, messages within a fair-use allowance) or a Usage plan (metered server usage and notifications in slabs SSPL configures); every feature on both; 0% commission (C1). **Amended 2026-12-08 (D20):** SSPL configures any number of plans in a plan catalogue, and the Usage plan is shown only when its feature flag is on (C23) | Done |
 | D2 | Hosting model | **Decided 2026-11-04:** shared multi-tenant on one app server + managed PostgreSQL + S3/CloudFront, hybrid-ready (C2, Rule #11) | Done |
 | D3 | Payment model | Tenant's own Razorpay via OAuth; no Route (C4) | Before payments sprint; start Razorpay Partner application now (takes weeks) |
-| D4 | Domains | `cowos.in` + separate `cowos.site` (C5) | Before sprint 0 (buy domains) |
+| D4 | Domains | **Decided 2026-12-08:** tenant sites on `<slug>.cowos.in` with `/book`; Tenant Admin and Super Admin on a separate admin domain (C29) | Done; buy the domains in week 1 (admin domain name: 13 OQ7) |
 | D5 | Badge text | "Powered by Cowos" (C6) | Before theme design |
 | D6 | Multi-tenancy DB strategy | Shared schema + `tenant_id` + RLS (see 08) | Before sprint 0 |
 

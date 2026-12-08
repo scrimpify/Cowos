@@ -21,9 +21,9 @@ flowchart LR
     end
 
     subgraph Edge[AWS edge]
-        CF1[CloudFront: tenant hosts<br/>*.cowos.site + custom domains<br/>WAF + CloudFront Functions + KeyValueStore]
-        CF2[CloudFront: cowos.in<br/>marketing + app.cowos.in]
-        CF3[CloudFront: ops.cowos.in<br/>IP allowlist]
+        CF1[CloudFront: tenant hosts<br/>*.cowos.in + custom domains<br/>WAF + CloudFront Functions + KeyValueStore]
+        CF2[CloudFront: cowos.in marketing<br/>+ app on the admin domain]
+        CF3[CloudFront: ops on the admin domain<br/>IP allowlist]
     end
 
     subgraph Static[S3 static origins]
@@ -78,8 +78,8 @@ flowchart LR
 | Unit | Tech | Hosting | Notes |
 |------|------|---------|-------|
 | Marketing site (`cowos.in`) | React + TS, pre-rendered (Vite SSG or Next.js static export) | S3 + CloudFront | Rebuilt on content change; CMS optional (MDX files in repo for v1) |
-| Tenant Admin SPA (`app.cowos.in`) | React + TS, Vite, TanStack Query, React Router, component library (e.g. shadcn/ui on Radix for accessibility) | S3 + CloudFront | Talks to API via BFF endpoints under `/api` (same origin) |
-| Super Admin SPA (`ops.cowos.in`) | Same stack, separate build | S3 + CloudFront with IP allowlist / AWS Verified Access | Separate build so admin code never ships to tenants |
+| Tenant Admin SPA (`app.<admin domain>`, 00 §C29) | React + TS, Vite, TanStack Query, React Router, component library (e.g. shadcn/ui on Radix for accessibility) | S3 + CloudFront | Talks to API via BFF endpoints under `/api` (same origin) |
+| Super Admin SPA (`ops.<admin domain>`) | Same stack, separate build | S3 + CloudFront with IP allowlist / AWS Verified Access | Separate build so admin code never ships to tenants |
 | Booking App | React + TS, Vite, one build for all tenants and every theme | S3 + CloudFront (tenant distribution) | Reads tenant config at boot; the tenant's branding (colour roles including background, logo, font pair) via CSS variables; no per-theme code (§9, 00 §C22) |
 | Tenant websites | Static HTML/CSS (+ small JS) per tenant version | S3 + CloudFront (tenant distribution) | Produced by the Site Renderer |
 | Cowos API | ASP.NET Core 10 Web API, EF Core 10, Npgsql | App server (one EC2 instance, container), behind ALB (Rule #11) | Modular monolith. Serves the API and BFF for the admin portals and the booking app; their static bundles stay on S3 + CloudFront |
@@ -258,13 +258,13 @@ sequenceDiagram
 3. Quotas fit 1,500 hosts (tenants per distribution, KVS size).
 4. Cost per tenant is recorded.
 
-If any criterion fails, fall back to Option C (Caddy on-demand TLS edge). Decision D15 stays Proposed until the spike passes. Platform subdomains (`*.cowos.site`) use one wildcard ACM certificate on the same tenant-facing setup.
+If any criterion fails, fall back to Option C (Caddy on-demand TLS edge). Decision D15 stays Proposed until the spike passes. Platform subdomains (`*.cowos.in`) use one wildcard ACM certificate on the same tenant-facing setup.
 
 ### 7.2 Domain lifecycle
 
-1. Tenant adds `acmehub.in`, chooses booking placement (`book.` subdomain or `/book`).
+1. Tenant chooses "Use my own domain" and enters `www.acmehub.in` (or, if booking-only, a subdomain such as `book.acmehub.in`); the booking app is at `/book` on that host (00 §C29).
 2. System creates a `Domain` row (status `PendingDns`) with a random TXT token; detects DNS provider by NS lookup; shows provider-specific instructions:
-   - `CNAME www → <tenant-edge-target>` (e.g. `edge.cowos.site` or the distribution endpoint)
+   - `CNAME www → <tenant-edge-target>` (e.g. `edge.cowos.in` or the distribution endpoint)
    - `CNAME book → <tenant-edge-target>` (if chosen)
    - `TXT _cowos-verify.acmehub.in → cowos-verify=<token>`
    - Apex: forwarding `acmehub.in → https://www.acmehub.in` at the registrar (guides for GoDaddy, Hostinger, BigRock, Namecheap, Cloudflare, Route 53; Cloudflare/Route 53 users can use CNAME flattening/ALIAS directly)
@@ -306,7 +306,7 @@ flowchart LR
 
 ## 9. Booking app architecture
 
-- One React SPA main bundle for all tenants (`/book/*` or `book.<domain>`). On boot it calls `/api/v1/public/site-config` (cacheable 60 s at the edge per host) for the published version's branding (colour roles including background, logo, favicon, font pair, button shape, mode), products and policies. The booking app does not use the theme key.
+- One React SPA main bundle for all tenants (`/book/*` on every tenant host, or the root of a booking-only tenant's own subdomain). On boot it calls `/api/v1/public/site-config` (cacheable 60 s at the edge per host) for the published version's branding (colour roles including background, logo, favicon, font pair, button shape, mode), products and policies. The booking app does not use the theme key.
 - **One booking app structure (00 §C22, 13 D19; replaces 16A and R13):** every tenant gets the same booking screens, header and footer; only the branding differs. The edge inlines the branding CSS variables, logo URL and font-face rules with site-config, so the first paint is already branded; fonts load with `font-display: swap`. There is no ThemeShellLoader and no per-theme chunk.
 - **Bundle budgets:** CI fails the build if the main bundle exceeds 200 KB gzip (fonts excluded, NFR-PERF-04) or the inlined brand payload exceeds 4 KB gzip (NFR-PERF-12). Visual-regression tests cover the booking app under several sample brandings.
 - Branding tokens map to CSS custom properties (`--color-primary`, `--radius-button`, `--font-heading`). Colour roles are derived in OKLCH from the owner's colour (primary, hover, pressed, tint, border, link, focus ring, text-on-primary; light and dark) (23A), and from the owner's background colour (background, surface, sunken, text, muted text, border; 00 §C20). Fonts are self-hosted WOFF2 from one shared catalogue of pairs, and the owner's pair applies to the website and the booking app (13 D19), Latin subset by default, with matching Noto or Anek families for Telugu and Devanagari loaded only when the page contains that script (25A).
@@ -342,7 +342,7 @@ flowchart LR
     F -- WhatsApp failed --> SM
 ```
 
-- Email from `"Acme Hub" <bookings@notify.cowos.site>` with `Reply-To: tenant email`; SPF/DKIM/DMARC on the sending domain. Phase 2: tenant's own sending domain with DKIM CNAMEs.
+- Email from `"Acme Hub" <bookings@notify.cowos.in>` with `Reply-To: tenant email`; SPF/DKIM/DMARC on the sending domain. Phase 2: tenant's own sending domain with DKIM CNAMEs.
 - SMS uses SSPL's DLT entity and templates with `{#var#}` for tenant name. Header (sender ID) e.g. `COWOSB`.
 - WhatsApp: MVP from a Cowos number with tenant-named templates; Phase 2 tenant-owned numbers via embedded signup.
 - Each send records provider message ID, provider cost and status. The provider cost feeds the SSPL cost view only (Pricing Rule #10); the tenant pays the slab price.
@@ -383,9 +383,9 @@ Every job is idempotent and tenant-scoped: each job step runs in an explicit tra
 
 | Actor | Mechanism |
 |-------|-----------|
-| Tenant users | ASP.NET Core Identity + OpenIddict (OIDC server in the API), BFF pattern for the admin SPA (cookie session on `app.cowos.in`, tokens held server-side), TOTP MFA. Owners register at self-serve sign-up (FR-MW-005, Pricing Rule #9); staff join through the staff invite (FR-TA-172) |
+| Tenant users | ASP.NET Core Identity + OpenIddict (OIDC server in the API), BFF pattern for the admin SPA (cookie session on `app.<admin domain>`, tokens held server-side), TOTP MFA. Owners register at self-serve sign-up (FR-MW-005, Pricing Rule #9); staff join through the staff invite (FR-TA-172) |
 | Customers | Per-tenant accounts; phone/email OTP → short-lived JWT + rotating refresh cookie, host-only on the tenant host |
-| SSPL staff | OIDC federation to Google Workspace / Entra ID; MFA enforced by IdP; `ops.cowos.in` restricted by IP / Verified Access |
+| SSPL staff | OIDC federation to Google Workspace / Entra ID; MFA enforced by IdP; `ops.<admin domain>` restricted by IP / Verified Access |
 | Service to service | IAM roles; no shared static credentials |
 | Authorization | Policy-based (`[Authorize(Policy="Bookings.Refund")]`) with resource checks (tenant, location scope, refund limit). SSPL writes in a tenant need a tenant-approved support grant (02 §3.3, Pricing Rule #9) |
 

@@ -166,7 +166,7 @@ As a tenant owner, I want to publish my site so that customers can find and book
 - **Given** I'm in Trial, **when** my site is published, **then** it goes live on the platform subdomain only, marked `noindex`, and custom domains stay locked until my tenant is Active; at launch SSPL activates it in Super Admin when I agree a plan (Pricing Rule #7, C27).
 - **Given** manual verification is off, **when** I click Publish for the first time, **then** my site goes live without SSPL review if all automated checks pass, or goes to SSPL's queue with the reason if any check fails (US-10.17).
 - **Given** my tenant is Suspended, **when** I click Publish, **then** it is rejected with "Your site is suspended. Contact SSPL support." and the reason (CEO-A1).
-- **Given** SSPL approves, **when** the approval is recorded, **then** the site is live on `acme-hub.cowos.site` within 2 minutes and I get an email and WhatsApp with the live link.
+- **Given** SSPL approves, **when** the approval is recorded, **then** the site is live on `acme-hub.cowos.in` within 2 minutes and I get an email and WhatsApp with the live link.
 - **Given** SSPL requests changes, **when** I open the admin, **then** I see the reviewer's notes and can republish after fixing.
 
 **US-3.2 Republish and roll back** (FR-TA-043, FR-TA-044)
@@ -176,9 +176,10 @@ As a tenant owner, I want to republish edits and undo a bad change so that my li
 
 **US-3.3 Connect my own domain** (FR-TA-051, FR-TA-052, FR-TA-053, FR-TA-054)
 As a tenant owner with a GoDaddy domain, I want step-by-step DNS instructions so that my site runs on `www.acmehub.in` with SSL.
-- **Given** I enter `acmehub.in` and choose booking placement `book.acmehub.in`, **when** the system detects GoDaddy nameservers, **then** I see GoDaddy-specific steps with exact record names and values to copy, including apex forwarding to `www`.
+- **Given** I choose "Use my own domain" and enter `www.acmehub.in`, **when** the system detects GoDaddy nameservers, **then** I see GoDaddy-specific steps with exact record names and values to copy, including apex forwarding to `www`.
 - **Given** I've added the records, **when** DNS check runs, **then** each record shows "Found" or "Wrong value: expected X, found Y", and once all pass, SSL is issued and the domain shows "Live" within 30 minutes of verification.
-- **Given** my custom domain is live, **when** someone visits `acme-hub.cowos.site`, **then** they get a 301 redirect to `https://www.acmehub.in` with the same path.
+- **Given** my custom domain is live, **when** someone visits `acme-hub.cowos.in`, **then** they get a 301 redirect to `https://www.acmehub.in` with the same path.
+- **Given** I open the domain screen, **when** I look at the choices, **then** I see exactly two radio buttons, "Use a Cowos address" (`acme-hub.cowos.in` and `acme-hub.cowos.in/book`) and "Use my own domain", and with my own domain live my booking app is at `https://www.acmehub.in/book` (v0.7, C29).
 - **Given** DNS verification hasn't succeeded within 72 hours, **when** the window ends, **then** I get an email with troubleshooting tips and a "Check again" button, and the platform subdomain stays live.
 
 **US-3.4 A fast website that search engines find** (FR-TW-001, 002, 003, 007, 008, 010 S, 013 S, FR-TA-050, FR-PL-011 S, FR-PL-090) · **Draft, not approved**
@@ -187,7 +188,7 @@ As an owner, I want my site to load quickly and rank so that customers find me.
 - **Given** a search engine reads a page, **when** it does, **then** it finds the title, description, canonical address, share tags, business data, sitemap and robots file. A Trial tenant's subdomain says `noindex`.
 - **Given** I change a price, **when** a few minutes pass, **then** the site shows it without my publishing, with "Prices confirmed at checkout".
 - **Given** a wrong address on my site, **when** a visitor opens it, **then** they see a not-found page in my theme.
-- **Given** the settings page, **when** I look, **then** my `cowos.site` website and booking addresses are always shown.
+- **Given** the settings page, **when** I look, **then** my `cowos.in` website and booking addresses are always shown.
 
 **US-3.5 Reach the space from the website** (FR-TW-004, FR-TW-005, FR-TW-006, FR-TW-009) · **Draft, not approved**
 As a visitor, I want to book, call or write from any page so that I can act when I decide.
@@ -197,7 +198,7 @@ As a visitor, I want to book, call or write from any page so that I can act when
 
 **US-3.6 Be warned when my domain breaks** (FR-TA-055, FR-PL-020) · **Draft, not approved**
 As an owner, I want to know if my domain stops working so that I can fix it before I lose bookings.
-- **Given** my DNS no longer points to Cowos, **when** the daily check runs, **then** I get an email and an admin banner saying what is wrong, and my `cowos.site` address keeps working.
+- **Given** my DNS no longer points to Cowos, **when** the daily check runs, **then** I get an email and an admin banner saying what is wrong, and my `cowos.in` address keeps working.
 - **Given** I remove a domain, **when** removal finishes, **then** it no longer serves my site and its certificate is released.
 
 ---

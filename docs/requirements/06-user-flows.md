@@ -84,7 +84,7 @@ flowchart TD
     E -- Script widget Phase 2 --> I[Copy one script tag<br/>set allowed origins]
     I --> J[Floating button + inline buttons<br/>on existing site]
     J --> K[Browse in modal, login + payment<br/>open in full tab]
-    E -- No domain change --> L[Use acme.cowos.site/book link]
+    E -- No domain change --> L[Use acme.cowos.in/book link]
     H --> M[Customer books on Cowos booking app<br/>'Back to website' link returns them]
     K --> M
     L --> M
