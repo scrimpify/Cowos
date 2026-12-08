@@ -5,6 +5,7 @@
 - **Decided by:** product owner (SSPL)
 - **Decision log:** D2 in [pack 13 §3](../requirements/13-risks-open-questions-decisions.md)
 - **Needed by:** Done
+- **Amended by:** [ADR-0024](0024-dedicated-hosting-add-on.md) (2026-12-08): from Phase 2 a tenant that asks gets a dedicated cell, charged as a monthly add-on
 
 ## Context
 

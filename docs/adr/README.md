@@ -17,7 +17,7 @@ Each significant decision about Cowos (product model, architecture, technology, 
 | ADR | Decision | Status | Date |
 |-----|----------|--------|------|
 | [0001](0001-commercial-model.md) | Commercial model: Fixed or Usage plan, 0% commission (amended by 0020) | Accepted | 2026-11-04 |
-| [0002](0002-hosting-model.md) | Hosting: one shared app server and managed PostgreSQL | Accepted | 2026-11-04 |
+| [0002](0002-hosting-model.md) | Hosting: one shared app server and managed PostgreSQL (amended by 0024) | Accepted | 2026-11-04 |
 | [0003](0003-payment-model.md) | Payments: tenant's own Razorpay account through OAuth | Proposed | 2026-10-30 |
 | [0004](0004-domain-structure.md) | Domains: `<slug>.cowos.in` with `/book`; admin on a separate domain | Accepted | 2026-12-08 |
 | [0005](0005-badge-text.md) | Badge text: "Powered by Cowos" | Proposed | 2026-10-30 |
@@ -39,3 +39,4 @@ Each significant decision about Cowos (product model, architecture, technology, 
 | [0021](0021-usage-price-on-public-sites.md) | Public sites show the Usage plan without units or slabs | Accepted | 2026-12-08 |
 | [0022](0022-billing-operated-by-sspl-at-launch.md) | Leads, plans and billing in Tenant Admin in Phase 2; SSPL bills at launch | Accepted | 2026-12-08 |
 | [0023](0023-manual-verification-feature-flag.md) | Manual verification of new tenants behind a feature flag | Accepted | 2026-12-08 |
+| [0024](0024-dedicated-hosting-add-on.md) | Dedicated hosting as a priced add-on; tenants buy their own domains | Accepted | 2026-12-08 |

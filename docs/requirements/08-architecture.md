@@ -171,7 +171,7 @@ Commercial values are data, read at run time. No plan, price, trial length, bill
 
 ### 5.2 Recommendation
 
-**Shared schema with `tenant_id` on every tenant-owned table, enforced by PostgreSQL Row-Level Security and EF Core global query filters.** Large tenants who need it later get a **dedicated cell** (their own database with the same schema), selected through the tenant catalog. That gives the hybrid model from 00 §C2 without a second code path.
+**Shared schema with `tenant_id` on every tenant-owned table, enforced by PostgreSQL Row-Level Security and EF Core global query filters.** Large tenants who need it later get a **dedicated cell** (their own database with the same schema), selected through the tenant catalog. **v0.7 (00 §C30, D24):** from Phase 2 a tenant that asks gets a dedicated cell with its own app server (API, worker and renderer containers) and its own PostgreSQL database, deployed by the same pipeline and release as the shared platform, with its AWS resources tagged with the tenant for the cost view; it is charged as a monthly add-on (FR-SA-020b, FR-SA-054). That gives the hybrid model from 00 §C2 without a second code path.
 
 Implementation sketch:
 

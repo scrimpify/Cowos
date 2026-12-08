@@ -5933,7 +5933,7 @@ OQ50 (launch week 25), OQ51 (photo limit and storage), OQ52 (font pairs for Cour
 
 ## Revision 4: configurable plans, public pricing without units, customer promo codes, verification flag, SSPL-operated billing at launch (pack v0.7, 2026-12-08)
 
-**Status:** requested and decided by the product owner on 2026-12-08. **Not yet reviewed** (CEO, eng and design review recommended, together with Revision 3, pack 13 OQ54). The requirements are in the pack: 00 §C23 to C29, 04 (FR-SA-010a, FR-SA-020a, FR-SA-041a, FR-SA-042, FR-SA-060, FR-TA-150a, FR-TA-184, FR-MW-013), 07 (NFR-CFG-01), 12 §2, 14 §4c.
+**Status:** requested and decided by the product owner on 2026-12-08. **Not yet reviewed** (CEO, eng and design review recommended, together with Revision 3, pack 13 OQ54). The requirements are in the pack: 00 §C23 to C30, 04 (FR-SA-010a, FR-SA-020a, FR-SA-041a, FR-SA-042, FR-SA-060, FR-TA-150a, FR-TA-184, FR-MW-013), 07 (NFR-CFG-01), 12 §2, 14 §4c.
 
 **Requests (2026-12-08):**
 1. Subscriptions and plans are configurable, like the free trial and offer percentages. The Usage plan is shown only when a feature flag is on. Once the platform is built, no commercial change needs a code change.
@@ -5988,6 +5988,12 @@ The Owner, or a Manager for assigned locations, can limit a promo code to one or
 
 - Tenant Admin's domain screen has two radio buttons: **Use a Cowos address** (`<slug>.cowos.in`, booking app at `<slug>.cowos.in/book`) or **Use my own domain** (enter the address; booking app at `<address>/book`). The `book.<domain>` or `/book` choice is removed; booking-only tenants enter their own subdomain [proposed].
 - Tenant Admin and Super Admin move to a separate admin domain, `cowosadmin.in`, so tenant pages never share a site with admin sessions. Booking app sessions use host-only `__Host-` cookies with CSRF and Origin checks (NFR-SEC-07). Risk: a flagged tenant site can hurt `cowos.in` (13 R44). Replaces the v0.1 `cowos.site` recommendation (00 §C5).
+
+### RV4-8 Dedicated hosting and domain charges (00 §C30, D24)
+
+- From Phase 2 [assumed, OQ63] a tenant that asks gets a dedicated cell: its own app server (API, worker, renderer) and its own PostgreSQL database, same code and releases. SSPL provisions it from Super Admin and can move the tenant back (FR-SA-054).
+- Charged as a Dedicated hosting add-on with a monthly price SSPL sets in the plan catalogue, on top of the plan; Usage plan server meters not billed while dedicated [proposed, OQ64]. The SSPL cost view shows each cell's real cost next to its revenue (FR-SA-020b, FR-SA-022).
+- Cowos never buys domains; tenants buy their own and enter them (C29). A Custom domain add-on exists at ₹0 by default (OQ65). Amends D2 and Rule #11 (one app server, now plus dedicated cells); answers OQ20. Risk: 13 R45.
 
 ### Revision 4: Pricing and Billing Rules amended
 

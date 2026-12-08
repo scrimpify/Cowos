@@ -724,6 +724,19 @@ As SSPL, I want to set a tenant's plan, activate it and record its payments in S
 - **Given** an invoice is issued, **when** it is sent, **then** the Owner gets it by email and WhatsApp with a Razorpay payment link, and paying the link marks the invoice paid.
 - **Given** the Owner asks to top up the wallet, **when** I send a wallet top-up payment link for at least the minimum top-up and the Owner pays it, **then** the wallet is credited automatically [proposed] and the top-up shows in the tenant's wallet transactions in Super Admin.
 
+**US-10.19 Price dedicated hosting and custom domains as add-ons** (FR-SA-020b, FR-PL-060, NFR-CFG-01) · Added v0.7 · Phase 2 · **Draft, not approved**
+As SSPL, I want to define dedicated hosting sizes and a custom domain charge with prices I set so that tenants who need more pay for it without a code change.
+- **Given** I create a Dedicated hosting add-on "Medium" with a monthly price in a draft rate card version, **when** the version takes effect on the 1st, **then** I can assign "Medium" to a tenant and tenants can't see or choose it themselves.
+- **Given** a tenant has "Medium" from the 10th of a 30-day month, **when** the month is rated, **then** its server invoice has a "Dedicated hosting · Medium" line for 21 days, plus its plan's lines.
+- **Given** the Custom domain add-on is ₹0, **when** a tenant's own domain is live, **then** its invoice has no custom domain line.
+
+**US-10.20 Move a tenant to dedicated hosting** (FR-SA-054, FR-SA-022, NFR-MT-08) · Added v0.7 · Phase 2 · **Draft, not approved**
+As SSPL, I want to move a tenant that asks for it to its own app server and database so that it gets isolation and capacity, and to see what that cell costs me.
+- **Given** a tenant asked for dedicated hosting, **when** I choose a size and schedule the move, **then** the Owner gets an email with the window, the cell is created with resources tagged with the tenant, and the data is copied and checked before the tenant catalog switches.
+- **Given** the move has finished, **when** a customer books on the tenant's site, **then** the booking is stored in the tenant's own database and the site and booking app work as before.
+- **Given** the month ends, **when** I open the SSPL cost view, **then** I see the cell's actual AWS cost next to its add-on revenue.
+- **Given** the tenant wants to return to the shared platform, **when** I move it back, **then** its data is copied back, the add-on ends from that day, and every step is in the audit log.
+
 ---
 
 ## E11 · Existing-website integration

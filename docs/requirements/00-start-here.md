@@ -469,16 +469,34 @@ This replaces the v0.1 recommendation in C5 (tenant sites on a separate `cowos.s
 
 Affects: 04 SRS (FR-TA-050, FR-TA-051, FR-TA-053, FR-EM-001, FR-MW-012, FR-SA-041), 05 stories (US-3.1, US-3.3 and the settings and DNS-check stories), 06 flows, 07 (NFR-SEC-07), 08 §3, §6, §7, 11 §5, 13 (D4, OQ7, R44, OQ62), 14 §5, ADR-0004, design doc "Revision 4" (RV4-7).
 
+### C30. Dedicated hosting for a tenant that asks for it, and tenants buy their own domains (added 2026-12-08, v0.7)
+
+**Request (2026-12-08):** if a tenant wants a separate container, Cowos should be able to provide it, and billing for those tenants should reflect the container and domain charges. Cowos does not buy domains: the tenant buys its own domain, pays the registrar and enters it in Tenant Admin.
+
+**What the pack now says (decided 2026-12-08, D24; amends D2):**
+- **Dedicated hosting is a dedicated cell (FR-SA-054).** The tenant gets its own app server (the API, worker and renderer containers) and its own PostgreSQL database, running the same code and the same releases as the shared platform, in the same AWS region. Its website stays on S3 and CloudFront like every other tenant's [proposed]. Every feature stays the same: dedicated hosting buys isolation and capacity, never extra features (Pricing Rule #2).
+- **Phase 2 [assumed; owner to confirm, 13 OQ63].** Until then every tenant is on the shared platform. The architecture already allows a tenant to move to its own database without a code change (NFR-MT-08).
+- **SSPL sets it up.** A tenant asks through "Contact Cowos" or sales. In Super Admin, SSPL chooses a dedicated hosting size, provisions the cell from infrastructure as code, copies the tenant's data across in a planned window with a short read-only period [proposed], and switches the tenant catalog to the new cell. A tenant can be moved back to the shared platform the same way. Every step is audited.
+- **Sizes and prices are configuration (FR-SA-020b).** In the plan catalogue SSPL defines dedicated hosting add-ons (for example Small, Medium, Large): a name, a description, the server and database sizes behind it (seen only by SSPL), a monthly price in ₹ excluding GST, a visibility (Hidden by default, offered by SSPL) and a status. Add-ons live in the rate card version, so a price change takes effect on a 1st and never changes a past bill (NFR-CFG-01). The pack sets no prices.
+- **Billing (FR-PL-060).** The server invoice gets one line per add-on, for example "Dedicated hosting · Medium", billed monthly in arrears and prorated by day in the first and last month, like a Fixed fee plan. The tenant's plan still applies on top. On a Usage plan, the server usage meters are still recorded but not billed while the tenant is on dedicated hosting, because the add-on covers the server [proposed] (13 OQ64). Messages are billed as usual.
+- **SSPL sees the real cost.** Each cell's AWS resources are tagged with the tenant, and the SSPL cost view shows each cell's actual monthly cost next to its add-on revenue, so SSPL can set prices with a margin (FR-SA-022, Pricing Rule #10).
+- **Domains: tenants buy their own.** Cowos never buys or registers a domain for a tenant. The tenant buys it from any registrar, pays the registrar, and enters it under "Use my own domain" (FR-TA-051, C29). The planned "Buy a domain" feature is removed (FR-TA-056).
+- **Domain charge is configurable.** The plan catalogue has a "Custom domain" add-on with a monthly price SSPL sets, ₹0 by default, so connecting a domain is free unless SSPL decides otherwise [proposed] (13 OQ65). It appears on the server invoice only when its price is above ₹0.
+
+This answers 13 OQ20 (how a dedicated cell is charged) and moves the dedicated cell from Phase 3 to Phase 2.
+
+Affects: 04 SRS (FR-SA-020b, FR-SA-022, FR-SA-054, FR-PL-060, FR-TA-051, FR-TA-056), 05 stories (US-10.19, US-10.20), 07 (NFR-MT-08), 08 §5.1, 09 data model (PlanAddOn, TenantAddOnPeriod, Cell), 10 API, 12 release plan, 13 (D24, OQ20, OQ63 to OQ65, R45), 14 §4c, BACKLOG, ADR-0024, design doc "Revision 4" (RV4-8).
+
 ---
 
 ## 3. Decisions you need to make
 
-The full list with owners and deadlines is in [13-risks-open-questions-decisions.md](13-risks-open-questions-decisions.md). D1, D2, D4, D7, D16 and D17 to D23 are decided (D4 and D20 to D23 on 2026-12-08, pack v0.7). D3, D5 and D6 are still Proposed and block engineering:
+The full list with owners and deadlines is in [13-risks-open-questions-decisions.md](13-risks-open-questions-decisions.md). D1, D2, D4, D7, D16 and D17 to D24 are decided (D4 and D20 to D24 on 2026-12-08, pack v0.7). D3, D5 and D6 are still Proposed and block engineering:
 
 | ID | Decision | My recommendation | Needed by |
 |----|----------|-------------------|-----------|
 | D1 | Pricing model | **Decided 2026-11-02, revised 2026-11-04 (revision 2 the same day):** the tenant chooses a Fixed plan (flat monthly fee, unlimited server usage, messages within a fair-use allowance) or a Usage plan (metered server usage and notifications in slabs SSPL configures); every feature on both; 0% commission (C1). **Amended 2026-12-08 (D20):** SSPL configures any number of plans in a plan catalogue, and the Usage plan is shown only when its feature flag is on (C23) | Done |
-| D2 | Hosting model | **Decided 2026-11-04:** shared multi-tenant on one app server + managed PostgreSQL + S3/CloudFront, hybrid-ready (C2, Rule #11) | Done |
+| D2 | Hosting model | **Decided 2026-11-04:** shared multi-tenant on one app server + managed PostgreSQL + S3/CloudFront, hybrid-ready (C2, Rule #11). **Amended 2026-12-08 (D24):** a tenant that asks gets a dedicated cell, charged as a monthly add-on (C30) | Done |
 | D3 | Payment model | Tenant's own Razorpay via OAuth; no Route (C4) | Before payments sprint; start Razorpay Partner application now (takes weeks) |
 | D4 | Domains | **Decided 2026-12-08:** tenant sites on `<slug>.cowos.in` with `/book`; Tenant Admin and Super Admin on a separate admin domain (C29) | Done; buy `cowos.in` and `cowosadmin.in` in week 1 |
 | D5 | Badge text | "Powered by Cowos" (C6) | Before theme design |

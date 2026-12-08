@@ -200,6 +200,8 @@ The leads pipeline and the Owner's self-serve plans and billing in the Tenant Ad
 | P2-4 | US-9.9 | Switch plans | Approved | Not started |
 | P2-5 | US-9.2 | Transparent billing page | Approved | Not started |
 | P2-6 | US-9.10 | Be warned about rising usage | Draft | Not started |
+| P2-7 | US-10.19 | Price dedicated hosting and custom domains as add-ons | Draft | Not started |
+| P2-8 | US-10.20 | Move a tenant to dedicated hosting | Draft | Not started |
 
 ## Things outside the code that block stories
 
