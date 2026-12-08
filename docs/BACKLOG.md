@@ -13,7 +13,7 @@
 
 | Item | Status |
 |------|--------|
-| Prototypes of every app (owner's request, 2026-12-08) | Not started |
+| Prototypes of every app (owner's request, 2026-12-08) | Not started; Sprints 1–2 ([sprints](sprints/README.md)) |
 | Foundations: skeleton apps, tenant isolation, sign-in, background worker, infrastructure code | Not started (a first attempt was abandoned on 2026-12-08; tag `archive/sprint-0-code`) |
 | Logging to Seq with masking (D17) | Not started |
 | AWS account and first staging deploy | Waiting on the product owner |

@@ -8,10 +8,11 @@ Website + booking app platform for coworking spaces, by SSPL.
 <!-- status:start -->
 ## Project status
 
-> Generated from `main` by `scripts/readme-status.mjs` on every push. Last change: 2026-12-08 (64c3e9f). Don't edit this section: change [BACKLOG.md](docs/BACKLOG.md), the [ADRs](docs/adr/README.md) or the [requirements pack](docs/requirements/README.md) instead.
+> Generated from `main` by `scripts/readme-status.mjs` on every push. Last change: 2026-12-08 (f4d11a5). Don't edit this section: change [BACKLOG.md](docs/BACKLOG.md), the [sprints](docs/sprints/README.md), the [ADRs](docs/adr/README.md) or the [requirements pack](docs/requirements/README.md) instead.
 
 ### Where we are
 
+- **Next sprint:** [Sprint 1](docs/sprints/sprint-01.md), 2026-12-14 to 2026-12-25: Prototypes: Tenant Admin and the booking app ([all sprints](docs/sprints/README.md)).
 - **Requirements pack:** v0.7 (draft, 2026-12-08).
 - **Stories:** 98 for launch and 9 for Phase 2. Done 0, in progress 0, not started 107. Approved 63, waiting for approval 44.
 - **Decisions:** 13 decided, 11 still proposed.
@@ -19,7 +20,7 @@ Website + booking app platform for coworking spaces, by SSPL.
 
 | Setup | Status |
 |-------|--------|
-| Prototypes of every app (owner's request, 2026-12-08) | Not started |
+| Prototypes of every app (owner's request, 2026-12-08) | Not started; Sprints 1–2 ([sprints](sprints/README.md)) |
 | Foundations: skeleton apps, tenant isolation, sign-in, background worker, infrastructure code | Not started (a first attempt was abandoned on 2026-12-08; tag `archive/sprint-0-code`) |
 | Logging to Seq with masking (D17) | Not started |
 | AWS account and first staging deploy | Waiting on the product owner |
@@ -57,6 +58,8 @@ Website + booking app platform for coworking spaces, by SSPL.
 
 **Recent changes on `main`:**
 
+- 2026-12-08 `f4d11a5` Point the sprint plan at the feature documents
+- 2026-12-08 `7a8911c` Split the requirements into one document per feature area
 - 2026-12-08 `64c3e9f` Give each requirements change its own document
 - 2026-12-08 `bacd6ac` Keep the project status in README.md, rebuilt on every push to main
 - 2026-12-08 `a695a6d` Approve US-8.14 and US-8.15
@@ -65,10 +68,17 @@ Website + booking app platform for coworking spaces, by SSPL.
 - 2026-12-08 `3a84e4c` Dedicated hosting as a priced add-on; tenants buy their own domains (pack v0.7, C30)
 - 2026-12-08 `4863e96` Name the admin domain cowosadmin.in
 - 2026-12-08 `7175a6c` Decide D4 domains: two choices in Tenant Admin, Cowos addresses on cowos.in (pack v0.7, C29)
-- 2026-12-08 `1a847cd` Add self check-in by scanning a QR at the door (pack v0.7, C28)
-- 2026-12-08 `8a40972` Pack v0.7: configurable plans, feature flags, customer promo codes, Phase 2 billing UI
 
 ### What comes next
+
+**Sprints** (2 weeks each, from [docs/sprints](docs/sprints/README.md)):
+
+| Sprint | Dates | Goal | Status |
+|:------:|-------|------|--------|
+| [Sprint 1](docs/sprints/sprint-01.md) | 2026-12-14 to 2026-12-25 | Prototypes: Tenant Admin and the booking app | Planned |
+| Sprint 2 | 2026-12-28 to 2027-01-08 | Prototypes: tenant website themes, marketing site and Super Admin; owner signs off all prototypes | Planned |
+| Sprint 3 | 2027-01-11 to 2027-01-22 | Foundations, and an owner can sign up and set up the business (plan weeks 1–2) | Planned |
+| Sprint 4 | 2027-01-25 to 2027-02-05 | The owner lists what they sell, and the first paid booking end to end (weeks 3–4, **checkpoint**) | Planned |
 
 **Next stories to build** (from [BACKLOG.md](docs/BACKLOG.md)):
 

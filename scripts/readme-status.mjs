@@ -6,7 +6,7 @@
 //   node scripts/readme-status.mjs --check  exit 1 if README.md is out of date
 //
 // Sources: docs/BACKLOG.md, docs/adr/README.md, docs/requirements/00-start-here.md,
-// docs/requirements/changes/*.md,
+// docs/requirements/changes/*.md, docs/sprints/README.md,
 // docs/requirements/13-risks-open-questions-decisions.md and `git log`.
 // Never edit README.md between the status markers: change the sources instead.
 
@@ -42,6 +42,18 @@ function parseBacklog() {
     }
   }
   return { setup, launch, phase2 };
+}
+
+function parseSprints() {
+  const file = 'docs/sprints/README.md';
+  if (!fs.existsSync(path.join(ROOT, file))) return [];
+  return read(file).split('\n')
+    .filter(l => /^\| (\[\d+\]\([^)]+\)|\d+) \|/.test(l))
+    .map(l => {
+      const c = cells(l);
+      const m = c[0].match(/^\[(\d+)\]\(([^)]+)\)$/);
+      return { n: m ? m[1] : c[0], file: m ? `docs/sprints/${m[2]}` : null, dates: c[1], goal: c[2], items: c[3], status: c[4] };
+    });
 }
 
 function parseAdrs() {
@@ -87,6 +99,9 @@ function render() {
   const pack = parsePack();
   const oq = parseOpenQuestions();
   const commits = recentCommits();
+  const sprints = parseSprints();
+  const current = sprints.find(s => s.status === 'Active') || sprints.find(s => s.status === 'Planned');
+  const sprintName = s => s.file ? `[Sprint ${s.n}](${s.file})` : `Sprint ${s.n}`;
 
   const all = [...backlog.launch, ...backlog.phase2];
   const count = (list, key, value) => list.filter(s => s[key] === value).length;
@@ -98,9 +113,10 @@ function render() {
 
   const out = [];
   out.push('## Project status', '');
-  out.push(`> Generated from \`main\` by \`scripts/readme-status.mjs\` on every push. Last change: ${lastUpdate}. Don't edit this section: change [BACKLOG.md](docs/BACKLOG.md), the [ADRs](docs/adr/README.md) or the [requirements pack](docs/requirements/README.md) instead.`, '');
+  out.push(`> Generated from \`main\` by \`scripts/readme-status.mjs\` on every push. Last change: ${lastUpdate}. Don't edit this section: change [BACKLOG.md](docs/BACKLOG.md), the [sprints](docs/sprints/README.md), the [ADRs](docs/adr/README.md) or the [requirements pack](docs/requirements/README.md) instead.`, '');
 
   out.push('### Where we are', '');
+  if (current) out.push(`- **${current.status === 'Active' ? 'Current sprint' : 'Next sprint'}:** ${sprintName(current)}, ${current.dates.replace(' to ', ' to ')}: ${current.goal} ([all sprints](docs/sprints/README.md)).`);
   out.push(`- **Requirements pack:** ${pack.version} (${pack.state}, ${pack.date}).`);
   out.push(`- **Stories:** ${backlog.launch.length} for launch and ${backlog.phase2.length} for Phase 2. Done ${count(all, 'status', 'Done')}, in progress ${count(all, 'status', 'In progress')}, not started ${count(all, 'status', 'Not started')}. Approved ${count(all, 'approval', 'Approved')}, waiting for approval ${drafts.length}.`);
   out.push(`- **Decisions:** ${accepted.length} decided, ${proposed.length} still proposed.`);
@@ -127,6 +143,12 @@ function render() {
   }
 
   out.push('### What comes next', '');
+  if (current) {
+    const upcoming = sprints.slice(sprints.indexOf(current), sprints.indexOf(current) + 4);
+    out.push('**Sprints** (2 weeks each, from [docs/sprints](docs/sprints/README.md)):', '', '| Sprint | Dates | Goal | Status |', '|:------:|-------|------|--------|');
+    for (const s of upcoming) out.push(`| ${sprintName(s)} | ${s.dates} | ${esc(s.goal)} | ${s.status} |`);
+    out.push('');
+  }
   out.push(`**Next stories to build** (from [BACKLOG.md](docs/BACKLOG.md)):`, '', '| # | Story | Title | Approval | Status |', '|:-:|-------|-------|----------|--------|');
   for (const s of next) out.push(`| ${s.order} | ${s.id} | ${esc(s.title)} | ${s.approval} | ${s.status} |`);
   out.push('');

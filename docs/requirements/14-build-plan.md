@@ -40,6 +40,8 @@ Every developer uses Claude Code. QA is part of every story (tests written first
 
 ## 4. Sprint plan
 
+> **Since 2026-12-08 the work runs in 2-week sprints, in [docs/sprints/](../sprints/README.md).** Sprints 1–2 are the prototypes; Sprints 3–15 take this weekly plan two weeks at a time. The table below stays as the estimate the sprints come from.
+
 Stories and the FRs they cite are in the [feature documents](features/README.md); `05-user-stories.md` lists which document holds each story. "New" marks stories still to write (§7) before their sprint starts.
 
 | Week | Sprint goal (Friday demo) | User stories | Who does what |
