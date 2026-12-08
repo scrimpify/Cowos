@@ -153,7 +153,7 @@ Add the results to a new `docs/research/owner-interviews.md` before changing the
 ## 6. Tooling notes
 
 - gstack is installed per machine (`~/.claude/skills/gstack`). Your telemetry, learnings and decision logs live in your own `~/.gstack/`, and none of the previous session's local preferences carry over. Expect the first-run prompts again.
-- The repo also contains a vendored copy at `.claude/skills/gstack/`, which gstack marks as deprecated. Decide whether to keep it, or move to team mode (`gstack-team-init`) and stop vendoring.
+- The vendored copy that was at `.claude/skills/gstack/` was removed on 2026-12-08 (PR #6): Claude Code never loaded its nested skills. Install gstack per user instead (clone it into `~/.claude/skills/gstack` and run `./setup`); `.gitignore` keeps `.claude/skills/*` out of the repo.
 - On the previous Windows machine, `gstack-skill-start` took over 2 minutes. If a skill preamble times out, rerun it with a longer timeout.
 - A gstack upgrade (v1.91.93 → v1.94.8) was available but not applied (blocked by permission settings). Run `/gstack-upgrade` if you want it.
 - On that machine Codex, jq and an OpenAI key were not set up, so outside-voice reviews, /autoplan task JSONL and design mockups were skipped.
