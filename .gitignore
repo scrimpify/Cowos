@@ -1,0 +1,3 @@
+# gstack is installed per user in ~/.claude/skills, not in this repo.
+# To commit a project-only skill on purpose, add a line: !.claude/skills/<name>/
+.claude/skills/*
