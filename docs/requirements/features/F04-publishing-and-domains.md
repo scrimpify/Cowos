@@ -58,7 +58,7 @@ As a new owner, I want to choose my web address before I publish, and be told ho
 **US-3.1 First publish with approval** (FR-TA-041, FR-TA-042, FR-SA-010, FR-SA-010a)
 As a tenant owner, I want to publish my site so that customers can find and book me.
 - **Given** all pre-publish checks pass and manual verification is on (`manual_verification_required`, C26), **when** I click Publish for the first time, **then** the site status becomes "In review · typical under 4 working hours · you can keep editing", and SSPL's queue receives the request (11A).
-- **Given** I'm in Trial, **when** my site is published, **then** it goes live on the platform subdomain only, marked `noindex`, and custom domains stay locked until my tenant is Active; at launch SSPL activates it in Super Admin when I agree a plan (Pricing Rule #7, C27).
+- **Given** I'm in Trial, **when** my site is published, **then** it goes live on the platform subdomain or my own domain, whichever I chose, and is indexed, exactly as for an Active tenant (Pricing Rule #7, D26, C32).
 - **Given** manual verification is off, **when** I click Publish for the first time, **then** my site goes live without SSPL review if all automated checks pass, or goes to SSPL's queue with the reason if any check fails (US-10.17).
 - **Given** my tenant is Suspended, **when** I click Publish, **then** it is rejected with "Your site is suspended. Contact SSPL support." and the reason (CEO-A1).
 - **Given** SSPL approves, **when** the approval is recorded, **then** the site is live on `acme-hub.sites.scrimpifysoftware.com` within 2 minutes and I get an email and WhatsApp with the live link.
@@ -95,8 +95,7 @@ flowchart TD
     P -- Fail --> Q[Fix links] --> O
     P -- Pass --> ST{Tenant state}
     ST -- Suspended --> SX[Your site is suspended.<br/>Contact SSPL support.]
-    ST -- Trial, platform subdomain only, noindex --> S
-    ST -- Active --> R{Domain choice}
+    ST -- Trial or Active --> R{Domain choice}
     R -- Platform subdomain --> S{First publish?}
     R -- Own domain --> V[DNS instructions per registrar<br/>TXT verify + CNAMEs<br/>MFA inline if not done]
     V --> W[DNS poll every 5 min<br/>up to 72h]

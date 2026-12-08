@@ -5,7 +5,7 @@ Each significant decision about Cowos (product model, architecture, technology, 
 ## Rules
 
 - **One decision per file**, named `NNNN-short-title.md`, using [template.md](template.md).
-- **Numbers match the decision log.** ADR-0001 to ADR-0025 are decisions D1 to D25 in [pack 13 §3](../requirements/13-risks-open-questions-decisions.md). A new decision takes the next number for both: D20 is ADR-0020.
+- **Numbers match the decision log.** ADR-0001 to ADR-0026 are decisions D1 to D26 in [pack 13 §3](../requirements/13-risks-open-questions-decisions.md). A new decision takes the next number for both: D20 is ADR-0020.
 - **Status:** Proposed (recommended, not approved), Accepted (approved by the product owner), Superseded by ADR-NNNN, or Deprecated. An Accepted ADR that a later one changes in part stays Accepted and gets an "Amended by ADR-NNNN" line; the new ADR says "Amends ADR-NNNN". Only the product owner moves an ADR from Proposed to Accepted.
 - **An Accepted ADR is not rewritten.** To change a decision, write a new ADR that supersedes it, and set the old one to "Superseded by ADR-NNNN". Typos and broken links may be fixed in place.
 - **Record the decision when it is made**, in the same commit as the pack change it causes. Update the row in pack 13 §3 and the index below in that commit.
@@ -31,7 +31,7 @@ Each significant decision about Cowos (product model, architecture, technology, 
 | [0013](0013-background-jobs.md) | Background jobs: Hangfire on PostgreSQL | Proposed | 2026-10-30 |
 | [0014](0014-auth-server.md) | Auth: ASP.NET Identity and OpenIddict | Proposed | 2026-10-30 |
 | [0015](0015-custom-domain-edge.md) | Custom-domain edge: CloudFront SaaS Manager | Proposed | 2026-10-30 |
-| [0016](0016-trial-publish.md) | Trial tenants may publish on their subdomain | Accepted | 2026-12-08 |
+| [0016](0016-trial-publish.md) | Trial tenants may publish on their subdomain | Superseded by 0026 | 2026-12-08 |
 | [0017](0017-application-logging.md) | Application logs in self-hosted Seq | Accepted | 2026-12-04 |
 | [0018](0018-website-themes-at-launch.md) | Five website themes at launch | Accepted | 2026-12-07 |
 | [0019](0019-booking-app-look.md) | One booking app structure with tenant branding and fonts | Accepted | 2026-12-07 |
@@ -41,3 +41,4 @@ Each significant decision about Cowos (product model, architecture, technology, 
 | [0023](0023-manual-verification-feature-flag.md) | Manual verification of new tenants behind a feature flag | Accepted | 2026-12-08 |
 | [0024](0024-dedicated-hosting-add-on.md) | Dedicated hosting as a priced add-on; tenants buy their own domains | Accepted | 2026-12-08 |
 | [0025](0025-urls-on-scrimpifysoftware-com.md) | All URLs on `scrimpifysoftware.com`: apps under `cowos.`, tenants under `sites.` and `booking.`, an `api.` host, test and prod (supersedes 0004) | Accepted | 2026-12-08 |
+| [0026](0026-trial-milestone-and-grace-period.md) | A trial is the full product until a booking or day milestone, then a grace period (supersedes 0016) | Accepted | 2026-12-08 |

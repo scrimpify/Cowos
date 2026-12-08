@@ -8,7 +8,7 @@ Website + booking app platform for coworking spaces, by SSPL.
 <!-- status:start -->
 ## Project status
 
-> Generated from `main` by `scripts/readme-status.mjs` on every push. Last change: 2026-12-08 (e527637). Don't edit this section: change [BACKLOG.md](docs/BACKLOG.md), the [sprints](docs/sprints/README.md), the [ADRs](docs/adr/README.md) or the [requirements pack](docs/requirements/README.md) instead.
+> Generated from `main` by `scripts/readme-status.mjs` on every push. Last change: 2026-12-08 (c44f771). Don't edit this section: change [BACKLOG.md](docs/BACKLOG.md), the [sprints](docs/sprints/README.md), the [ADRs](docs/adr/README.md) or the [requirements pack](docs/requirements/README.md) instead.
 
 ### Where we are
 
@@ -16,7 +16,7 @@ Website + booking app platform for coworking spaces, by SSPL.
 - **Requirements pack:** v0.7 (draft, 2026-12-08).
 - **Stories:** 98 for launch and 9 for Phase 2. Done 0, in progress 0, not started 107. Approved 63, waiting for approval 44.
 - **Decisions:** 13 decided, 11 still proposed.
-- **Open questions:** 56 of 66 not yet answered ([pack 13](docs/requirements/13-risks-open-questions-decisions.md)).
+- **Open questions:** 55 of 68 not yet answered ([pack 13](docs/requirements/13-risks-open-questions-decisions.md)).
 
 | Setup | Status |
 |-------|--------|
@@ -38,6 +38,7 @@ Website + booking app platform for coworking spaces, by SSPL.
 - C29 (2026-12-08): Domains: two choices in Tenant Admin, and Cowos addresses on `cowos.in`
 - C30 (2026-12-08): Dedicated hosting for a tenant that asks for it, and tenants buy their own domains
 - C31 (2026-12-08): All URLs on `scrimpifysoftware.com`, booking and admin as subdomains, a public API host, test and prod
+- C32 (2026-12-08): The trial is the full product until a booking or day milestone, then a grace period
 
 **Decisions made:**
 
@@ -46,7 +47,6 @@ Website + booking app platform for coworking spaces, by SSPL.
 | [0001](docs/adr/0001-commercial-model.md) | Commercial model: Fixed or Usage plan, 0% commission (amended by 0020) | 2026-11-04 |
 | [0002](docs/adr/0002-hosting-model.md) | Hosting: one shared app server and managed PostgreSQL (amended by 0024) | 2026-11-04 |
 | [0007](docs/adr/0007-messaging-pricing.md) | Messaging pricing: slab prices per channel from the wallet | 2026-12-08 |
-| [0016](docs/adr/0016-trial-publish.md) | Trial tenants may publish on their subdomain | 2026-12-08 |
 | [0017](docs/adr/0017-application-logging.md) | Application logs in self-hosted Seq | 2026-12-04 |
 | [0018](docs/adr/0018-website-themes-at-launch.md) | Five website themes at launch | 2026-12-07 |
 | [0019](docs/adr/0019-booking-app-look.md) | One booking app structure with tenant branding and fonts | 2026-12-07 |
@@ -56,9 +56,11 @@ Website + booking app platform for coworking spaces, by SSPL.
 | [0023](docs/adr/0023-manual-verification-feature-flag.md) | Manual verification of new tenants behind a feature flag | 2026-12-08 |
 | [0024](docs/adr/0024-dedicated-hosting-add-on.md) | Dedicated hosting as a priced add-on; tenants buy their own domains | 2026-12-08 |
 | [0025](docs/adr/0025-urls-on-scrimpifysoftware-com.md) | All URLs on `scrimpifysoftware.com`: apps under `cowos.`, tenants under `sites.` and `booking.`, an `api.` host, test and prod (supersedes 0004) | 2026-12-08 |
+| [0026](docs/adr/0026-trial-milestone-and-grace-period.md) | A trial is the full product until a booking or day milestone, then a grace period (supersedes 0016) | 2026-12-08 |
 
 **Recent changes on `main`:**
 
+- 2026-12-08 `c44f771` Add host-only cookies to Sprint 3
 - 2026-12-08 `e527637` Add the test certificates to Sprint 3
 - 2026-12-08 `ca8b3cc` Fix two broken links
 - 2026-12-08 `80b5b2a` Move every Cowos URL to scrimpifysoftware.com (D25, C31)
@@ -68,7 +70,6 @@ Website + booking app platform for coworking spaces, by SSPL.
 - 2026-12-08 `4106fc7` Plan the work in 2-week sprints
 - 2026-12-08 `f4d11a5` Point the sprint plan at the feature documents
 - 2026-12-08 `7a8911c` Split the requirements into one document per feature area
-- 2026-12-08 `64c3e9f` Give each requirements change its own document
 
 ### What comes next
 

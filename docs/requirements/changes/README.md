@@ -46,3 +46,4 @@ Each change to the Cowos requirements has its own document here: what was asked,
 | [C29](C29-domains-two-choices-in-tenant-admin-and.md) | Domains: two choices in Tenant Admin, and Cowos addresses on `cowos.in` | added 2026-12-08, v0.7 |
 | [C30](C30-dedicated-hosting-for-a-tenant-that-asks.md) | Dedicated hosting for a tenant that asks for it, and tenants buy their own domains | added 2026-12-08, v0.7 |
 | [C31](C31-all-urls-on-scrimpifysoftware-com.md) | All URLs on `scrimpifysoftware.com`, booking and admin as subdomains, a public API host, test and prod | added 2026-12-08, v0.7 |
+| [C32](C32-the-trial-ends-at-a-booking-or-day-milestone.md) | The trial is the full product until a booking or day milestone, then a grace period | added 2026-12-08, v0.7 |

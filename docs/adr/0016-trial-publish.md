@@ -1,6 +1,6 @@
 # ADR-0016: Trial tenants may publish on their platform subdomain, marked noindex
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0026](0026-trial-milestone-and-grace-period.md)
 - **Date:** 2026-12-08 (proposed in pack v0.1 on 2026-10-30)
 - **Decided by:** product owner (SSPL)
 - **Decision log:** D16 in [pack 13 §3](../requirements/13-risks-open-questions-decisions.md)
