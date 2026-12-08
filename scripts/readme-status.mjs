@@ -6,6 +6,7 @@
 //   node scripts/readme-status.mjs --check  exit 1 if README.md is out of date
 //
 // Sources: docs/BACKLOG.md, docs/adr/README.md, docs/requirements/00-start-here.md,
+// docs/requirements/changes/*.md,
 // docs/requirements/13-risks-open-questions-decisions.md and `git log`.
 // Never edit README.md between the status markers: change the sources instead.
 
@@ -53,7 +54,10 @@ function parsePack() {
   const text = read('docs/requirements/00-start-here.md');
   const m = text.match(/Version ([\d.]+) \(([^)]+)\)[^\n]*Date: (\d{4}-\d{2}-\d{2})/);
   const version = m ? `v${m[1]}` : 'unknown';
-  const changes = [...text.matchAll(/^### (C\d+)\. (.+?) \(added (\d{4}-\d{2}-\d{2}), (v[\d.]+)\)/gm)]
+  const dir = path.join(ROOT, 'docs/requirements/changes');
+  const records = fs.readdirSync(dir).filter(f => /^C\d+-.*\.md$/.test(f)).sort()
+    .map(f => fs.readFileSync(path.join(dir, f), 'utf8').split(/\r?\n/)[0]).join('\n');
+  const changes = [...records.matchAll(/^# (C\d+)\. (.+?) \(added (\d{4}-\d{2}-\d{2}), (v[\d.]+)\)/gm)]
     .map(x => ({ id: x[1], title: x[2], date: x[3], version: x[4] }));
   return { version, state: m ? m[2] : '', date: m ? m[3] : '', latest: changes.filter(c => c.version === version) };
 }
