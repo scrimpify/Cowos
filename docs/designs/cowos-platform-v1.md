@@ -5993,7 +5993,7 @@ The Owner, or a Manager for assigned locations, can limit a promo code to one or
 
 - From Phase 2 [assumed, OQ63] a tenant that asks gets a dedicated cell: its own app server (API, worker, renderer) and its own PostgreSQL database, same code and releases. SSPL provisions it from Super Admin and can move the tenant back (FR-SA-054).
 - Charged as a Dedicated hosting add-on with a monthly price SSPL sets in the plan catalogue, on top of the plan; Usage plan server meters not billed while dedicated [proposed, OQ64]. The SSPL cost view shows each cell's real cost next to its revenue (FR-SA-020b, FR-SA-022).
-- Cowos never buys domains; tenants buy their own and enter them (C29). A Custom domain add-on exists at ₹0 by default (OQ65). Amends D2 and Rule #11 (one app server, now plus dedicated cells); answers OQ20. Risk: 13 R45.
+- Cowos never buys domains; tenants buy their own and enter them (C29). A Custom domain add-on exists at ₹0 by default (OQ65). The Owner is asked about a domain in a skippable "Your web address" wizard step before Publish, an optional checklist item and the domain screen, each with "buy from a registrar, then enter it" help and no price. Dedicated hosting is offered on the pricing page ("Talk to us"), as a Book a demo checkbox, and from Phase 2 as a Request card in Tenant Admin (FR-TA-185); never during onboarding. Amends D2 and Rule #11 (one app server, now plus dedicated cells); answers OQ20. Risk: 13 R45.
 
 ### Revision 4: Pricing and Billing Rules amended
 

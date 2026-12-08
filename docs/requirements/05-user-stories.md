@@ -90,6 +90,13 @@ As a coworking owner, I want a live demo and help articles so that I can see it 
 - **Given** I open demo sites, **when** I pick a launch theme, **then** I can browse its sample inventory and book with a test payment.
 - **Given** I search the help centre for "GoDaddy", **when** results show, **then** the DNS guide for GoDaddy is listed.
 
+**US-1.10 Choose my web address** (FR-TA-001, FR-TA-002, FR-TA-050, FR-MW-010) · Added v0.7 · **Draft, not approved**
+As a new owner, I want to choose my web address before I publish, and be told how to get my own domain, so that I can go live now and add a domain later.
+- **Given** I reach the "Your web address" step, **when** it opens, **then** "Use a Cowos address" is selected and shows `acme-hub.cowos.in` and `acme-hub.cowos.in/book`.
+- **Given** I choose "Use my own domain" and don't have one, **when** I read the line under it, **then** it tells me to buy one from a registrar such as GoDaddy, Hostinger or BigRock and come back, links to "How to buy a domain", and shows no price.
+- **Given** I skip the step, **when** I publish, **then** my site goes live on the Cowos address and the checklist shows the optional item "Connect your own domain".
+- **Given** my own domain is live, **when** I open the dashboard, **then** the "Connect your own domain" item is gone.
+
 ---
 
 ## E2 · Site builder and preview
@@ -603,6 +610,12 @@ As a tenant owner, I want a banner when my trial, wallet or invoice needs action
 - **Given** nothing needs action, **when** I open the Tenant Admin, **then** no banner shows, and there is no Billing, plan or wallet page in the menu (Phase 2, C27).
 - **Given** I'm Staff, **when** I sign in, **then** I don't see the banner's amounts or payment links [proposed].
 
+**US-9.12 Ask for dedicated hosting** (FR-TA-185, FR-SA-057, FR-SA-054) · Added v0.7 · Phase 2 · **Draft, not approved**
+As a tenant owner, I want to ask Cowos for my own server and database so that my space runs separately from others.
+- **Given** I'm the Owner, **when** I open Settings, **then** I see a "Dedicated hosting" card that explains what it is, with no price, and a Request button; a Manager sees no Request button.
+- **Given** I tap Request and add a note, **when** I send it, **then** I get an email confirming it, the card shows "Requested on <date> · Cowos will contact you", and SSPL sees the request in Demo requests tagged "Dedicated hosting" with my tenant linked.
+- **Given** I've sent a request, **when** SSPL hasn't set anything up yet, **then** my plan, bills and site don't change.
+
 ---
 
 ## E10 · Super Admin and support
@@ -631,6 +644,7 @@ As SSPL sales, I want every demo request saved where I can see it so that no own
 - **Given** an owner submits the Book a demo form, **when** the email to sales fails, **then** the request is still in Tenants → Demo requests with an "Email to sales failed" badge (CEO-A2).
 - **Given** a bot fills the hidden honeypot field, or the same IP sends a 6th request within an hour, **when** it submits, **then** it is rejected and nothing is saved.
 - **Given** a message contains `<script>`, **when** I open the request, **then** it shows as plain text.
+- **Given** an owner ticks "We need dedicated hosting" (v0.7, C30), **when** I open Demo requests, **then** the request has a "Dedicated hosting" tag and I can filter the list by it.
 
 **US-10.6 Track tenant success** (FR-SA-058)
 As SSPL, I want each live tenant's paid online bookings per month so that I know whether the success criteria and the expansion gate are met.

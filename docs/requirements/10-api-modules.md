@@ -289,7 +289,8 @@ At launch SSPL operates billing from Super Admin (§2.15, FR-SA-060), and the Ow
 
 | Method | Endpoint | Purpose |
 |--------|----------|---------|
-| POST | `/api/v1/marketing/demo-requests` | Book-a-demo form (FR-MW-008): honeypot, 5 per IP per hour, invisible challenge; validates name, phone (+91 E.164), email, space, city, message ≤ 2,000 characters (400 with inline errors); saves the request before notifying sales through the email outbox; same phone within 24 h updates the existing request; DB unavailable → 503 and no email (CEO-A2) |
+| POST | `/api/v1/marketing/demo-requests` | Book-a-demo form (FR-MW-008; optional `wantsDedicatedHosting`, v0.7): honeypot, 5 per IP per hour, invisible challenge; validates name, phone (+91 E.164), email, space, city, message ≤ 2,000 characters (400 with inline errors); saves the request before notifying sales through the email outbox; same phone within 24 h updates the existing request; DB unavailable → 503 and no email (CEO-A2) |
+| POST · GET | `/api/v1/admin/dedicated-hosting-request` | Owner only (P2): send or read the tenant's dedicated hosting request; saved as a tagged demo request with the tenant linked (FR-TA-185) |
 | GET | `/api/v1/marketing/plans` | Public, Active plans of the version in force, in display order, for the pricing page build and sign-up: name, description, type, billing cycle; for a Fixed fee plan the fee and what is included in plain words; for a Usage plan only the optional typical monthly figure [proposed]. Usage plans only while `usage_plan_enabled` is on. Never returns units, meter definitions, slab tables or slab prices (D21, FR-MW-013). Cacheable |
 
 The pricing page shows the Public plans in plain words and the savings calculator, never units or slab tables (D21). It is rebuilt when a version is published, when a version takes effect on the 1st and when `usage_plan_enabled` changes (08 §12, Pricing Rule #4), not served live by an API call.

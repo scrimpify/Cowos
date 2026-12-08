@@ -341,6 +341,8 @@ Each tenant is on one plan from the plan catalogue per calendar month (Pricing R
 
 **Cell** (v0.7, C30) [proposed]: id, kind (Shared, Dedicated), tenant_id (Dedicated only), region, database endpoint reference, app server reference, status (Provisioning, Live, Draining, Retired), created_at. The tenant catalog maps each tenant to one cell. Platform data, in the platform schema.
 
+**DemoRequest** additions (v0.7, C30) [proposed]: wants_dedicated_hosting (bool), source (DemoForm, TenantAdmin), tenant_id (set for a Tenant Admin dedicated hosting request, FR-TA-185). DemoRequest stays platform data.
+
 **Meter** (enum, Pricing Rule #3): ServerRequests (1 unit = 1,000 requests), ServerStorage (1 unit = 1 GB-month), OtpSms, Sms, WhatsApp, Email (1 unit = 1 message each). ServerRequests and ServerStorage are invoiced; the four notification meters are debited from the wallet.
 
 **UsageDaily**: tenant_id, meter, date (IST day), quantity (raw measure: requests counted, bytes stored at the daily snapshot, or messages sent), units (numeric: requests ÷ 1,000; GB stored that day; messages), source (CloudFrontLogs, StorageSnapshot, NotificationSend; R22), computed_at. Unique (tenant_id, meter, date); a re-run for a day replaces the row (NFR-MTR-05). Request rows exclude WAF-blocked requests and SSPL monitoring (NFR-MTR-03). A month's storage units are the average of its daily rows. Retained at least as long as the invoice or wallet debits they support, so the tenant sees the daily detail behind an invoice (NFR-MTR-01).

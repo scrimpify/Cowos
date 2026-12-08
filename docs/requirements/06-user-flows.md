@@ -25,7 +25,8 @@ flowchart TD
     K --> SM[Seat map: pick a template,<br/>paint desks, cabins, rooms,<br/>assign seats, publish map<br/>optional, can be done later]
     SM --> L[Policies: cancellation, refund,<br/>privacy, terms]
     L --> N[Payments: connect Razorpay<br/>MFA set up inline]
-    N --> P[To Flow 1b: pre-publish checks]
+    N --> WA[Your web address: Cowos address preselected,<br/>or own domain with buy-from-a-registrar help<br/>optional, can be done later]
+    WA --> P[To Flow 1b: pre-publish checks]
 ```
 
 Key rules (sign-up and wizard):
