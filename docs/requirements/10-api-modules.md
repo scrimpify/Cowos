@@ -53,8 +53,8 @@
 
 | Method | Endpoint | Purpose |
 |--------|----------|---------|
-| GET | `/api/v1/admin/themes` | Available themes: every released theme, for every tenant (D1, CEO-S3) |
-| GET/PUT | `/api/v1/admin/site/branding` | Branding tokens |
+| GET | `/api/v1/admin/themes` | Available themes: every released theme with its business case and suggested font pairs, for every tenant (D1, FR-TA-020) |
+| GET/PUT | `/api/v1/admin/site/branding` | Branding tokens, background colours included; saved to the draft, live on publish for the website and booking app (FR-TA-022a) |
 | PUT | `/api/v1/admin/site/theme` | Switch theme |
 | GET/PUT | `/api/v1/admin/site/draft` | Draft content (ETag) |
 | PATCH | `/api/v1/admin/site/draft/sections/{sectionId}` | Edit one section |
@@ -91,9 +91,10 @@
 | CRUD | `/api/v1/admin/products/{id}/addons` | Add-ons |
 | CRUD | `/api/v1/admin/products/{id}/availability-rules` · `/maintenance-blocks` | Availability |
 | CRUD | `/api/v1/admin/locations/{id}/seat-maps` | Seat maps per location: name, size, order; at most 10 per location (FR-TA-068, FR-TA-068d) |
-| GET/PUT | `/api/v1/admin/seat-maps/{id}/draft` | Read or save the draft: grid size, non-unit cells, seat and block placements with labels, tags, status and product or unit links; optional `template` on first save (FR-TA-068 to 068b) |
+| GET/PUT | `/api/v1/admin/seat-maps/{id}/draft` | Read or save the draft: grid size, non-unit cells, seat and block placements with labels, tags, status, photos (FR-TA-068m) and product or unit links; optional `template` on first save (FR-TA-068 to 068b) |
 | POST | `/api/v1/admin/seat-maps/{id}/publish` | Validate and publish the draft (FR-TA-068c); returns 409 with the blocking bookings when a seat or block with future bookings would be removed or reassigned |
 | GET | `/api/v1/admin/seat-maps/{id}/occupancy?date=` | Today on the map: per seat and block, free, booked, checked in or out of service, with booking references (FR-TA-068e) |
+| PUT | `/api/v1/admin/units/{id}/photos` | Set the photos of a unit that is not on a map (media asset ids, alt text, order; at most 5), live on save. Units on a map change photos through the map draft (FR-TA-068m) |
 | POST | `/api/v1/admin/bookings/{id}/move-seat` | Move a booking to another free seat or unit of the same product for the same time; notifies the customer (FR-TA-068e) |
 | CRUD | `/api/v1/admin/tour-slot-rules` | Tour availability |
 | CRUD | `/api/v1/admin/policies/cancellation` | Cancellation policies |
@@ -107,7 +108,8 @@
 | GET | `/api/v1/public/products?locationId=` | Catalog |
 | GET | `/api/v1/public/products/{slug}` | Product detail |
 | GET | `/api/v1/public/products/{id}/availability?from=&to=&quantity=&duration=` | Start times for a chosen duration, merged across units unless a unit is chosen (1A) / day capacity / monthly availability |
-| GET | `/api/v1/public/seat-maps/{id}/availability?productId=&start=&end=` | Live seat map for the chosen time: layout plus each seat's or block's state (free, booked, out of service), label and tags; no customer data. Cached for a few seconds per map and time (FR-BA-013, NFR-PERF-07) |
+| GET | `/api/v1/public/seat-maps/{id}/availability?productId=&start=&end=` | Live seat map for the chosen time: layout plus each seat's or block's state (free, booked, out of service), label, tags and a has-photos flag; no customer data. Cached for a few seconds per map and time (FR-BA-013, NFR-PERF-07) |
+| GET | `/api/v1/public/units/{id}/photos` | Photos of one published seat, cabin or room (responsive variant URLs, alt text), or its seat type's photo when it has none; cacheable (FR-BA-013b) |
 | POST | `/api/v1/public/quotes` | Price breakdown for a selection (coupon, add-ons, GST) |
 | GET | `/api/v1/public/tours/availability?locationId=&date=` | Tour slots |
 | POST | `/api/v1/public/leads` | Contact form / enquiry / tour request |

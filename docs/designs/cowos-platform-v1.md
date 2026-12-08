@@ -141,6 +141,8 @@ Owners told SSPL that describing their own space is the hardest part of setting 
 
 **Requested change, 2026-11-11 (pack v0.5, reviewed 2026-11-11 in CEO Review 4, Eng Review 6 and Design Review 4 below):** the tenant sets the number of floors and uploads a plan per floor to trace over in the builder, defines seat types (open, partition, cubicle) with their own prices, and customers see a tab per floor with prices in the legend. This reverses "a floor-plan photo behind the grid" above. The requirements are in the pack (00 §C15; 04 FR-TA-068g to 068l, FR-BA-013a). The decisions for it are in those review sections; this section's text above was not rewritten.
 
+**Requested change, 2026-12-07 (pack v0.6, not yet reviewed):** the owner adds up to 5 photos to each seat, cabin and room in the builder, and customers see them in a preview sheet when they tap a seat (00 §C21; FR-TA-068m, FR-BA-013b). See "Revision 3" near the end of this document.
+
 ## Open Questions
 
 1. Which city is the beachhead? Hyderabad was suggested, not confirmed.
@@ -1269,7 +1271,7 @@ Remaining Pass 2 gaps: refund-failed alert screen for staff, Razorpay KYC pendin
 
 **15A Charge estimate on the billing page.** "This month so far: about ₹<low>–<high> · estimate, final on the 10th", from AWS month-to-date estimated charges and the current counted-tenant number. Pilots see "After your free year: about ₹X/month at today's numbers" from the 60-day notice onward.
 
-**16A Theme booking shell (08 §9 changes).** Each theme package exports a booking shell: header and footer matching the website, the theme's type scale and fonts, and a product hero-image treatment. Booking screens (slot picker, checkout, account) stay one shared component set. Theme visual-regression tests cover the booking shell.
+**16A Theme booking shell (08 §9 changes).** Each theme package exports a booking shell: header and footer matching the website, the theme's type scale and fonts, and a product hero-image treatment. Booking screens (slot picker, checkout, account) stay one shared component set. Theme visual-regression tests cover the booking shell. *(Superseded 2026-12-07, pack v0.6 00 §C22, D19: one booking app for every theme, taking only the tenant's branding, the font pair included. See "Revision 3".)*
 
 **17A Desk pass.** Confirmation messages link to a full-screen booking pass (large QR, customer name, date/time, room or seat, tenant logo) via a signed link that works without login and expires at booking end; cached for offline once opened, with an "Add to Home Screen" hint.
 
@@ -1295,11 +1297,11 @@ Remaining Pass 4 gaps: product page and My bookings layout, litmus 2/6/7 (visual
 
 **22A DESIGN.md in Sprint 0.** Run /design-consultation during Sprint 0 to produce DESIGN.md with the platform UI type scale, spacing scale, colour roles and component vocabulary (shadcn/ui on Radix) for Tenant Admin, Super Admin and the booking app, plus the contract every tenant theme must meet (tokens, 3A first-screen rules, 16A booking shell). It is a Sprint-0 exit criterion with a named owner, alongside the 2 theme designs. *(Done 2026-11-30, before Sprint 0: `DESIGN.md` at the repo root, written with /design-consultation.)*
 
-**23A Colour roles (FR-TA-022).** From each owner colour, derive roles in OKLCH for light and dark mode: primary, primary-hover, primary-pressed, tint (backgrounds), border, link, focus ring, text-on-primary. Check every role in both modes (4.5:1 text, 3:1 UI components). A failing role adjusts lightness automatically and the owner sees a before/after. Selection colour, caret, scrollbars and focus rings use the derived palette.
+**23A Colour roles (FR-TA-022).** From each owner colour, derive roles in OKLCH for light and dark mode: primary, primary-hover, primary-pressed, tint (backgrounds), border, link, focus ring, text-on-primary. Check every role in both modes (4.5:1 text, 3:1 UI components). A failing role adjusts lightness automatically and the owner sees a before/after. Selection colour, caret, scrollbars and focus rings use the derived palette. *(Extended 2026-12-07, pack v0.6 00 §C20: the owner also sets a page background colour, and background, surface, text and border roles are derived from it. See "Revision 3".)*
 
-**24A Four named theme directions (FR-TA-020, risk R16).** Loft (warehouse/industrial, bold condensed display), Metro (tech-park corporate, crisp sans, dense), Courtyard (calm, plant-filled, generous spacing, warm humanist type), Campus (startup/community, energetic, photo-led). Each has its own type pair, hero style (scrim or split, 18A) and density. The brief rules out the cream-serif, black-neon and broadsheet-hairline looks. Validate with 3 pilot owners before building themes 3–4.
+**24A Four named theme directions (FR-TA-020, risk R16).** Loft (warehouse/industrial, bold condensed display), Metro (tech-park corporate, crisp sans, dense), Courtyard (calm, plant-filled, generous spacing, warm humanist type), Campus (startup/community, energetic, photo-led). Each has its own type pair, hero style (scrim or split, 18A) and density. The brief rules out the cream-serif, black-neon and broadsheet-hairline looks. Validate with 3 pilot owners before building themes 3–4. *(Amended 2026-12-07, D18: five structural themes at launch, one per kind of coworking business, Suite added. See "Revision 3".)*
 
-**25A Fonts (FR-TA-022, NFR-PERF-03).** Each theme ships 2 named font pairs chosen in DESIGN.md (no Inter, Roboto, Arial or system as the display face). Every pair has a matching Noto or Anek family for Telugu and Devanagari, loaded only when the page contains that script. Self-hosted WOFF2, Latin subset by default, `font-display: swap`; fonts count against the 300 KB page budget. *(Refined 2026-11-30 in DESIGN.md: subsets are basic Latin plus U+20B9, because Google Fonts serves the ₹ sign in latin-ext and a Latin-only subset would draw ₹ from a fallback font. The Loft and Metro pairs are named there.)*
+**25A Fonts (FR-TA-022, NFR-PERF-03).** Each theme ships 2 named font pairs chosen in DESIGN.md (no Inter, Roboto, Arial or system as the display face). Every pair has a matching Noto or Anek family for Telugu and Devanagari, loaded only when the page contains that script. Self-hosted WOFF2, Latin subset by default, `font-display: swap`; fonts count against the 300 KB page budget. *(Refined 2026-11-30 in DESIGN.md: subsets are basic Latin plus U+20B9, because Google Fonts serves the ₹ sign in latin-ext and a Latin-only subset would draw ₹ from a fallback font. The Loft and Metro pairs are named there.)* *(Amended 2026-12-07, D19: the pairs form one shared catalogue; each theme suggests 2, the owner may pick any, and the pair also applies to the booking app. See "Revision 3".)*
 
 Remaining Pass 5 gaps: DESIGN.md itself (concrete type and spacing scales, component list) is Sprint-0 work, not yet written.
 
@@ -1737,7 +1739,7 @@ Include every theme's booking shell in the single booking bundle and select it a
 State: approved
 Actual answer: A) Load only the tenant's shell (recommended), re-review D8 answered 2026-11-03
 Accepted scope: ThemeShellLoader dynamic-imports only the tenant's theme shell chunk named in site-config (theme key + published version); the edge inlines the shell header/footer HTML with site-config to avoid an unbranded flash; CI checks main bundle <=200 KB and each shell chunk <=40 KB gzip (fonts excluded); test that a tenant on theme X never downloads theme Y
-History: none
+History: superseded 2026-12-07 by pack v0.6 (00 §C22, D19): one booking app for every theme and no per-theme shell, so there is no ThemeShellLoader; the 200 KB main bundle budget stays and the inlined brand payload is held to 4 KB (NFR-PERF-12)
 
 Approval readiness: PASS — re-review checked R14 (D2), R10 (D3), R11 (D4), R12 (D5), R15 (D6), R16 (D7), R13 (D8) against their actual answers on 2026-11-03; F-RR-C2 carries design approvals 2A, 14A, 4A; scope record carries D1. No pending choices.
 
@@ -2024,7 +2026,7 @@ Keep themes 3-4 in M6 (weeks 22-24) as planned, all 4 passing Lighthouse and acc
 State: approved
 Actual answer: D4 answered 'Launch with 2 themes (recommended)' by the product owner, 2026-11-03
 Accepted scope: Launch with 2 themes (Loft and Metro, or the 2 directions pilot validation favours) with all 24A rules, 23A tokens and RT7 loader/budgets. Build the other 2 after validating the directions with 3 pilot owners; release about 6 weeks after launch, each passing Lighthouse, axe and the screen-reader pass before release. Launch checklist item becomes 'Core Web Vitals and Lighthouse budgets met on every launched theme'.
-History: none
+History: reversed 2026-12-07 by the product owner (pack v0.6, 00 §C22, D18): all 5 themes ship at launch
 
 ## CEO review sections
 
@@ -5849,6 +5851,86 @@ Initial rating: 7/10 (Pass 5 with DESIGN.md in place; it was 3/10 without it).
 
 Plan is design-complete. Run /design-review after implementation for visual QA.
 
+## Revision 3: themes per business case, rebrand at any time, seat photos (pack v0.6, 2026-12-07)
+
+**Status:** requested and decided by the product owner on 2026-12-07. **Not yet reviewed** (CEO, eng and design review recommended before week 6, pack 13 OQ53). The requirements are in the pack: 00 §C20 to C22, 04 (FR-TA-020, FR-TA-020a, FR-TA-022, FR-TA-022a, FR-TA-068m, FR-BA-013b, FR-BA-045, FR-SA-040), 05 (US-2.9, US-2.10, US-4.15, US-6.9), 14 §4b.
+
+**Requests (2026-12-07):**
+1. The owner can edit the site after it is built, background colour and logo included: everything on the website and the booking app.
+2. The owner adds a photo of a seat or room while building or changing the seat map, so customers can preview seats and cabins.
+3. 3 to 5 structural themes for tenant websites, based on coworking business cases. The booking app stays the same for every tenant; tenants change only colours, background, logos and the like. Design and code must allow more structural themes later.
+
+**Decisions (product owner, 2026-12-07):**
+- **D18:** 5 themes at launch: Loft, Metro, Courtyard, Campus and the new Suite. Reverses CEO-S3.
+- **D19:** one booking app for every theme. It takes the tenant's branding, and the brand font pair applies to it too. Supersedes 16A and R13.
+
+### RV3-1 Themes are structures, chosen by business case
+
+A theme is a page structure for one kind of coworking business, not a colour scheme. The colours, background, logo and fonts always come from the tenant's branding. A theme decides:
+
+- the section order, and which sections are on by default (content in a hidden section is kept);
+- the hero layout: a solid scrim over a photo, or a split layout (18A);
+- the primary action: Book or Book a tour (3A);
+- how Spaces & Pricing shows products: rows, a dense table, or enquiry-first with cabins and suites leading;
+- density: compact, regular or spacious.
+
+Starting structures, which the designer refines in the theme designs:
+
+| Theme | Made for | Section order (hidden by default in brackets) | Hero | Action | Spaces | Density |
+|-------|----------|----------------------------------------------|------|--------|--------|---------|
+| Loft | Creative and maker spaces, studios | header, hero, gallery, about, testimonials, spaces, amenities, location, (faq), cta-band, contact, footer | scrim | Book | rows | regular |
+| Metro | Business-district and tech-park desks and meeting rooms | header, hero, spaces, location, amenities, about, (testimonials), faq, gallery, cta-band, contact, footer | split | Book | table | compact |
+| Courtyard | Boutique, neighbourhood and wellness-led spaces | header, hero, about, amenities, gallery, testimonials, spaces, faq, location, contact, cta-band, footer | split | Book | rows | spacious |
+| Campus | Startup hubs, incubators, community memberships | header, hero, gallery, testimonials, spaces, faq, about, amenities, location, cta-band, (contact), footer | scrim | Book | rows | regular |
+| Suite | Managed offices, private cabins, virtual offices | header, hero, spaces, about, contact, location, amenities, testimonials, faq, gallery, cta-band, footer | split | Book a tour | enquiry-first | regular |
+
+Every theme lists all 12 section types exactly once, so switching theme never loses content (FR-TA-021). The header comes first and the footer last. All the shared rules still apply: 3A first screen, 18A hero, 20A gallery and testimonials, 21A word limits and 30A badge.
+
+### RV3-2 Adding a theme later: the theme package contract
+
+Each theme is a folder in `web/packages/themes/src/themes/<key>/` that exports a manifest. At Sprint 6 it also exports section components and a stylesheet. The registry (`web/packages/themes/src/registry.ts`) is the only list of themes. The builder, preview, renderer and Super Admin catalog read it and nothing else, so no other code names a theme.
+
+```
+ThemeManifest = {
+  key, name, version,               // "suite", "Suite", "1.0.0"
+  businessCase, madeFor[],          // shown in the theme picker
+  structure: { sectionOrder[12], hiddenByDefault[], hero: scrim|split,
+               primaryAction: book|tour, spaces: rows|table|enquiry-first,
+               density: compact|regular|spacious },
+  suggestedFontPairs: [pairKey, pairKey]   // keys in the shared catalogue
+}
+```
+
+**Contract test:** one test file runs against every registered theme, so a new theme is checked as soon as it is registered. Today it checks unique keys, all 12 sections exactly once, the header first and the footer last, hidden sections that exist, suggested pairs that exist in the catalogue, and a valid version. From Sprint 6 it also checks that the first screen meets 3A, the badge renders, every colour and font comes from the tokens (no hex or font name in the theme's CSS), and the page weight. Lighthouse and axe run per theme in CI.
+
+**Steps to add theme 6:** add the folder and its manifest, add one line to the registry, run the contract test, deploy, and release the theme in the Super Admin catalog once Lighthouse, axe and the screen-reader pass succeed (FR-SA-040). There is no migration, and the booking app, builder, renderer and API don't change.
+
+### RV3-3 One booking app, wearing the tenant's brand
+
+The booking app has one structure for every tenant. Its header has the tenant logo, location name and a "Back to website" link. Its footer has the tenant's contact details and the badge. Branding reaches it as CSS variables (23A roles, the background roles included), the logo, the favicon, the font pair, button shape and mode. All of these come from the **published site version**, so the website and the booking app always change together. The edge inlines the variables, logo URL and font-face rules with site-config, so there is no unbranded flash, and no theme code is downloaded. This removes the ThemeShellLoader and the 40 KB shell chunks (R13); the 200 KB main bundle budget stays. Money keeps Public Sans with tabular figures on every surface, whatever pair the owner chooses.
+
+### RV3-4 Background colour and rebranding after publish
+
+The branding editor adds a page background colour for light mode and an optional one for dark mode. With no dark background set, dark mode uses the derived dark ground (DESIGN.md). From the background colour the system derives background, surface, sunken surface, text, muted text and border in OKLCH. These roles pass the same 4.5:1 and 3:1 checks as the other roles, with the same automatic lightness fix and before/after (23A). Tenant Admin doesn't use the owner's background. Branding is saved to the draft, previewed on both apps, published with the site version, and restored by rollback (FR-TA-022a).
+
+### RV3-5 Seat photos
+
+- **Builder:** the selected seat's or block's details panel gets a Photos field: up to 5 photos, ordered, each with alt text. With several seats selected, "Add photos to <n> seats" shares one upload. Changes live in the map draft and go live with "Publish map". Units that aren't on a map use the same field in the Units list, live on save.
+- **Picker:** tapping a seat opens the SeatSheet (DESIGN.md): photos (swipe, full screen), label, floor, type, tags, price and "Pick this seat". If the seat has no photos, it shows the seat type's photo; with neither, the details only. Booked seats open read-only.
+- **Data:** one UnitPhoto table (tenant-owned, row-level security, foreign keys that include tenant_id), with draft photo changes held in the map's draft_layout. The availability payload carries only a has-photos flag; photos come from one cacheable endpoint per unit, as responsive variants.
+
+### Revision 3: NOT in scope
+- Free-form layout editing or custom CSS for tenants (BR-06 stands).
+- Per-tenant booking app layouts or a booking app theme picker.
+- Video or 360° views of seats.
+- Photos on the public website's seat map (the map isn't on the website, design "Seat maps").
+
+### Revision 3: effort and schedule
+About 7 developer-weeks [estimated]: about 1 for branding (C20), about 0.5 saved by dropping the shell per theme, about 0.5 for the registry and contract test, about 4 for the three new themes and their demo sites, and about 2 for seat photos. Launch moves from week 23 to week 25 [estimated] (pack 14 §4b, 13 OQ50).
+
+### Revision 3: open questions
+OQ50 (launch week 25), OQ51 (photo limit and storage), OQ52 (font pairs for Courtyard, Campus and Suite), OQ53 (reviews before building).
+
 ## GSTACK REVIEW REPORT
 
 | Review | Trigger | Why | Runs | Status | Findings |
@@ -5861,5 +5943,6 @@ Plan is design-complete. Run /design-review after implementation for visual QA.
 
 - **OUTSIDE COVERAGE:** codex, plan-review phase (CEO review 4, eng reviews 6 and 7), unavailable: CLI not installed; eng review 7 native fallback unavailable. Design phase (Design Reviews 4 and 5): skipped at the owner's choice.
 - **VERDICT:** CEO + DESIGN CLEARED. Eng review 7 accepted both remedies (R7-1, R7-2) and mapped the rest to tasks; status ISSUES OPEN until it is built and the owner confirms week 23 (OQ42) (eng review required).
+- **REVISION 3 (pack v0.6, 2026-12-07):** decided by the product owner (D18, D19) but not reviewed yet; its open questions are OQ50 to OQ53. See "Revision 3" above.
 
 NO UNRESOLVED DECISIONS

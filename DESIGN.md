@@ -202,8 +202,8 @@ components:
 
 **Mode per surface:**
 - Tenant Admin: Operate. Owners, managers, front desk; phones first for front-desk screens (26A), tablet/desktop for builders.
-- Booking app: Operate, inside the tenant's theme shell (16A). Customer-facing, speaks as the tenant (29A).
-- Tenant websites: Persuade, from the 4 themes (24A); Loft and Metro at launch.
+- Booking app: Operate, one structure for every tenant, wearing the tenant's branding: logo, colours, background colour and font pair (D19, replaces the 16A theme shell). Customer-facing, speaks as the tenant (29A).
+- Tenant websites: Persuade, from 5 structural themes, each made for one kind of coworking business: Loft, Metro, Courtyard, Campus and Suite, all at launch (D18). More are added as theme packages (design doc "Revision 3").
 - Super Admin: Operate, internal.
 - Cowos marketing site: Persuade. The only surface with Cowos's own voice.
 
@@ -226,7 +226,7 @@ components:
 
 **Tenant Admin wears the owner's colour (risk R1, approved 2026-11-30).** In Tenant Admin, primary buttons, the selected navigation item, switches and focus rings use the owner's derived `primary` role from 23A (OKLCH derivation, 4.5:1 text and 3:1 UI checked in both modes, lightness auto-adjusted). Exception: when the owner's colour is saturated (chroma high enough to read as a signal) and its hue is within 20° of error red or success green, Tenant Admin falls back to ink and the owner's website and booking app still use their colour. Super Admin and the marketing site always use ink.
 
-**Booking app colour.** All colour roles come from the tenant theme tokens (23A) except the fixed seat-state, check-in and semantic tokens. On the seat picker the tenant colour appears only on the sticky bar's button (DR3-10A).
+**Booking app colour.** All colour roles come from the tenant's branding tokens (23A), the owner's background colour included (pack 00 §C20), except the fixed seat-state, check-in and semantic tokens. On the seat picker the tenant colour appears only on the sticky bar's button (DR3-10A).
 
 **Marigold (`accent`) is a fill, never text.** It sits behind ink text (10.1:1) for the Cowos mark, the active builder tool and marketing emphasis. It never signals a warning; warnings use `warning`.
 
@@ -255,7 +255,7 @@ components:
 
 **Indic scripts (25A):** loaded only when a page contains that script. Platform UI (Phase 3 languages): Noto Sans Telugu and Noto Sans Devanagari.
 
-**Theme font pairs (25A, 24A; all verified on Google Fonts with ₹):**
+**Font pair catalogue (25A, amended 2026-12-07, D19).** One shared catalogue: each theme suggests 2 pairs, and the owner may pick any pair. The chosen pair applies to the website and the booking app. Loft and Metro pairs are verified on Google Fonts with ₹; the others are proposed (pack 13 OQ52).
 
 | Theme | Pair | Display | Body | Telugu / Devanagari |
 |---|---|---|---|---|
@@ -263,8 +263,14 @@ components:
 | Loft | B | Anek Latin 800 at width 75 | Anek Latin 400 at width 100 | Anek Telugu / Anek Devanagari (width matched) |
 | Metro | A | Schibsted Grotesk 700 | Hind 400/600 | Hind Guntur / Hind |
 | Metro | B | Red Hat Display 700 | Red Hat Text 400/500 | Noto Sans Telugu / Noto Sans Devanagari |
+| Courtyard | A | Alegreya Sans 800 | Alegreya Sans 400/500 | Noto Sans Telugu / Noto Sans Devanagari (proposed) |
+| Courtyard | B | Mukta 700 | Mukta 400/500 | Noto Sans Telugu / Mukta (proposed) |
+| Campus | A | Bricolage Grotesque 800 | Karla 400/600 | Noto Sans Telugu / Noto Sans Devanagari (proposed) |
+| Campus | B | Sora 700 | Hind 400/600 | Hind Guntur / Hind (proposed) |
+| Suite | A | Libre Franklin 700 | Libre Franklin 400 | Noto Sans Telugu / Noto Sans Devanagari (proposed) |
+| Suite | B | Instrument Sans 700 | Instrument Sans 400 | Noto Sans Telugu / Noto Sans Devanagari (proposed) |
 
-Courtyard and Campus pairs are chosen after the 3-owner validation of Loft and Metro (24A).
+The proposed pairs must be checked on Google Fonts for the ₹ glyph and their Indic companions, and approved in the v0.6 design review before week 16. In the booking app the owner's display face sets headings and the body face sets text; money stays in Public Sans with tabular figures.
 
 ## Layout
 
@@ -299,8 +305,10 @@ Base: shadcn/ui on Radix, React + TypeScript, CSS-variable tokens (08 §3, §9).
 - **StickyBar:** summary line plus one full-width button in the tenant colour, stating what is booked and the price ("Continue with B4 · ₹650").
 - **PublishCheckSheet** (DR3-5A), **PlanRow** (DR3-2A), **ComparisonTable** (DR3-1A, cheaper cell tagged "Lower"), **CheckinResult** (full-screen fill, icon, name, seat, time, "Next customer"), **DeskPass** (17A: large QR, name with last initial, date and time, seat, tenant logo).
 - **Badge (30A):** "Powered by Cowos" text link with a 12px mark, theme footer text colour at 4.5:1, 44px tap height, rendered by the platform so themes and custom CSS cannot hide it.
+- **SeatSheet** (pack 00 §C21, FR-BA-013b): bottom sheet on phones, side panel from 768px. Photo strip at 4:3 with swipe and a count ("1 / 3"); tap for full screen with alt text. Then the label in JetBrains Mono ("E3"), floor and type, tags as text, the price in Public Sans tabular, and one full-width "Pick this seat" button in the tenant colour. A booked seat shows its state tag and no button. With no photo: details only, no placeholder art. Photos load when the sheet opens.
+- **PhotoField** (builder, FR-TA-068m): up to 5 thumbnails in order, with Move up / Move down buttons and drag; alt text under each; "Add photos to <n> seats" when several seats are selected; the limit message at 5.
 
-**Theme contract (every tenant theme must meet):** the 23A colour roles in light and dark; the 3A first screen (logo, H1 with brand and area, one primary CTA, one proof line, one floating Book bar on mobile); the 16A booking shell (header, footer, type scale and fonts exported for the booking app); 18A hero rules (solid scrim or split, no gradients); fonts from its two named pairs with Indic companions; no hiding of the badge.
+**Theme contract (every tenant theme must meet):** the 23A colour roles in light and dark; the 3A first screen (logo, H1 with brand and area, one primary CTA, one proof line, one floating Book bar on mobile); a manifest with its business case, all 12 section types in order, its hero, primary action, spaces layout, density and 2 suggested font pairs (FR-TA-020a); CSS that reads only the branding tokens, the owner's background colour included, with no colour or font of its own; nothing exported for the booking app (D19); 18A hero rules (solid scrim or split, no gradients); fonts from the shared catalogue with Indic companions; a pass of the shared theme contract test; no hiding of the badge.
 
 ## Do's and Don'ts
 
@@ -339,3 +347,7 @@ Base: shadcn/ui on Radix, React + TypeScript, CSS-variable tokens (08 §3, §9).
 | 2026-11-30 | Selection, caret, native controls and scrollbars themed from the primary role (DR5-4A) | Design review 5; no default browser blue next to the owner's colour |
 | 2026-11-30 | Floor tabs as an ARIA tab list; type chips as aria-pressed toggles with a live bar (DR5-5A) | Design review 5; closes Design Review 4's Pass 6 gap |
 | 2026-11-30 | Theme pairs: Loft A Big Shoulders + Barlow, Loft B Anek Latin, Metro A Schibsted Grotesk + Hind, Metro B Red Hat Display + Text | 25A requires 2 named pairs per theme with Telugu/Devanagari companions; all verified with ₹ |
+| 2026-12-07 | 5 structural themes at launch, one per coworking business case: Loft, Metro, Courtyard, Campus, Suite (D18) | Owner decision, pack v0.6 00 §C22; themes are packages in one registry so more can be added |
+| 2026-12-07 | One booking app for every tenant; it wears the tenant's logo, colours, background colour and font pair (D19) | Owner decision; replaces the 16A per-theme booking shell |
+| 2026-12-07 | Font pairs become one shared catalogue; Courtyard, Campus and Suite pairs proposed, ₹ check pending | Owners pick any pair; pack 13 OQ52 |
+| 2026-12-07 | Owner background colour with derived surface, text and border roles; SeatSheet and PhotoField components | Pack v0.6 00 §C20, §C21 |

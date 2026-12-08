@@ -104,7 +104,9 @@
 
 ## Themes
 
-### Build themes 3-4 after validation with early tenants
+### ~~Build themes 3-4 after validation with early tenants~~ (moved to launch scope 2026-12-07)
+
+**Closed:** pack v0.6 (00 §C22, D18) ships all 5 structural themes at launch, Suite included, and drops the per-theme booking shell (D19). The item below is kept for history.
 
 **What:** Validate the four 24A directions with 3 early tenant owners, then build the 2 not shipped at launch (Courtyard and Campus unless validation says otherwise), with their RT7 booking-shell chunks, Lighthouse budgets, axe checks and screen-reader pass. Release about 6 weeks after launch.
 

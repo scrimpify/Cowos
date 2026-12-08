@@ -1,11 +1,14 @@
 # Cowos
 
-SSPL's product: a white-label website + booking app platform for independent coworking spaces (Directoo model applied to coworking). No application code yet; the repo holds the requirements pack.
+SSPL's product: a white-label website + booking app platform for independent coworking spaces (Directoo model applied to coworking). The repo holds the requirements pack and the design docs. There is no application code yet.
+
+**Current phase (2026-12-08): prototypes and requirements.** The product owner is making more design and requirements changes and wants prototypes of every app first. The Sprint 0 foundation code was abandoned on 2026-12-08; it is kept only in the git tag `archive/sprint-0-code` (was PR #2). Don't restore it unless the owner asks.
 
 ## Start here
+- `docs/BACKLOG.md`: the user stories in build order, with their status. Work is done one story at a time.
 - `docs/HANDOFF.md`: current status, what is decided vs open, and where the strategy review stopped. Read first.
 - `docs/original-brief.md`: the product owner's original brief and later clarifications.
-- `docs/requirements/`: requirements pack v0.5 (start with `00-start-here.md`).
+- `docs/requirements/`: requirements pack v0.6 (start with `00-start-here.md`).
 
 ## Ground rules from the product owner
 - "0% commission" means Cowos takes no share of a tenant's booking revenue. What tenants charge their customers (prices, promo codes, fees) is the tenant's decision.
@@ -13,14 +16,20 @@ SSPL's product: a white-label website + booking app platform for independent cow
 - Docs live at project level under `docs/`.
 - Each tenant chooses how it pays SSPL (D1, revision 2 on 2026-11-04, Pricing Rule #12): a **Fixed plan** (one flat monthly fee set by SSPL; server usage unlimited and not metered for billing; messages included up to a monthly fair-use allowance per channel, then paid from the wallet) or a **Usage plan** (no fee; server usage and notifications metered in slabs whose prices SSPL configures, like an electricity bill). Switching applies from the next 1st. Every feature on both plans, no commission, no free pilot programme. Hosting is one app server plus managed PostgreSQL (D2, decided 2026-11-04).
 - Owners build a grid seat map of their space (templates, paint desks/cabins/rooms) and customers pick a seat like a movie ticket, at launch (Pricing Rule #13 and "Seat maps (revision 2)" in the design doc).
-- The owner wants every app finished before selling to tenants, as fast as possible: build with a small team using Claude Code, following `docs/requirements/14-build-plan.md` (launch target week 23, estimated; re-estimated for v0.5 on 2026-11-30, owner to confirm, pack 13 OQ42).
-- The pack is v0.5 (2026-11-11). Revision 2 (v0.4) was reviewed on 2026-11-05 (CEO review 3, eng review 5, Design Review 3) and the v0.5 additions on 2026-11-11 (CEO review 4, eng review 6, Design Review 4). The records are in the design doc, which ends with "NO UNRESOLVED DECISIONS". Don't re-run these reviews on unchanged material.
+- The owner wants every app finished before selling to tenants, as fast as possible: build with a small team using Claude Code, following `docs/requirements/14-build-plan.md` (launch target week 25, estimated; re-estimated for v0.6 on 2026-12-07, owner to confirm, pack 13 OQ42 and OQ50).
+- The pack is v0.6 (2026-12-07). Revision 2 (v0.4) was reviewed on 2026-11-05 (CEO review 3, eng review 5, Design Review 3) and the v0.5 additions on 2026-11-11 (CEO review 4, eng review 6, Design Review 4). The records are in the design doc, which ends with "NO UNRESOLVED DECISIONS". Don't re-run these reviews on unchanged material.
 - v0.5 additions (2026-11-11, `00-start-here.md` C15 to C19), reviewed and scheduled in the build plan on 2026-11-30 (14 §4a): tenants set floors and upload a floor plan per floor to trace the seat map over, define seat types (open, partition, cubicle) and price by seat type or unit; customers renew or extend and get "booking ending" alerts; tenants manage an amenity list; staff validate a booking by QR or 6-digit code inside a check-in window the tenant sets; SSPL gives the first 3 to 5 tenants a free period through offer codes (this is a discount code on the normal flow, not a separate pilot programme). Decided 2026-11-11: Cowos launches only when all the features are complete (all of v0.5 is launch scope; it adds about 11 developer-weeks and moves launch from week 20 to week 23, estimated), and the free duration is set on each offer code. The reviews settled OQ44 to OQ46 and part of OQ48; the rest of OQ42 to OQ49 in pack 13 is still open, including the owner's confirmation of the new launch week.
+- v0.6 additions (2026-12-07, `00-start-here.md` C20 to C22, design doc "Revision 3"), decided by the owner but **not yet reviewed** (pack 13 OQ53): owners change any branding at any time after publishing, the background colour included, and one publish updates the website and booking app together; owners add up to 5 photos per seat, cabin or room in the seat map builder and customers see them on tap; 5 structural website themes, one per coworking business case (Loft, Metro, Courtyard, Campus, Suite), all at launch (D18); one booking app structure for every tenant, which takes only the tenant's branding, the brand font pair included (D19). Themes are registered in one theme registry (pack 08); a theme is added there, never by naming it in an app. Adds about 7 developer-weeks: launch week 23 → week 25, estimated (14 §4b).
 - The approved design doc is `docs/designs/cowos-platform-v1.md` (premises, pricing and billing rules, chosen approach).
 - Decisions D3–D16 in `docs/requirements/13-risks-open-questions-decisions.md` are still Proposed. Don't treat them as approved.
 
-## Fixed stack (when code starts)
-ASP.NET Core (.NET LTS) API, React + TypeScript, PostgreSQL, AWS (ap-south-1).
+## Fixed stack
+ASP.NET Core (.NET 10 LTS) API, React + TypeScript, PostgreSQL, AWS (ap-south-1). Logs: Serilog to a self-hosted Seq server (D17).
+
+## Building (later, after the prototypes)
+- `docs/BACKLOG.md` is the ordered list of stories and their status. The order and the checkpoints come from `docs/requirements/14-build-plan.md`; weeks are estimates.
+- Stories are in `docs/requirements/05-user-stories.md`. A story tagged **Draft, not approved** after its title is not approved: don't build it until the product owner approves it, then remove the tag and mark it Approved in `docs/BACKLOG.md`.
+- When building starts: one story at a time, a failing test for each acceptance criterion first, then the code. A story is **Done** only when every criterion has a test, CI is green, a second developer has reviewed it, it is deployed to staging and the product owner has accepted it.
 
 ## Skill routing
 

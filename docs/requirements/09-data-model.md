@@ -132,15 +132,15 @@ Tenant state transitions (TrialEnded added by the eng re-review, D2: day 15 with
 
 ### 3.2 Sites and domains
 
-**Theme / ThemeVersion**: theme key, name, version (semver), package reference, content JSON schema, supported sections, booking shell chunk reference (16A, R13), status (Hidden, Active, Deprecated). Every theme is available to every tenant; there are no plans (D1). Hidden keeps a new theme out of the catalog until its Lighthouse, axe and screen reader checks pass (CEO-S3).
+**Theme / ThemeVersion**: theme key, name, version (semver), package reference, content JSON schema, supported sections, business case, suggested font pair keys (00 §C22), status (Hidden, Active, Deprecated). Adding a theme adds a Theme row from the Super Admin catalog, with no migration (FR-TA-020a). Every theme is available to every tenant; there are no plans (D1). Hidden keeps a new theme out of the catalog until its Lighthouse, axe and screen reader checks pass (CEO-S3).
 
-**Site**: id, tenant_id, theme_version_id, live pointer (`live_version_id` null, `live_data_seq` null), booking_placement (Subdomain, Path), branding (jsonb: logo asset ids, colours, font pair, button shape, mode). The pointer changes only at the render switch step: owner publish and rollback set it (blocked while Suspended); a data refresh sets it only if `live_version_id` is unchanged and its `data_seq` is higher than `live_data_seq` (CEO-A1, CEO-A3, R18). Every pointer change adds an EdgeSync row in the same transaction (R17).
+**Site**: id, tenant_id, theme_version_id, live pointer (`live_version_id` null, `live_data_seq` null), booking_placement (Subdomain, Path), branding (jsonb: logo asset ids, favicon, colours, background colour for light and optionally dark mode (00 §C20), font pair key from the shared catalogue, button shape, mode). The pointer changes only at the render switch step: owner publish and rollback set it (blocked while Suspended); a data refresh sets it only if `live_version_id` is unchanged and its `data_seq` is higher than `live_data_seq` (CEO-A1, CEO-A3, R18). Every pointer change adds an EdgeSync row in the same transaction (R17).
 
 **EdgeSync** (`edge_sync` outbox, R17): id, tenant_id, reason (Publish, Rollback, DataRefresh, StateChange, Domain, TenantCreated), enqueued_at, sent_at null. Added in the same transaction as every change to a tenant's live pointer, state or hostnames. The single EdgeSyncWorker reads unsent rows, then reads the tenant's current pointer and state from the DB and writes them to KVS; it marks the rows sent. Partial index on `enqueued_at` WHERE `sent_at IS NULL`; alert when the oldest unsent row is older than 2 minutes.
 
 **SiteDraft**: site_id, content (jsonb, theme-independent sections), updated_at, updated_by, revision (optimistic concurrency).
 
-**SiteVersion** (immutable): id, site_id, number (int, increments), content snapshot (jsonb), branding snapshot, theme_version_id, status (Rendering, Live, Superseded, Failed), s3_prefix, published_by, published_at, note, rolled_back_from_version_id null.
+**SiteVersion** (immutable): id, site_id, number (int, increments), content snapshot (jsonb), branding snapshot (read by both the website and the booking app, so publish and rollback change both, FR-TA-022a), theme_version_id, status (Rendering, Live, Superseded, Failed), s3_prefix, published_by, published_at, note, rolled_back_from_version_id null.
 
 **MediaAsset**: id, tenant_id, original_key, mime, width, height, bytes, alt_text, blurhash, scan_status, variants (jsonb), usage_count.
 
@@ -182,6 +182,11 @@ Tenant state transitions (TrialEnded added by the eng re-review, D2: day 15 with
 - **Amenity**: id, tenant_id, location_id, name, icon_key, note, is_paid, is_enabled, sort_order, starter_key null (set for entries from the Cowos starter list). LocationAmenity and a product-to-amenity link hold where each applies (FR-TA-072).
 - **Booking** gains renewed_from_booking_id null, check_in_code (6 digits, unique per location and day), checked_in_at and check_in_override_reason null. Location gains check_in_opens_minutes (default 10). Product gains renewals_enabled and renewal_alert_timings (jsonb per duration) (FR-BA-038, FR-BA-046, FR-TA-083, FR-TA-084).
 - **PlatformOfferCode**: id, code, discount_pct, covers (PlanFee, ServerUsage), monthly_message_credit (rupees, default 0; CEO review 4, R4-3), months, max_redemptions, redeem_by, status. Product also gains renewal_hold_days (default 2, 0 = off; weekly and monthly only; R4-1). **PlatformOfferRedemption**: code_id, tenant_id, redeemed_at, starts_on, ends_on, attached_by null, removed_at, removed_reason. Not tenant-owned tables (FR-SA-059, FR-TA-183).
+
+**Added in v0.6 (00 §C20–C22; proposed, not reviewed):**
+- **UnitPhoto** (FR-TA-068m): id, tenant_id, unit_id (foreign key with tenant_id to ProductUnit), media_asset_id (foreign key with tenant_id to MediaAsset), alt_text, sort_order, created_at, created_by. At most 5 per unit. One MediaAsset can be shared by many units (bulk add). A tenant table with row-level security. A seat map draft holds planned photo changes per placement in draft_layout (`photos: [{media_asset_id, alt_text}]`); "Publish map" writes them to UnitPhoto in the publish transaction. Units not on a map write UnitPhoto directly.
+- **Site.branding** gains background colours (light, optional dark); the font pair becomes a key into the shared catalogue (see Site above).
+- **Theme / ThemeVersion** lose the booking shell chunk reference (one booking app, FR-BA-045) and gain business case and suggested font pairs (see above).
 
 **SeatMapVersion**: Not used (eng review 5, D1). Publishing copies draft_layout to live_layout, increments live_version, copies unit placements to ProductUnit, checks the publish rules (FR-TA-068c) and bumps `tenant.data_seq` (R18), all in one transaction. Each publish writes an AuditEvent holding the replaced live_layout, which is the map's history.
 
