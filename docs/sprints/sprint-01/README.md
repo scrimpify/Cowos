@@ -9,7 +9,7 @@ The product owner can click through a prototype of the Tenant Admin and of the c
 ## How the prototypes are made [assumed; owner to confirm at planning]
 
 - Clickable HTML prototypes with sample data, no backend, one folder per app under `prototypes/` in this repo, following [DESIGN.md](../../../DESIGN.md).
-- The static screens in [docs/design-samples/](../../design-samples/) (tenant-admin, booking-app and the others) are the starting point.
+- The screens are designed from scratch from the feature documents and DESIGN.md: the `docs/design-samples/` folders are empty and have no screens to start from.
 - Each screen names the feature document it shows, so review comments can be traced to requirements.
 
 ## Committed

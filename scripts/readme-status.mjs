@@ -25,6 +25,9 @@ const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/
 const cells = line => line.split('|').slice(1, -1).map(c => c.trim());
 const isRow = line => /^\|/.test(line) && !/^\|[\s:|-]+\|$/.test(line);
 
+// BACKLOG.md links are relative to docs/; README.md sits one level up.
+const fromDocs = s => s.replace(/\]\((?!https?:|\/|#)([^)]+)\)/g, '](docs/$1)');
+
 // ---------- sources
 function parseBacklog() {
   const setup = [];
@@ -35,7 +38,7 @@ function parseBacklog() {
     if (line.startsWith('## ')) { section = line.slice(3).trim(); continue; }
     if (!isRow(line)) continue;
     const c = cells(line);
-    if (section.startsWith('Setup') && c.length === 2 && c[0] !== 'Item') setup.push({ item: c[0], status: c[1] });
+    if (section.startsWith('Setup') && c.length === 2 && c[0] !== 'Item') setup.push({ item: fromDocs(c[0]), status: fromDocs(c[1]) });
     if (c.length === 5 && /^US-\d+\.\d+$/.test(c[1])) {
       const story = { order: c[0], id: c[1], title: c[2], approval: c[3], status: c[4], section };
       (section.startsWith('Phase 2') ? phase2 : launch).push(story);

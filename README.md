@@ -8,7 +8,7 @@ Website + booking app platform for coworking spaces, by SSPL.
 <!-- status:start -->
 ## Project status
 
-> Generated from `main` by `scripts/readme-status.mjs` on every push. Last change: 2026-12-08 (6122388). Don't edit this section: change [BACKLOG.md](docs/BACKLOG.md), the [sprints](docs/sprints/README.md), the [ADRs](docs/adr/README.md) or the [requirements pack](docs/requirements/README.md) instead.
+> Generated from `main` by `scripts/readme-status.mjs` on every push. Last change: 2026-12-08 (80b5b2a). Don't edit this section: change [BACKLOG.md](docs/BACKLOG.md), the [sprints](docs/sprints/README.md), the [ADRs](docs/adr/README.md) or the [requirements pack](docs/requirements/README.md) instead.
 
 ### Where we are
 
@@ -20,7 +20,7 @@ Website + booking app platform for coworking spaces, by SSPL.
 
 | Setup | Status |
 |-------|--------|
-| Prototypes of every app (owner's request, 2026-12-08) | Not started; Sprints 1–2 ([sprints](sprints/README.md)) |
+| Prototypes of every app (owner's request, 2026-12-08) | Not started; Sprints 1–2 ([sprints](docs/sprints/README.md)) |
 | Foundations: skeleton apps, tenant isolation, sign-in, background worker, infrastructure code | Not started (a first attempt was abandoned on 2026-12-08; tag `archive/sprint-0-code`) |
 | Logging to Seq with masking (D17) | Not started |
 | AWS account and first test deploy | Waiting on the product owner |
@@ -59,6 +59,7 @@ Website + booking app platform for coworking spaces, by SSPL.
 
 **Recent changes on `main`:**
 
+- 2026-12-08 `80b5b2a` Move every Cowos URL to scrimpifysoftware.com (D25, C31)
 - 2026-12-08 `6122388` Archive HANDOFF.md
 - 2026-12-08 `776981f` Add the plan for every sprint, 2 to 15
 - 2026-12-08 `60e93a8` Give each sprint its own folder
@@ -68,7 +69,6 @@ Website + booking app platform for coworking spaces, by SSPL.
 - 2026-12-08 `64c3e9f` Give each requirements change its own document
 - 2026-12-08 `bacd6ac` Keep the project status in README.md, rebuilt on every push to main
 - 2026-12-08 `a695a6d` Approve US-8.14 and US-8.15
-- 2026-12-08 `f1c0ab1` Approve US-1.10 and US-9.12
 
 ### What comes next
 
