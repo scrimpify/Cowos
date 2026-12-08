@@ -8,11 +8,11 @@ Website + booking app platform for coworking spaces, by SSPL.
 <!-- status:start -->
 ## Project status
 
-> Generated from `main` by `scripts/readme-status.mjs` on every push. Last change: 2026-12-08 (f4d11a5). Don't edit this section: change [BACKLOG.md](docs/BACKLOG.md), the [sprints](docs/sprints/README.md), the [ADRs](docs/adr/README.md) or the [requirements pack](docs/requirements/README.md) instead.
+> Generated from `main` by `scripts/readme-status.mjs` on every push. Last change: 2026-12-08 (4106fc7). Don't edit this section: change [BACKLOG.md](docs/BACKLOG.md), the [sprints](docs/sprints/README.md), the [ADRs](docs/adr/README.md) or the [requirements pack](docs/requirements/README.md) instead.
 
 ### Where we are
 
-- **Next sprint:** [Sprint 1](docs/sprints/sprint-01.md), 2026-12-14 to 2026-12-25: Prototypes: Tenant Admin and the booking app ([all sprints](docs/sprints/README.md)).
+- **Next sprint:** [Sprint 1](docs/sprints/sprint-01/README.md), 2026-12-14 to 2026-12-25: Prototypes: Tenant Admin and the booking app ([all sprints](docs/sprints/README.md)).
 - **Requirements pack:** v0.7 (draft, 2026-12-08).
 - **Stories:** 98 for launch and 9 for Phase 2. Done 0, in progress 0, not started 107. Approved 63, waiting for approval 44.
 - **Decisions:** 13 decided, 11 still proposed.
@@ -58,6 +58,7 @@ Website + booking app platform for coworking spaces, by SSPL.
 
 **Recent changes on `main`:**
 
+- 2026-12-08 `4106fc7` Plan the work in 2-week sprints
 - 2026-12-08 `f4d11a5` Point the sprint plan at the feature documents
 - 2026-12-08 `7a8911c` Split the requirements into one document per feature area
 - 2026-12-08 `64c3e9f` Give each requirements change its own document
@@ -67,7 +68,6 @@ Website + booking app platform for coworking spaces, by SSPL.
 - 2026-12-08 `468cf6c` Say where tenants are asked about a domain and dedicated hosting (pack v0.7, C30)
 - 2026-12-08 `3a84e4c` Dedicated hosting as a priced add-on; tenants buy their own domains (pack v0.7, C30)
 - 2026-12-08 `4863e96` Name the admin domain cowosadmin.in
-- 2026-12-08 `7175a6c` Decide D4 domains: two choices in Tenant Admin, Cowos addresses on cowos.in (pack v0.7, C29)
 
 ### What comes next
 
@@ -75,7 +75,7 @@ Website + booking app platform for coworking spaces, by SSPL.
 
 | Sprint | Dates | Goal | Status |
 |:------:|-------|------|--------|
-| [Sprint 1](docs/sprints/sprint-01.md) | 2026-12-14 to 2026-12-25 | Prototypes: Tenant Admin and the booking app | Planned |
+| [Sprint 1](docs/sprints/sprint-01/README.md) | 2026-12-14 to 2026-12-25 | Prototypes: Tenant Admin and the booking app | Planned |
 | Sprint 2 | 2026-12-28 to 2027-01-08 | Prototypes: tenant website themes, marketing site and Super Admin; owner signs off all prototypes | Planned |
 | Sprint 3 | 2027-01-11 to 2027-01-22 | Foundations, and an owner can sign up and set up the business (plan weeks 1–2) | Planned |
 | Sprint 4 | 2027-01-25 to 2027-02-05 | The owner lists what they sell, and the first paid booking end to end (weeks 3–4, **checkpoint**) | Planned |

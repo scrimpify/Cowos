@@ -1,11 +1,17 @@
 # Sprints
 
-Cowos works in **2-week sprints** (product owner, 2026-12-08). This file is the sprint calendar. Each sprint gets its own file (`sprint-NN.md`, from [template.md](template.md)) when it is planned.
+Cowos works in **2-week sprints** (product owner, 2026-12-08). This file is the sprint calendar. Each sprint gets its own folder, `sprint-NN/`, made at planning by copying [template/](template/README.md):
+
+- `README.md`: the sprint plan (goal, dates, committed items with links to their stories and feature documents, status, demo outcome).
+- `review-notes.md`: the product owner's comments at the demo, one row each, with the change record any of them causes.
+- Anything else the sprint produces that isn't code or a requirement: demo screenshots, decisions taken in the sprint.
+
+Requirements and stories are not copied into sprint folders. They stay in the [feature documents](../requirements/features/README.md), because a story can move to another sprint but never to another feature; the sprint plan links to them.
 
 ## Rules
 
 - **A sprint is two weeks, Monday to the second Friday.** Planning is on the first Monday and the demo to the product owner on the last working day.
-- **The sprint file is written at planning**: goal, dates, the stories or items committed, and who does them. During the sprint, each item's status is kept there. At the demo, record what the product owner accepted, what carries over and why.
+- **The sprint plan is written at planning**: goal, dates, the stories or items committed, and who does them. During the sprint, each item's status is kept there. At the demo, record what the product owner accepted, what carries over and why.
 - **Story status lives in [BACKLOG.md](../BACKLOG.md).** When a story changes status in a sprint, update BACKLOG in the same commit. A story is Done only by the definition in CLAUDE.md.
 - **Only approved stories go into a build sprint.** A story tagged **Draft, not approved** in its [feature document](../requirements/features/README.md) is approved first.
 - **New requirements raised in a sprint** (at a prototype review, for example) are written as change records in [requirements/changes/](../requirements/changes/README.md) and scheduled into a later sprint, not added to the current one.
@@ -17,7 +23,7 @@ Sprints 1 and 2 are the prototype phase the product owner asked for on 2026-12-0
 
 | Sprint | Dates | Goal | Stories or items | Status |
 |--------|-------|------|------------------|--------|
-| [1](sprint-01.md) | 2026-12-14 to 2026-12-25 | Prototypes: Tenant Admin and the booking app | Prototype items P1, P2 | Planned |
+| [1](sprint-01/README.md) | 2026-12-14 to 2026-12-25 | Prototypes: Tenant Admin and the booking app | Prototype items P1, P2 | Planned |
 | 2 | 2026-12-28 to 2027-01-08 | Prototypes: tenant website themes, marketing site and Super Admin; owner signs off all prototypes | Prototype items P3 to P6 | Planned |
 | 3 | 2027-01-11 to 2027-01-22 | Foundations, and an owner can sign up and set up the business (plan weeks 1–2) | Foundations (setup); US-1.1, US-1.2, US-1.3, US-1.4, US-1.6, US-1.7, US-8.13, US-2.8 | Planned |
 | 4 | 2027-01-25 to 2027-02-05 | The owner lists what they sell, and the first paid booking end to end (weeks 3–4, **checkpoint**) | US-4.1, US-4.2, US-4.3, US-4.4, US-6.2, US-6.1, US-5.1, US-6.6, US-4.13, US-6.7 | Planned |

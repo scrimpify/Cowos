@@ -6,7 +6,7 @@ SSPL's product: a white-label website + booking app platform for independent cow
 
 ## Start here
 - `docs/BACKLOG.md`: the user stories in build order, with their status. Work is done one story at a time.
-- `docs/sprints/`: 2-week sprints. `README.md` is the sprint calendar (Sprints 1–2 prototypes, 3–15 the build, proposed); each sprint has its own `sprint-NN.md` from `template.md`, written at planning.
+- `docs/sprints/`: 2-week sprints. `README.md` is the sprint calendar (Sprints 1–2 prototypes, 3–15 the build, proposed); each sprint has its own folder `sprint-NN/` (plan in `README.md`, the owner's demo comments in `review-notes.md`), copied from `template/` at planning. Requirements stay in the feature documents; sprint plans link to them.
 - `docs/HANDOFF.md`: current status, what is decided vs open, and where the strategy review stopped. Read first.
 - `docs/original-brief.md`: the product owner's original brief and later clarifications.
 - `docs/requirements/`: requirements pack v0.7 (start with `00-start-here.md`).
