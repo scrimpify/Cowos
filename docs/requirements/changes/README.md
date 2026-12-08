@@ -9,7 +9,7 @@ Each change to the Cowos requirements has its own document here: what was asked,
 - **The heading ends with `(added YYYY-MM-DD, vX.Y)`.** `scripts/readme-status.mjs` reads it to list the latest changes in the README project status.
 - **A decision the change needs** gets an ADR and a row in pack 13 §3 in the same commit ([ADR rules](../../adr/README.md)).
 - **Don't rewrite a decided change to reverse it.** Write a new change that amends it and add a one-line "Amended by Cnn" note to the old one, as C5 has for C29.
-- The detailed requirements stay in the numbered pack files (04 SRS, 05 stories, 07 NFRs), where each has its ID. A change file says which IDs it touches; it does not copy them.
+- The detailed requirements live in the [feature documents](../features/README.md) (functional requirements, stories, flows) and in 07 (non-functional requirements), each with its ID. A change file says which IDs it touches; it does not copy them.
 
 ## Index
 

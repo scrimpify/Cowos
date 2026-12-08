@@ -8,7 +8,7 @@ Website + booking app platform for coworking spaces, by SSPL.
 <!-- status:start -->
 ## Project status
 
-> Generated from `main` by `scripts/readme-status.mjs` on every push. Last change: 2026-12-08 (bacd6ac). Don't edit this section: change [BACKLOG.md](docs/BACKLOG.md), the [ADRs](docs/adr/README.md) or the [requirements pack](docs/requirements/README.md) instead.
+> Generated from `main` by `scripts/readme-status.mjs` on every push. Last change: 2026-12-08 (64c3e9f). Don't edit this section: change [BACKLOG.md](docs/BACKLOG.md), the [ADRs](docs/adr/README.md) or the [requirements pack](docs/requirements/README.md) instead.
 
 ### Where we are
 
@@ -57,6 +57,7 @@ Website + booking app platform for coworking spaces, by SSPL.
 
 **Recent changes on `main`:**
 
+- 2026-12-08 `64c3e9f` Give each requirements change its own document
 - 2026-12-08 `bacd6ac` Keep the project status in README.md, rebuilt on every push to main
 - 2026-12-08 `a695a6d` Approve US-8.14 and US-8.15
 - 2026-12-08 `f1c0ab1` Approve US-1.10 and US-9.12
@@ -66,7 +67,6 @@ Website + booking app platform for coworking spaces, by SSPL.
 - 2026-12-08 `7175a6c` Decide D4 domains: two choices in Tenant Admin, Cowos addresses on cowos.in (pack v0.7, C29)
 - 2026-12-08 `1a847cd` Add self check-in by scanning a QR at the door (pack v0.7, C28)
 - 2026-12-08 `8a40972` Pack v0.7: configurable plans, feature flags, customer promo codes, Phase 2 billing UI
-- 2026-12-08 `c3b3b66` Accept D7 messaging pricing and D16 trial publish
 
 ### What comes next
 

@@ -137,9 +137,10 @@ The release plan (12 §1) has the detail. Requirement tables use these phase cod
 | 01 | [Product Vision & Scope](01-product-vision-and-scope.md) | Problem, goals, users, value proposition, scope, assumptions |
 | 02 | [Personas, Roles & Permissions](02-personas-roles-permissions.md) | Personas, role definitions, permissions matrix |
 | 03 | [Business Requirements (BRD)](03-business-requirements.md) | Business objectives, rules, pricing, billing lifecycle, builder approach |
-| 04 | [Software Requirements (SRS)](04-software-requirements-specification.md) | Numbered functional requirements per application, MoSCoW |
-| 05 | [User Stories](05-user-stories.md) | Epics and stories with Given/When/Then |
-| 06 | [Key User Flows](06-user-flows.md) | Onboarding to publish, integration, booking, refund, suspension |
+| F | [Feature area documents](features/README.md) | One document per feature area (F01 to F18): its functional requirements, user stories and flows |
+| 04 | [Software Requirements (SRS)](04-software-requirements-specification.md) | Conventions and MoSCoW codes; lists the feature document that holds each functional requirement |
+| 05 | [User Stories](05-user-stories.md) | Epic index and open questions on draft stories; lists the feature document that holds each story |
+| 06 | [Key User Flows](06-user-flows.md) | Lists the feature document that holds each flow |
 | 07 | [Non-Functional Requirements](07-non-functional-requirements.md) | Isolation, security, performance, availability, SEO, DPDP |
 | 08 | [High-Level Architecture](08-architecture.md) | Components, tenancy, domains/SSL, storage, jobs, CI/CD |
 | 09 | [Data Model](09-data-model.md) | Entities, relationships, key constraints |

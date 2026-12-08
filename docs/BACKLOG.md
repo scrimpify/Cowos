@@ -1,11 +1,11 @@
 # Cowos · Story Backlog
 
 > We build **one user story at a time, in this order** (product owner, 2026-12-04). The order and checkpoints come from [14-build-plan.md](requirements/14-build-plan.md) §4; its weeks are estimates, shown for reference.
-> Stories: [05-user-stories.md](requirements/05-user-stories.md). Stories waiting for approval are in the same file, tagged **Draft, not approved**.
+> Stories: in the [feature documents](requirements/features/README.md); [05-user-stories.md](requirements/05-user-stories.md) lists which document holds each one. Stories waiting for approval are tagged **Draft, not approved** there.
 
 **Status:** Not started · In progress · Blocked · Waiting · Done. **Done** means every acceptance criterion has a test, CI is green, a second developer reviewed it, it is on staging and the product owner accepted it.
 
-**Approval:** Approved means the product owner approved the story. Draft means it is in 05-user-stories.md tagged "Draft, not approved" and must be approved before it is built; its place here is proposed.
+**Approval:** Approved means the product owner approved the story. Draft means its feature document tags it "Draft, not approved" and must be approved before it is built; its place here is proposed.
 
 **Pack v0.7 (2026-12-08):** the v0.7 Draft stories (US-4.16, US-7.4, US-9.11, US-10.15 to US-10.18) are placed below; their places are proposed. The leads pipeline and the Owner's self-serve plan and billing stories moved to Phase 2 (00 §C27, D22) and are listed at the end. Whether v0.7 moves the launch week is not yet estimated (13 OQ59).
 

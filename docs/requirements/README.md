@@ -13,9 +13,10 @@ New to this work? Read the [handoff notes](../HANDOFF.md) first for current stat
 | 01 | [Product Vision & Scope](01-product-vision-and-scope.md) |
 | 02 | [Personas, Roles & Permissions](02-personas-roles-permissions.md) |
 | 03 | [Business Requirements (BRD)](03-business-requirements.md) |
-| 04 | [Software Requirements Specification (SRS)](04-software-requirements-specification.md) |
-| 05 | [User Stories](05-user-stories.md) |
-| 06 | [Key User Flows](06-user-flows.md) |
+| F | [Feature area documents](features/README.md): requirements, stories and flows, one document per feature area |
+| 04 | [Software Requirements Specification (SRS)](04-software-requirements-specification.md): conventions, and where each requirement went |
+| 05 | [User Stories](05-user-stories.md): epic index, and where each story went |
+| 06 | [Key User Flows](06-user-flows.md): where each flow went |
 | 07 | [Non-Functional Requirements](07-non-functional-requirements.md) |
 | 08 | [High-Level Architecture](08-architecture.md) |
 | 09 | [Data Model](09-data-model.md) |

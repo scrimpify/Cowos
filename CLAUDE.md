@@ -9,6 +9,7 @@ SSPL's product: a white-label website + booking app platform for independent cow
 - `docs/HANDOFF.md`: current status, what is decided vs open, and where the strategy review stopped. Read first.
 - `docs/original-brief.md`: the product owner's original brief and later clarifications.
 - `docs/requirements/`: requirements pack v0.7 (start with `00-start-here.md`).
+- `docs/requirements/features/`: one document per feature area (F01 to F18), each holding its functional requirements, user stories and flows. 04, 05 and 06 keep only the shared rules and say where each item went.
 - `docs/requirements/changes/`: one document per requirements change (C1 to C30). A new requirement gets the next number (C31 onwards) as a new file from `template.md` there, listed in its README and in 00 §2.
 - `docs/adr/`: Architecture Decision Records, one per decision D1 onwards.
 
@@ -37,7 +38,7 @@ ASP.NET Core (.NET 10 LTS) API, React + TypeScript, PostgreSQL, AWS (ap-south-1)
 
 ## Building (later, after the prototypes)
 - `docs/BACKLOG.md` is the ordered list of stories and their status. The order and the checkpoints come from `docs/requirements/14-build-plan.md`; weeks are estimates.
-- Stories are in `docs/requirements/05-user-stories.md`. A story tagged **Draft, not approved** after its title is not approved: don't build it until the product owner approves it, then remove the tag and mark it Approved in `docs/BACKLOG.md`.
+- Stories are in the feature documents in `docs/requirements/features/` (the epic index is in `05-user-stories.md`). A story tagged **Draft, not approved** after its title is not approved: don't build it until the product owner approves it, then remove the tag and mark it Approved in `docs/BACKLOG.md`.
 - When building starts: one story at a time, a failing test for each acceptance criterion first, then the code. A story is **Done** only when every criterion has a test, CI is green, a second developer has reviewed it, it is deployed to staging and the product owner has accepted it.
 
 ## Skill routing
