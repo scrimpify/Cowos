@@ -126,8 +126,8 @@
 | 62 | US-8.11 | Book for a customer | Draft | Not started |
 | 63 | US-8.2 | Front desk check-in | Approved | Not started |
 | 64 | US-8.7 | Validate a booking inside the check-in window | Approved | Not started |
-| 65 | US-8.14 | Let customers check themselves in at the door | Draft | Not started |
-| 66 | US-8.15 | Check myself in at the door | Draft | Not started |
+| 65 | US-8.14 | Let customers check themselves in at the door | Approved | Not started |
+| 66 | US-8.15 | Check myself in at the door | Approved | Not started |
 | 67 | US-8.12 | Manage customers and companies | Draft | Not started |
 | 68 | US-4.5 | Create my own promo code | Approved | Not started |
 | 69 | US-4.16 | Give a promo code to a particular customer | Draft | Not started |
