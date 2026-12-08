@@ -32,4 +32,4 @@ The product owner can click through a prototype of the Tenant Admin and of the c
 
 ## Notes
 
-Sprint 2 (2026-12-28 to 2027-01-08) plans P3 tenant website (the five themes, rendered from a site built in P1), P4 marketing site (`cowos.in`, the pricing page without units, Book a demo), P5 Super Admin (`ops.cowosadmin.in`: tenants, the verification queue and flag, plan catalogue and add-ons, commercial settings, billing operations, offer codes, demo requests, support tools) and P6 the owner's sign-off on all prototypes.
+[Sprint 2](../sprint-02/README.md) (2026-12-28 to 2027-01-08) prototypes the tenant website in all five themes, the marketing site and Super Admin, and ends with the product owner signing off all five prototypes.
