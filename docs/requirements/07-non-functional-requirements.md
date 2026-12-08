@@ -1,6 +1,6 @@
 # 07 · Non-Functional Requirements
 
-> Cowos requirements pack · v0.5 draft · IDs `NFR-<area>-<nn>`; all are MVP (Must, P1) unless marked.
+> Cowos requirements pack · v0.7 draft · IDs `NFR-<area>-<nn>`; all are MVP (Must, P1) unless marked.
 
 ## 1. Multi-tenancy and data isolation
 
@@ -194,10 +194,18 @@ Roles: the **tenant** is the Data Fiduciary for its customers' personal data; **
 | ID | Requirement |
 |----|-------------|
 | NFR-MTR-01 | Usage records are kept: each tenant's daily usage per meter (request units, storage units, and messages per notification channel) is stored and retained at least as long as the invoice or wallet debits it supports, so a tenant can see the daily detail behind any invoice (Pricing Rules #3, #5). |
-| NFR-MTR-02 | Invoices are reproducible: re-rating any past month from the stored daily usage and the rate card version recorded on the invoice gives the same units, slab breakdown, taxable value and GST. A published rate card version is never changed; a price change is a new version effective from the 1st of a later month. A test re-rates fixture months and compares them with the issued invoices (Pricing Rule #4). |
+| NFR-MTR-02 | Invoices are reproducible: re-rating any past month from the stored daily usage, the plan and the rate card version recorded on the invoice gives the same units, slab breakdown, taxable value and GST. A published rate card version is never changed; a price change is a new version effective from the 1st of a later month. A test re-rates fixture months and compares them with the issued invoices (Pricing Rule #4). |
 | NFR-MTR-03 | Exclusions are applied before counting: requests blocked by WAF and SSPL's own health checks, synthetic checks (NFR-OBS-06) and monitoring are not counted as request units. Tests feed log fixtures with blocked and monitoring requests and assert they are excluded (Pricing Rule #3). |
 | NFR-MTR-04 | Each request is counted once and from one durable source: CloudFront standard logs for the tenant's website and booking-app hosts (page views and `/api/*` calls, R22). Each request maps to exactly one tenant by its host; requests that map to no tenant, admin-host traffic and responses other than 2xx or 304 are not billed (Pricing Rule #3, R21). |
 | NFR-MTR-05 | Metering jobs are idempotent: re-running the metering for a day replaces that day's records and never adds to them. The rating job on the 1st runs only after every daily metering job for the last day of the month has finished, and issues at most one server invoice per tenant per month (Pricing Rule #5). |
 | NFR-MTR-06 | Notification counts and wallet debits are exact: each message sent increments its channel's month-to-date count and debits the wallet at that count's slab price in one atomic step (R4), so the count always equals the messages sent and parallel sends at a slab boundary each get the right slab price. Counts reset at 00:00 IST on the 1st. Tests use a fixed clock at the month boundary and parallel sends across a slab boundary (Pricing Rules #4, #6). |
 | NFR-MTR-07 | Trial days are not billed: server usage while the tenant is in Trial is recorded but not rated (Pricing Rule #7). |
 | NFR-MTR-08 | Invoices only from complete data: each metering source records a completed run per IST day, and no server invoice is issued for a month until every day is complete for every source; gaps hold invoices and alert SSPL Finance (C2-A2). |
+
+## 13. Configuration
+
+Added v0.7 (00 §C23, 13 D20).
+
+| ID | Requirement |
+|----|-------------|
+| NFR-CFG-01 | No commercial change needs a code change or a deploy. Plans and their prices (the plan catalogue and rate card, FR-SA-020, FR-SA-020a), trial and billing values (FR-SA-042), offer codes (FR-SA-059) and feature flags (FR-SA-041, FR-SA-041a) are data that SSPL edits in Super Admin. Every change records who made it, when, and the values before and after (FR-PL-070). Values that affect a bill are versioned: plan prices live in a rate card version that takes effect on a 1st and is never changed once in force (NFR-MTR-02), and a change to a trial or billing setting applies only to trials started and invoices issued after it, never to a running trial or an issued invoice [proposed] (13 R41). Feature flags have a platform-wide value and, where the flag allows one, a per-tenant override. A test changes a plan, a setting and a flag on a running system and checks that the next pricing page build, trial and invoice use the new values with no deploy. |

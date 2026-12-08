@@ -1,8 +1,8 @@
 # 05 · User Stories with Acceptance Criteria
 
-> Cowos requirements pack · v0.6 draft · Story IDs `US-<epic>.<n>`; each story lists the FRs it covers. Stories without a phase mark are P1.
+> Cowos requirements pack · v0.7 draft · Story IDs `US-<epic>.<n>`; each story lists the FRs it covers. Stories without a phase mark are P1. A story marked "(Phase 2, v0.7 C27)" moved out of launch scope on 2026-12-08 (00 §C27, D22).
 >
-> **Draft, not approved** after a story title marks a story drafted on 2026-12-04 for a launch requirement that had no story, or written on 2026-12-07 for a feature the owner requested in pack v0.6 (US-2.9, US-2.10, US-4.15, US-6.9). It is not approved or reviewed, and text marked **[proposed]** is a detail the requirements don't state. Don't build a Draft story until the product owner approves it; then remove the tag and mark it Approved in [BACKLOG.md](../BACKLOG.md). The owner's open questions about the drafts are below the epic index.
+> **Draft, not approved** after a story title marks a story drafted on 2026-12-04 for a launch requirement that had no story, written on 2026-12-07 for a feature the owner requested in pack v0.6 (US-2.9, US-2.10, US-4.15, US-6.9), or written on 2026-12-08 for a change the owner requested in pack v0.7 (US-4.16, US-7.4, US-9.11, US-10.15, US-10.16, US-10.17, US-10.18). It is not approved or reviewed, and text marked **[proposed]** is a detail the requirements don't state. Don't build a Draft story until the product owner approves it; then remove the tag and mark it Approved in [BACKLOG.md](../BACKLOG.md). The owner's open questions about the drafts are below the epic index.
 
 ## Epic index
 
@@ -14,9 +14,9 @@
 | E4 | Inventory, pricing and policies | P1 |
 | E5 | Payment gateway and invoicing | P1 |
 | E6 | Customer instant booking | P1 |
-| E7 | Requests, enquiries and tours | P1 |
+| E7 | Requests, enquiries and tours | P1 / P2 (leads pipeline in Phase 2, C27) |
 | E8 | Booking management and front desk | P1 |
-| E9 | Plans, metered billing, wallet, dunning and suspension | P1 |
+| E9 | Plans, metered billing, wallet, dunning and suspension | P1 / P2 (Owner self-serve billing in Phase 2, C27) |
 | E10 | Super Admin and support | P1 |
 | E11 | Existing-website integration | P1 / P2 |
 | E12 | Privacy and data rights | P1 |
@@ -33,6 +33,8 @@
 | 1 | Is the optional convenience fee (FR-TA-071) approved? The handoff note says it was never explicitly approved. | US-4.13 |
 | 2 | These stories were not in the build plan's story list, so their effort may not be in the week 23 estimate. Re-estimate, or accept the risk to the date? | All |
 | 3 | Several cover "Should" requirements (marked S). Keep them in launch scope? | US-1.9, 2.7, 4.13, 5.7, 10.14 |
+| 4 | The v0.7 drafts are not in the build plan yet, and the stories moved to Phase 2 leave it. Does v0.7 move the launch week (13 OQ59)? | US-4.16, 7.4, 9.11, 10.15 to 10.18 |
+| 5 | Is a read-only Enquiries list, with email and WhatsApp to the Owner, enough without the leads pipeline at launch (13 OQ58)? | US-7.4 |
 
 ---
 
@@ -40,10 +42,10 @@
 
 **US-1.1 Sign up and start a trial** (FR-MW-005, FR-MW-006, FR-MW-012, FR-PL-062)
 As a coworking owner, I want to sign up in under 3 minutes so that I can try Cowos without a sales call.
-- **Given** I am on the Cowos sign-up page with `?ref=workloft` in the URL, **when** I submit name, email, mobile, business name, city and slug `acme-hub` and verify both OTPs, **then** a tenant in state `Trial` is created with a 14-day trial end date, referral `workloft` attached, and I land on the onboarding wizard.
+- **Given** I am on the Cowos sign-up page with `?ref=workloft` in the URL, **when** I submit name, email, mobile, business name, city and slug `acme-hub` and verify both OTPs, **then** a tenant in state `Trial` is created with a trial end date set by the trial length in Super Admin (14 days by default, FR-SA-042), referral `workloft` attached, and I land on the onboarding wizard.
 - **Given** the slug `acme-hub` is already taken or reserved, **when** I type it, **then** I see "Not available" within 500 ms and 3 suggested alternatives.
 - **Given** I don't verify my mobile OTP, **when** I try to continue, **then** I can't proceed and can resend the OTP after 30 seconds (max 5 per hour).
-- **Given** I'm in Trial, **when** I look at Billing, **then** I see that server usage isn't billed during the trial and that notifications need wallet balance from day one (Pricing Rule #7).
+- **Given** I'm in Trial, **when** I open the Tenant Admin, **then** the status banner tells me my trial end date, that server usage isn't billed during the trial, that notifications need wallet balance from day one, and "Contact Cowos" to choose a plan (Pricing Rule #7, FR-TA-184; the Billing page is Phase 2, C27).
 
 **US-1.2 Choose my goal** (FR-TA-001, FR-TA-006)
 As a new tenant, I want to say whether I need a full website or only a booking app so that the wizard only asks what I need.
@@ -158,10 +160,11 @@ As an owner, I want to upload photos straight from my phone so that I don't have
 
 ## E3 · Publishing, versions and domains
 
-**US-3.1 First publish with approval** (FR-TA-041, FR-TA-042, FR-SA-010)
+**US-3.1 First publish with approval** (FR-TA-041, FR-TA-042, FR-SA-010, FR-SA-010a)
 As a tenant owner, I want to publish my site so that customers can find and book me.
-- **Given** all pre-publish checks pass, **when** I click Publish for the first time, **then** the site status becomes "In review · typical under 4 working hours · you can keep editing", and SSPL's queue receives the request (11A).
-- **Given** I'm in Trial, **when** my site is published, **then** it goes live on the platform subdomain only, marked `noindex`, and custom domains stay locked until I add a payment method (Pricing Rule #7).
+- **Given** all pre-publish checks pass and manual verification is on (`manual_verification_required`, C26), **when** I click Publish for the first time, **then** the site status becomes "In review · typical under 4 working hours · you can keep editing", and SSPL's queue receives the request (11A).
+- **Given** I'm in Trial, **when** my site is published, **then** it goes live on the platform subdomain only, marked `noindex`, and custom domains stay locked until my tenant is Active; at launch SSPL activates it in Super Admin when I agree a plan (Pricing Rule #7, C27).
+- **Given** manual verification is off, **when** I click Publish for the first time, **then** my site goes live without SSPL review if all automated checks pass, or goes to SSPL's queue with the reason if any check fails (US-10.17).
 - **Given** my tenant is Suspended, **when** I click Publish, **then** it is rejected with "Your site is suspended. Contact SSPL support." and the reason (CEO-A1).
 - **Given** SSPL approves, **when** the approval is recorded, **then** the site is live on `acme-hub.cowos.site` within 2 minutes and I get an email and WhatsApp with the live link.
 - **Given** SSPL requests changes, **when** I open the admin, **then** I see the reviewer's notes and can republish after fixing.
@@ -189,7 +192,7 @@ As an owner, I want my site to load quickly and rank so that customers find me.
 **US-3.5 Reach the space from the website** (FR-TW-004, FR-TW-005, FR-TW-006, FR-TW-009) · **Draft, not approved**
 As a visitor, I want to book, call or write from any page so that I can act when I decide.
 - **Given** I press Book on the meeting room, **when** the booking app opens, **then** that product is already selected.
-- **Given** I send the contact form, **when** it is accepted, **then** a lead is created and the space is told. A bot filling the hidden field is rejected.
+- **Given** I send the contact form, **when** it is accepted, **then** it is saved in the space's Enquiries list and the space is told by email and WhatsApp (US-7.4; leads are Phase 2, C27). A bot filling the hidden field is rejected.
 - **Given** I'm on a phone, **when** I scroll, **then** one floating Book bar with a WhatsApp button shows, and nothing else floats.
 
 **US-3.6 Be warned when my domain breaks** (FR-TA-055, FR-PL-020) · **Draft, not approved**
@@ -269,6 +272,16 @@ As an owner, I want to add photos to seats and cabins while I draw my map so tha
 - **Given** I select 12 open desks, **when** I choose "Add photos to 12 seats" with 2 photos, **then** all 12 seats show those photos and each file is stored once.
 - **Given** a seat already has 5 photos, **when** I try to add a sixth, **then** I'm told the limit is 5 per seat.
 - **Given** I upload a photo without alt text, **when** I save, **then** I'm shown a suggested alt text that I must confirm or edit.
+
+**US-4.16 Give a promo code to a particular customer** (FR-TA-150, FR-TA-150a, FR-TA-156, FR-TA-159, FR-BA-016) · Added v0.7 · **Draft, not approved**
+As a tenant owner, I want to give a promo code to one customer so that I can reward or win back that person without a public offer.
+- **Given** I'm creating a promo code, **when** I limit it to the customers Ravi and Priya picked from my customer list and save, **then** the code is Private, is never shown in offer banners, and keeps all the other promo code rules (type, value, max discount, validity, usage limits, products, locations).
+- **Given** I open Ravi's profile, **when** I choose "Give a promo code", **then** the promo code form opens with Ravi already chosen, and after I save, his profile lists the code and shows it as not used.
+- **Given** Ravi is signed in to the booking app, **when** he applies the code at checkout, **then** the discount applies, and his profile shows the code as used.
+- **Given** another customer, or someone not signed in, types Ravi's code, **when** they apply it, **then** they see "This code isn't valid", the same message as for an unknown code [proposed].
+- **Given** I'm a Manager assigned to Madhapur, **when** I give a code to a customer, **then** I can only apply it to Madhapur products.
+- **Given** I send the code to Ravi by WhatsApp, SMS or email from his profile, **when** the message is sent, **then** it is charged to my wallet like any other message (Pricing Rule #6) [proposed].
+- **Given** front desk staff apply a promo code for a customer (US-8.11), **when** the code was given only to Ravi and the booking is for another customer, **then** it is refused.
 
 **US-4.8 See today on the map** (FR-TA-068e) · After launch (CEO review 3, R3-C4)
 As front desk staff, I want to see who sits where today so that I can greet people and fix mix-ups quickly.
@@ -402,11 +415,19 @@ As a customer, I want to request the event hall for a Saturday workshop so that 
 - **Given** the tenant approves, **when** approval is saved, **then** I get a payment link valid for 24 hours, and the slot is reserved for me until the link expires.
 - **Given** the tenant doesn't respond in 24 hours, **when** the SLA expires, **then** the request is auto-declined and I'm notified with the tenant's phone number.
 
-**US-7.2 Book a tour for a private cabin** (FR-BA-021, FR-TA-069, FR-TA-112)
+**US-7.2 Book a tour for a private cabin** (FR-BA-021, FR-TA-069, FR-TA-184)
 As a startup founder, I want to schedule a visit to see a 6-seat cabin so that I can decide before committing.
-- **Given** the tenant has tour slots Mon–Sat 11:00–17:00, **when** I pick Thursday 15:00, team size 6, move-in 1 Dec, **then** a lead is created at stage "Tour scheduled", I get a confirmation with directions, and the tenant's assigned staff gets a WhatsApp notification.
+- **Given** the tenant has tour slots Mon–Sat 11:00–17:00, **when** I pick Thursday 15:00, team size 6, move-in 1 Dec, **then** the tour is saved in the tenant's Enquiries list (US-7.4), I get a confirmation with directions, and the Owner gets an email and a WhatsApp notification. From Phase 2 the tour also creates a lead at stage "Tour scheduled" (FR-TA-112, C27).
 
-**US-7.3 Work the lead pipeline** (FR-TA-112, FR-TA-113)
+**US-7.4 See every enquiry in one list** (FR-TA-184) · Added v0.7 · **Draft, not approved**
+As a tenant owner, I want each website enquiry and tour request sent to me and kept in a list so that I don't lose one while the leads pipeline is not yet there.
+- **Given** a visitor sends my website contact form, an Enquire product form or a tour request, **when** it is accepted, **then** I get it by email and WhatsApp, sent as a platform message and not charged to my wallet, and it is added to Enquiries in the Tenant Admin [proposed].
+- **Given** I open Enquiries, **when** the list loads, **then** I see each enquiry's date, type, name, phone, email, product and message, newest first, and I can call or WhatsApp the person from it [proposed].
+- **Given** an enquiry, **when** I try to edit it, change its stage or convert it to a customer, **then** I can't; the list is read-only at launch, and Phase 2 turns enquiries into leads (13 OQ58).
+- **Given** the WhatsApp message to me fails, **when** I open Enquiries, **then** the enquiry is still there.
+- **Given** I export all my data (US-12.2), **when** the file is ready, **then** it includes my enquiries.
+
+**US-7.3 Work the lead pipeline** (FR-TA-112, FR-TA-113) · (Phase 2, v0.7 C27)
 As a tenant owner, I want to move leads through stages so that I don't lose deals.
 - **Given** a lead at "Tour done", **when** I move it to "Won" and click "Create booking", **then** a customer record is created (or matched by phone) and a monthly booking form opens prefilled with the cabin and start date.
 - **Given** a lead has a follow-up date of today, **when** I open the dashboard, **then** it appears under "Follow-ups due".
@@ -460,7 +481,7 @@ As an owner, I want to choose channels per event so that customers hear what mat
 
 **US-8.9 See my day on the dashboard** (FR-TA-173) · **Draft, not approved**
 As an owner, I want today's numbers on one screen so that I know what needs attention.
-- **Given** I sign in, **when** the dashboard opens, **then** I see today's bookings, this month's revenue (online and offline), occupancy by product, new leads, pending requests, unpaid invoices and visitor count.
+- **Given** I sign in, **when** the dashboard opens, **then** I see today's bookings, this month's revenue (online and offline), occupancy by product, pending requests, unpaid invoices and visitor count. The "new leads" tile is Phase 2 (C27).
 - **Given** my first online booking is paid, **when** I open the dashboard, **then** a card says "Your first online booking: ₹<amount> straight to your bank. Cowos took ₹0." with a share button, I get it on WhatsApp once, and a dismissed card never returns.
 
 **US-8.10 See bookings on a calendar and their history** (FR-TA-090, FR-TA-097) · **Draft, not approved**
@@ -491,12 +512,14 @@ As an owner, I want a change history so that I can trace a mistake.
 
 ## E9 · Platform billing, dunning and suspension
 
-**US-9.1 Add a payment method to go Active** (FR-TA-176, FR-PL-062, FR-PL-063)
+**US-9.1 Add a payment method to go Active** (FR-TA-176, FR-PL-062, FR-PL-063) · (Phase 2, v0.7 C27)
+At launch SSPL activates the tenant and records how it pays (US-10.18).
 As a trial tenant, I want to add a payment method so that I can use my own domain and get indexed.
 - **Given** I'm in Trial, **when** I add a custom domain, **then** I'm told custom domains need an Active tenant and shown "Add a payment method"; there is no plan picker (28A).
 - **Given** I'm in Trial, **when** I add a payment method (Razorpay payment link details, or UPI Autopay / e-mandate with a ₹5,000 maximum), **then** my tenant becomes `Active` straight away, the domain step unlocks and my site is no longer `noindex`; my first server invoice arrives on the 1st of the next month, for the server units used since I became Active (Pricing Rules #5, #7).
 
-**US-9.2 Transparent billing page** (FR-TA-175, FR-PL-064, FR-PL-068, FR-MW-003)
+**US-9.2 Transparent billing page** (FR-TA-175, FR-PL-064, FR-PL-068, FR-MW-003) · (Phase 2, v0.7 C27)
+At launch the Owner gets each server invoice by email and WhatsApp, with units per meter and the slab breakdown on a Usage plan (US-9.6), and sees the status banner (US-9.11).
 As a tenant owner, I want to see exactly what I'm paying for so that I trust Cowos.
 - **Given** I open Billing, **when** the page loads, **then** I see my latest server invoice (issued on the 1st, due date, amount with GST, status) with one line per server meter showing units and the slab breakdown, "0% commission: ₹0 on ₹3,42,000 of bookings" and my wallet balance, but never another tenant's usage (5A, Pricing Rule #5).
 - **Given** it's mid-month, **when** I open Billing, **then** I see month-to-date units per server meter with the slab breakdown and "This month so far: about ₹<amount> + GST · estimate, final on the 1st", updated daily (15A).
@@ -509,7 +532,7 @@ As SSPL, I want to restrict, not break, a non-paying tenant so that their custom
 
 **US-9.4 Suspension and data retention** (FR-PL-062, FR-PL-071, FR-SA-052)
 As a tenant owner who stopped paying, I want my data kept for a while so that I can come back or take it with me.
-- **Given** I'm 22 days past due, **when** the billing job runs, **then** my website shows a page in my theme with my name, address, phone, WhatsApp and "Online booking is temporarily unavailable", and I can still log in to pay or export (10A).
+- **Given** I'm 22 days past due, **when** the billing job runs, **then** my website shows a page in my theme with my name, address, phone, WhatsApp and "Online booking is temporarily unavailable", and I can still pay by the invoice's payment link (also in the status banner, US-9.11) and log in to export (10A, C27).
 - **Given** I've been suspended for 90 days, **when** the retention job runs after 3 reminder emails, **then** personal data and content are deleted, tax invoices are archived per retention rules, and SSPL keeps an audit record of the deletion.
 
 **US-9.5** Removed in v0.3 (end of the pilot free year removed with the pilot programme; every tenant's server usage is billed once it becomes Active, Pricing Rule #7).
@@ -522,7 +545,8 @@ As a tenant owner, I want my server usage priced in slabs like an electricity bi
 - **Given** WAF blocked 5,000 requests to my site, **when** request units are counted, **then** those requests are not counted, nor are SSPL's health checks and monitoring (Pricing Rule #3).
 - **Given** I was in Trial from 3 to 16 October and became Active on 17 October, **when** October is invoiced, **then** only units from 17 October onwards are billed (Pricing Rule #7).
 
-**US-9.8 Choose the Fixed plan** (FR-TA-182, FR-PL-060, FR-PL-062, FR-TA-175, FR-SA-020, FR-MW-002)
+**US-9.8 Choose the Fixed plan** (FR-TA-182, FR-PL-060, FR-PL-062, FR-TA-175, FR-SA-020, FR-MW-002) · (Phase 2, v0.7 C27)
+At launch SSPL sets the plan and the Fixed plan invoice rules are tested in US-10.18. What the pricing page shows at launch is in US-10.15 (C24); with `usage_plan_enabled` off it shows no Usage column.
 As a tenant owner, I want one flat monthly fee with unlimited use so that my bill is the same every month.
 - **Given** the rate card in force has a Fixed plan fee of ₹F and allowances of 1,000 WhatsApp, 500 SMS and 5,000 emails a month, **when** I visit the pricing page, **then** I see a "Start free trial" button and one comparison table with sample spaces as rows and Fixed ("₹F/month · unlimited website and booking-app traffic · includes 1,000 WhatsApp, 500 SMS, 5,000 emails a month") and Usage as columns, the cheaper cell in each row marked "Lower" (Pricing Rule #12, DR3-1A, DR3-9A).
 - **Given** my trial is running, **when** I add a payment method and choose Fixed on 17 October (a 31-day month), **then** I become Active and October's invoice on 1 November has one line, "Fixed plan, 15 of 31 days" at ₹F × 15 ÷ 31, plus GST, with no server meter lines.
@@ -530,27 +554,37 @@ As a tenant owner, I want one flat monthly fee with unlimited use so that my bil
 - **Given** I've sent 1,000 WhatsApp messages this month on Fixed, **when** the 1,001st is sent, **then** it is debited from my wallet at the Usage plan WhatsApp slab price, and Billing shows "WhatsApp allowance used · further messages come from your wallet".
 - **Given** I was Suspended from 22 to 30 November, **when** November is invoiced, **then** the Fixed plan line covers 1–21 November only.
 
-**US-9.9 Switch plans** (FR-TA-182, FR-TA-175, FR-PL-060)
+**US-9.9 Switch plans** (FR-TA-182, FR-TA-175, FR-PL-060) · (Phase 2, v0.7 C27)
+At launch SSPL switches the plan for the Owner, from the 1st of the next month (US-10.18).
 As a tenant owner, I want to move between Fixed and Usage when my business changes so that I always pay the better way.
 - **Given** I'm on Usage, **when** I open Billing after my first full month, **then** I see "Last month on the Fixed plan: about ₹<amount>" next to what I paid.
 - **Given** I'm on Usage, **when** I choose "Switch to Fixed" on 12 December, **then** Billing shows "Fixed plan from 1 January", I get a confirmation email, and December is still billed on Usage.
 - **Given** a switch is scheduled, **when** I cancel it before 1 January, **then** I stay on Usage.
 - **Given** I'm a Manager, **when** I open Billing, **then** I can't change the plan.
 
-**US-9.7 Notification wallet with slab prices** (FR-PL-042, FR-PL-040, FR-TA-180)
+**US-9.7 Notification wallet with slab prices** (FR-PL-042, FR-PL-040, FR-TA-184, FR-SA-060)
 As a tenant owner, I want each message priced by my monthly count so that I know what notifications cost.
-- **Given** the WhatsApp slabs are messages 1–500 at ₹A and 501 upwards at ₹B, and I've sent 500 WhatsApp messages this month, **when** the 501st is sent, **then** my wallet is debited ₹B in the same transaction that sets the count to 501, and the wallet page shows the count and slab 2 for WhatsApp (Pricing Rules #4, #6, R4).
+- **Given** the WhatsApp slabs are messages 1–500 at ₹A and 501 upwards at ₹B, and I've sent 500 WhatsApp messages this month, **when** the 501st is sent, **then** my wallet is debited ₹B in the same transaction that sets the count to 501, and the wallet transaction records the count and slab 2 for WhatsApp, which SSPL sees in Super Admin (Pricing Rules #4, #6, R4). The Owner's wallet page is Phase 2 (FR-TA-180, C27).
 - **Given** a WhatsApp message fails and its SMS fallback is sent, **when** both are counted, **then** each counts once on its own meter (Pricing Rule #3).
-- **Given** my balance is ₹0, **when** a booking confirmation is due by WhatsApp or SMS, **then** it goes by email only, and Billing and the wallet page show "Customers now get email-only notifications · Top up".
+- **Given** my balance is ₹0, **when** a booking confirmation is due by WhatsApp or SMS, **then** it goes by email only, the Tenant Admin status banner shows "Customers now get email-only notifications · Top up" with a wallet top-up payment link, and I get the same notice by email and WhatsApp (C27).
 - **Given** my balance is ₹0, **when** a customer signs in by phone OTP, **then** the OTP is sent and my balance goes below zero, down to a floor of −₹500 (Pricing Rule #6).
 - **Given** a new calendar month starts (IST), **when** the first message of the month is sent on any channel, **then** it is priced at that channel's slab 1.
 - **Given** my balance covers one more WhatsApp message, **when** two WhatsApp notifications are sent at the same moment, **then** only one debit succeeds, the other goes by email, and the balance never drops below ₹0 (R4).
 
-**US-9.10 Be warned about rising usage** (FR-TA-181) · **Draft, not approved**
+**US-9.10 Be warned about rising usage** (FR-TA-181) · (Phase 2, v0.7 C27) · **Draft, not approved**
 As an owner, I want an alert when my usage climbs so that the bill doesn't surprise me.
 - **Given** I set ₹1,000, **when** the month's estimate passes ₹800 and then ₹1,000, **then** each time I get one email, one WhatsApp message and a banner, none charged to my wallet.
 - **Given** I set nothing, **when** the estimate passes last month's invoice by 50%, **then** I get one alert.
 - **Given** any alert, **when** it fires, **then** my website and bookings keep working.
+
+**US-9.11 See what needs action on my account** (FR-TA-184, FR-SA-060) · Added v0.7 · **Draft, not approved**
+As a tenant owner, I want a banner when my trial, wallet or invoice needs action so that I can pay or ask Cowos without hunting for a billing page.
+- **Given** my trial is in its last days (daily reminders from day 10, BRD §7.3), **when** I open the Tenant Admin, **then** a banner shows the trial end date and "Contact Cowos" to agree a plan.
+- **Given** my trial has ended and I haven't agreed a plan, **when** I open the Tenant Admin, **then** the banner says "Your trial has ended" with the date my site pauses (day 45 by default, FR-SA-042) and "Contact Cowos".
+- **Given** my wallet balance has reached ₹0, **when** I open the Tenant Admin, **then** the banner shows the balance with a wallet top-up payment link and "Contact Cowos", and paying the link credits my wallet automatically [proposed].
+- **Given** my server invoice is past due, **when** I open the Tenant Admin, **then** the banner shows the amount, the due date and the invoice's Razorpay payment link.
+- **Given** nothing needs action, **when** I open the Tenant Admin, **then** no banner shows, and there is no Billing, plan or wallet page in the menu (Phase 2, C27).
+- **Given** I'm Staff, **when** I sign in, **then** I don't see the banner's amounts or payment links [proposed].
 
 ---
 
@@ -590,15 +624,16 @@ As SSPL, I want each live tenant's paid online bookings per month so that I know
 
 **US-10.7 Edit the rate card** (FR-SA-020, FR-MW-003, FR-MW-013)
 As SSPL, I want to set slab prices per meter in one place so that tenant bills, wallet debits and the pricing page all use the same prices.
-- **Given** I create a version effective 1 January with a slab table for each of the six meters (server request units, server storage units, OTP SMS, other SMS, WhatsApp, email), **when** I publish it, **then** the publish is audited with my name, the pricing page shows it from 1 January, and December's invoices and wallet debits still use the December version (Pricing Rule #4).
+- **Given** I create a version effective 1 January with a slab table for each of the six meters (server request units, server storage units, OTP SMS, other SMS, WhatsApp, email), **when** I publish it, **then** the publish is audited with my name, its prices apply from 1 January (the pricing page shows Fixed fee plans' fees but never units or slab tables, C24), and December's invoices and wallet debits still use the December version (Pricing Rule #4).
 - **Given** a slab table with a gap or an overlap, or more than one open-ended slab, **when** I publish, **then** it is rejected with the meter and the slab named.
 - **Given** slab 1 for email is 1–1,000 at ₹0, **when** I publish, **then** it is accepted as a free allowance.
 - **Given** a version already in force, **when** I try to change a price in it, **then** I can't; I create a new version from a later 1st.
 
-**US-10.9 Give an early tenant a free period** (FR-SA-059, FR-TA-183) · Added v0.5
+**US-10.9 Give an early tenant a free period** (FR-SA-059, FR-SA-060) · Added v0.5 · changed v0.7 (C27): at launch SSPL attaches the code; the Owner enters codes from Phase 2 (FR-TA-183)
 As SSPL, I want to give the first few tenants a code that makes Cowos free for some months so that they join early.
-- **Given** I created the code LAUNCH5 for 100% off, 6 months and 5 tenants, **when** an Owner enters it on the Billing page, **then** the page shows "100% off the plan fee and server usage for 6 months" and that month's server invoice is ₹0 with a discount line.
-- **Given** 5 tenants have redeemed LAUNCH5, **when** a sixth enters it, **then** it is refused with "This code has been fully used".
+- **Given** I created the code LAUNCH5 for 100% off, 6 months and 5 tenants, **when** I attach it to a tenant in Super Admin, **then** the Owner gets an email saying "100% off the plan fee and server usage for 6 months", the action is audited, and that month's server invoice is ₹0 with a discount line.
+- **Given** 5 tenants have redeemed LAUNCH5, **when** I attach it to a sixth, **then** it is refused with "This code has been fully used".
+- **Given** LAUNCH5 is limited to chosen plans [proposed], **when** I attach it to a tenant on another plan, **then** it is refused with the reason (C23).
 - **Given** a tenant's free period ends in 30 days, **when** the day comes, **then** the Owner is told the end date and the estimated first full invoice.
 
 **US-10.8 Compare cost with billed revenue** (FR-SA-022, FR-PL-069) · Launch + about 4 weeks (CEO review 3, R3-C2)
@@ -632,6 +667,46 @@ As a Super Admin, I want themes, settings and health in one place so that I can 
 As SSPL support, I want tenant tickets in a list so that none is lost.
 - **Given** an owner creates a ticket, **when** I open support, **then** it is listed with its tenant and status, and my reply reaches the owner.
 
+**US-10.15 Manage the plan catalogue and the Usage plan flag** (FR-SA-020, FR-SA-020a, FR-SA-041a, FR-MW-013, FR-PL-061, NFR-CFG-01) · Added v0.7 · **Draft, not approved**
+As SSPL, I want to create and change plans in Super Admin so that a new plan or a new price never needs a code change or a deploy.
+- **Given** I create a Fixed fee plan with a name, a short description, a monthly fee of ₹F excluding GST, a message allowance per channel, visibility Public and status Draft, **when** I add it to a rate card version that takes effect on a 1st and publish that version, **then** from that 1st the plan is offered to tenants and shown on the pricing page with its fee and what is included in plain words, with no deploy.
+- **Given** a plan in a rate card version already in force, **when** I try to change its fee, **then** I can't; I create a new version from a later 1st, and no past bill changes (Pricing Rule #4).
+- **Given** I set a plan to Hidden, **when** a visitor opens the pricing page, **then** the plan isn't shown, and I can still assign it to a tenant.
+- **Given** I retire a plan that tenants are on, **when** the change saves, **then** those tenants stay on it until SSPL moves them, and no other tenant can be put on it.
+- **Given** I create or edit a plan, **when** I look for features or limits to set, **then** there are none: every plan has every feature (Pricing Rule #2, FR-PL-061).
+- **Given** I choose a billing cycle, **when** the plan form opens, **then** Monthly is offered; annual plans stay [proposed] until 13 OQ55 is answered.
+- **Given** `usage_plan_enabled` is off, **when** a visitor opens the pricing page or I assign a plan to a tenant, **then** no Usage-type plan is shown or offered, tenants already on a Usage plan stay on it [proposed], and metering keeps running for every tenant (Pricing Rule #10).
+- **Given** the flag is on, **when** a visitor opens the pricing page, sign-up or the help centre, **then** a Usage plan shows its name, its description and, if I entered one, a typical monthly range [proposed], and never request units, storage units, meter definitions or slab tables (C24, 13 OQ56).
+- **Given** I change a plan or turn the flag on or off, **when** the change saves, **then** the audit log records my name, the time, the old value and the new value.
+
+**US-10.16 Edit trial and billing settings** (FR-SA-042, NFR-CFG-01) · Added v0.7 · **Draft, not approved**
+As SSPL, I want trial and billing values to be settings so that I can change them without a code change.
+- **Given** no setting has been changed, **when** I open the trial and billing settings, **then** I see the defaults: trial length 14 days, TrialEnded reminders on days 15, 22, 29 and 40, Suspended on day 45, invoices due in 10 days, the dunning stage days (Pricing Rule #8), wallet floor −₹500 and minimum top-up ₹500.
+- **Given** I change the trial length, **when** a tenant signs up after the change, **then** its trial uses the new length, and tenants already in Trial keep their end date [proposed].
+- **Given** I change the invoice due period, **when** the next invoices are issued, **then** they use the new period, and invoices already issued keep their due date [proposed].
+- **Given** I change the minimum top-up, **when** SSPL next sends a wallet top-up payment link, **then** the link can't be for less than the new minimum.
+- **Given** I save any change, **when** I open the audit log, **then** it shows my name, the time, the old value and the new value.
+
+**US-10.17 Turn manual verification of new tenants on or off** (FR-SA-010, FR-SA-010a, FR-SA-041a) · Added v0.7 · **Draft, not approved**
+As SSPL, I want to choose whether a person reviews each new tenant's first publish so that tenants can go live at once when the automated checks are enough.
+- **Given** `manual_verification_required` is on (the value the pack assumes at launch, 13 OQ57), **when** a tenant publishes for the first time, **then** it goes to the review queue as in US-3.1 and US-10.1.
+- **Given** the flag is off, **when** a tenant that has entered its legal name, GSTIN or PAN, address and contact publishes for the first time, and GSTIN or PAN verification, phone and email verification and the content scan all pass, **then** its site goes live with no SSPL step and the Owner gets the live link by email and WhatsApp.
+- **Given** the flag is off, **when** any automated check fails or can't run (for example the GSTIN service is down), **then** the tenant goes to the manual review queue with the reason shown to the reviewer.
+- **Given** the flag is off and Razorpay KYC is pending, **when** the tenant's checks pass, **then** it goes live with online payment off until KYC completes (33A).
+- **Given** the flag is off, **when** I mark one tenant as "Manual review required" [proposed], **then** that tenant's first publish goes to the queue.
+- **Given** tenants are waiting in the queue, **when** I turn the flag off, **then** they stay in the queue [proposed], and the change is audited with my name.
+- **Given** a tenant went live without review, **when** I find a problem, **then** I can unpublish or suspend it (FR-SA-011, US-10.3).
+
+**US-10.18 Operate a tenant's plan and payments from Super Admin** (FR-SA-060, FR-SA-059, FR-PL-060, FR-PL-062, FR-SA-024) · Added v0.7 · **Draft, not approved**
+As SSPL, I want to set a tenant's plan, activate it and record its payments in Super Admin so that billing runs at launch without self-serve billing screens in the Tenant Admin.
+- **Given** a tenant in Trial or TrialEnded has agreed a plan, **when** I choose the plan, record how it pays (Razorpay payment link, or UPI Autopay / e-mandate with a ₹5,000 maximum) and activate it, **then** the tenant becomes `Active` at once, the plan starts that day, custom domains and indexing unlock, the Owner gets an email confirming the plan, and the action is audited with my name (Pricing Rules #7, #12).
+- **Given** I activated a tenant on a Fixed fee plan on 17 October (a 31-day month), **when** October is invoiced on 1 November, **then** the invoice has one line, "<plan name>, 15 of 31 days" at ₹F × 15 ÷ 31, plus GST, with no server meter lines.
+- **Given** a tenant on a Fixed fee plan has used its WhatsApp allowance for the month, **when** the next WhatsApp message is sent, **then** it is debited from the wallet at the Usage plan WhatsApp slab price.
+- **Given** an Active tenant, **when** I switch its plan on 12 December, **then** the new plan applies from 1 January, December is billed on the old plan, the Owner gets an email, and I can cancel the switch before 1 January.
+- **Given** `usage_plan_enabled` is off, **when** I choose a plan for a tenant, **then** no Usage-type plan is offered (US-10.15).
+- **Given** an invoice is issued, **when** it is sent, **then** the Owner gets it by email and WhatsApp with a Razorpay payment link, and paying the link marks the invoice paid.
+- **Given** the Owner asks to top up the wallet, **when** I send a wallet top-up payment link for at least the minimum top-up and the Owner pays it, **then** the wallet is credited automatically [proposed] and the top-up shows in the tenant's wallet transactions in Super Admin.
+
 ---
 
 ## E11 · Existing-website integration
@@ -656,7 +731,7 @@ As a customer, I want to download or delete my data so that I control my informa
 
 **US-12.2 Tenant exports everything** (FR-PL-071, BR-22)
 As a tenant owner, I want to export all my data so that I'm never locked in.
-- **Given** I click "Export all data", **when** the job finishes, **then** I get an email with a download link (valid 24 hours, requires login) containing CSV/JSON for customers, companies, bookings, payments, invoices, leads, content, and a media zip.
+- **Given** I click "Export all data", **when** the job finishes, **then** I get an email with a download link (valid 24 hours, requires login) containing CSV/JSON for customers, companies, bookings, payments, invoices, enquiries (leads from Phase 2, C27), content, and a media zip.
 
 ---
 

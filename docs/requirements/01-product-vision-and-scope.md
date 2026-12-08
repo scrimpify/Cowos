@@ -1,6 +1,6 @@
 # 01 · Product Vision & Scope
 
-> Cowos requirements pack · v0.5 draft · Depends on decisions in [00-start-here.md](00-start-here.md)
+> Cowos requirements pack · v0.7 draft · Depends on decisions in [00-start-here.md](00-start-here.md)
 
 ## 1. Vision statement
 
@@ -23,7 +23,7 @@ Independent coworking operators (1–3 centres, 20–300 seats) run their busine
 
 | Goal | Measure | Target (12 months after MVP launch) |
 |------|---------|-------------------------------------|
-| G1. Fast time to value | Median time from sign-up to published site | Under 2 hours of tenant effort; under 1 day elapsed (including first-publish approval) |
+| G1. Fast time to value | Median time from sign-up to published site | Under 2 hours of tenant effort; under 1 day elapsed (including first-publish review when manual verification is on, D23) |
 | G2. Tenants get real direct bookings | % of active tenants with ≥10 paid online bookings/month, from the tenant scorecard (CEO-A4) | ≥60% by month 6 after launch |
 | G3. Cost recovery for SSPL (CEO-A5) | Paying tenants; billed server and notification revenue against SSPL's production AWS and messaging-provider cost, tracked monthly in the Super Admin cost view (Pricing Rule #10) | 150 paying tenants; billed server and notification revenue covers SSPL's production AWS and messaging-provider cost by launch + 18 months |
 | G4. Retention | Monthly logo churn | ≤3% |
@@ -51,7 +51,7 @@ Independent coworking operators (1–3 centres, 20–300 seats) run their busine
 | | Aggregator / marketplace | Cowos |
 |---|---|---|
 | Who owns the customer | Aggregator | Tenant |
-| Fee | Commission or listing fee per lead/booking | The tenant's choice of a Fixed plan (flat monthly fee, unlimited use within message fair use) or a Usage plan (metered server usage and notifications in published slabs); **0% commission** (D1, Pricing Rule #12) |
+| Fee | Commission or listing fee per lead/booking | A plan from SSPL's plan catalogue: a Fixed fee plan (flat monthly fee, unlimited use within message fair use) or, when SSPL offers Usage plans, a Usage plan (metered server usage and notifications); **0% commission** (D1, D20, Pricing Rule #12) |
 | Branding | Aggregator's brand; your space is one of many listings | Your logo, colours and domain |
 | Competitors shown next to you | Yes | Never |
 | Payment settlement | Aggregator collects and pays out on its schedule | Straight to your bank via your own Razorpay account |
@@ -64,7 +64,7 @@ Positioning point: Cowos is **complementary** to aggregators in year 1. Tenants 
 
 | | Global coworking software | Cowos |
 |---|---|---|
-| Price | USD pricing per location/member | INR: a Fixed plan or a Usage plan, both with every feature, at the prices shown on the pricing page (D1, Pricing Rules #3–#6, #12) |
+| Price | USD pricing per location/member | INR: plans from SSPL's plan catalogue, every plan with every feature, shown in plain words on the pricing page (D1, D20, D21, Pricing Rules #3–#6, #12) |
 | India fit | Card-first, no GST/DLT/WhatsApp defaults | UPI, GST invoices with customer GSTIN, DLT SMS, WhatsApp |
 | Website | Usually "bring your own" or a basic portal | Full SEO-ready website + booking app included |
 | Setup | Days to weeks, consultant-led | Self-serve sign-up and guided wizard, under 2 hours (4A, Pricing Rule #9) |
@@ -82,12 +82,12 @@ Positioning point: Cowos is **complementary** to aggregators in year 1. Tenants 
 
 | Application | Summary |
 |-------------|---------|
-| Cowos Marketing Web App | Product site, pricing with the "0% commission" promise and the current rate card (slab tables per meter) (28A, Pricing Rule #5), Book-a-demo form, savings calculator, sign-up, demo tenant sites, blog/SEO pages, referral attribution |
-| Tenant Admin Portal | Onboarding wizard, site builder (themes + sections), inventory and pricing, bookings calendar, leads, customers and companies, memberships, payments and invoices, domain and publishing, billing page with units per meter, slab breakdown and a daily month-to-date estimate, notification wallet page (5A, Pricing Rules #5, #6), staff and roles, reports |
+| Cowos Marketing Web App | Product site, pricing with the "0% commission" promise and the Public plans in plain words, with no units, meters or slab tables (D21, FR-MW-013), Book-a-demo form, savings calculator, sign-up, demo tenant sites, blog/SEO pages, referral attribution |
+| Tenant Admin Portal | Onboarding wizard, site builder (themes + sections), inventory and pricing, bookings calendar, Enquiries list at launch [proposed] and the leads pipeline (Phase 2), customers and companies, promo codes (including codes for named customers, FR-TA-150a), memberships, payments and invoices, domain and publishing, billing status banner with payment links at launch (FR-TA-184), staff and roles, reports. Phase 2 (D22): billing page with units per meter, slab breakdown and a daily month-to-date estimate, notification wallet page, plan choice and switch, offer code entry (5A, Pricing Rules #5, #6) |
 | Tenant Website | Pre-rendered, SEO-ready, themed website per tenant |
 | Tenant Booking App | Responsive (later PWA) booking experience per tenant: browse, check availability, book, pay, manage bookings, invoices, memberships |
 | Embeddable integration | Subdomain link (MVP), script widget (Phase 2), WordPress plugin (Phase 3) |
-| Cowos Super Admin Portal | Tenant management, KYC and first-publish approval, Demo requests and the tenant scorecard (CEO-A2, CEO-A4), rate card, server invoices and rating runs, dunning, SSPL cost view (Pricing Rules #4, #5, #10), support tools (audited support access), theme catalog, platform settings, monitoring dashboards |
+| Cowos Super Admin Portal | Tenant management, KYC and first-publish review when manual verification applies (FR-SA-010, FR-SA-010a), Demo requests and the tenant scorecard (CEO-A2, CEO-A4), plan catalogue (FR-SA-020a), rate card, server invoices and rating runs, dunning, SSPL billing operations at launch: activation, plan choice and switch, payment method record, offer codes, wallet top-ups (FR-SA-060), SSPL cost view (Pricing Rules #4, #5, #10), support tools (audited support access), theme catalog, platform settings and commercial settings (FR-SA-041, FR-SA-042), platform feature flags with per-tenant override (FR-SA-041a), monitoring dashboards |
 | Platform services | Usage metering (request, storage and notification units), rating, notifications (email, SMS, WhatsApp), payment gateway adapters, invoicing engine, background jobs, domain/SSL automation, media pipeline, audit logging |
 
 ### 6.2 Out of scope (v1 and the foreseeable roadmap unless noted)
@@ -97,7 +97,8 @@ Positioning point: Cowos is **complementary** to aggregators in year 1. Tenants 
 | Free-form drag-and-drop website builder | Section-based themes cover the need; see BRD §6 |
 | Per-tenant native iOS/Android apps | PWA instead (C9) |
 | SSPL collecting or splitting customer payments | Direct-to-tenant settlement (C4) |
-| Feature tiers and plan limits | Both plans (Fixed and Usage) include every feature; plans differ only in how SSPL charges (D1, Pricing Rules #2, #12) |
+| Feature tiers and plan limits | Every plan in the catalogue includes every feature; plans differ only in price (D1, D20, Pricing Rules #2, #12) |
+| Code changes for commercial changes | A new plan, a new price, a different trial length or a new offer is configuration in Super Admin, with no code change and no deploy (D20, NFR-CFG-01) |
 | Full accounting (ledger, P&L, payroll) | Export to Tally/Zoho Books (Phase 3 integrations) |
 | Physical access control hardware | Phase 3 integration with existing vendors only (no hardware) |
 | Marketplace / discovery listing of all Cowos tenants | Possible Phase 3 opt-in "Cowos Network"; would need a separate pricing decision, not commission |
@@ -118,7 +119,7 @@ Positioning point: Cowos is **complementary** to aggregators in year 1. Tenants 
 | A7 | Tenants' GSTIN is optional (small spaces below the GST threshold exist) | Invoices without GSTIN render as "Bill of Supply" / receipt, no tax lines |
 | A8 | All data stays in AWS India regions (Mumbai primary, Hyderabad DR) | Matches DPDP expectations and tenant comfort |
 | A9 | .NET 10 (LTS, released Nov 2025) is the "latest LTS" at build time | Update to the next LTS when available; no design change |
-| A10 | Tenants accept a metered, slab-priced bill when they can see the daily usage behind it (Pricing Rules #3–#5) | Bill disputes and churn. The billing page shows daily usage per meter, and WAF-blocked requests are excluded (13 R29, R30) |
+| A10 | Tenants on a Usage plan accept a metered, slab-priced bill when they can see the usage behind it (Pricing Rules #3–#5) | Bill disputes and churn. The server invoice shows units per meter and the slab breakdown, the Billing page shows daily usage per meter from Phase 2 (D22), and WAF-blocked requests are excluded (13 R29, R30). Usage plans are offered only when the `usage_plan_enabled` flag is on (D20) |
 | A11 | One app server carries the platform's admin, booking and API load for the year-1 tenant count (00 Q6) (Rule #11) | Resize the server, or move to more than one instance. The availability target is open (13 OQ25, R28) |
 
 ## 8. Product principles

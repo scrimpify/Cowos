@@ -5,6 +5,7 @@
 - **Decided by:** product owner (SSPL)
 - **Decision log:** D1 in [pack 13 §3](../requirements/13-risks-open-questions-decisions.md)
 - **Needed by:** Done
+- **Amended by:** [ADR-0020](0020-plan-catalogue-and-commercial-settings.md) (2026-12-08): plans become a catalogue SSPL configures, and the Usage plan is behind a feature flag
 
 ## Context
 

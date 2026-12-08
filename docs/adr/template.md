@@ -5,6 +5,7 @@
 - **Decided by:** <who approved it, e.g. product owner (SSPL)>; "not yet" while Proposed
 - **Decision log:** D<n> in [pack 13 §3](../requirements/13-risks-open-questions-decisions.md)
 - **Needed by:** <build week or milestone>, while Proposed
+- **Amends / Amended by:** ADR-NNNN, only when one decision changes part of another
 
 ## Context
 

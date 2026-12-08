@@ -1,6 +1,6 @@
 # 00 · Start Here: Questions, Assumptions, and What I'd Change
 
-> Cowos requirements pack · Version 0.6 (draft) · Owner: SSPL Product · Date: 2026-12-07
+> Cowos requirements pack · Version 0.7 (draft) · Owner: SSPL Product · Date: 2026-12-08
 
 This pack has 13 deliverables (files `01` to `13`). Read this file first. It holds five things:
 
@@ -56,7 +56,7 @@ Each change lists the original idea, the problem, and the better alternative. Al
 **Decision (D1, product owner, 2026-11-02, revised 2026-11-04 and again the same day in revision 2; Premise 5):** each tenant chooses two pricing plans the owner chooses between: a **Fixed plan** (one flat monthly fee, unlimited server usage that is not metered for billing, and messages included up to a monthly fair-use allowance per channel) and a **Usage plan** (no monthly fee; server usage and messages metered and priced in slabs like an electricity bill). There are no feature tiers, plan limits or commission: every tenant gets every feature on either plan (Pricing Rule #2). SSPL sets the prices, so they may include a margin. The 2026-11-02 version (an equal share of the AWS bill plus messaging at cost) is replaced.
 
 How the charge works (Pricing Rules #3–#7, #10, #12; full rules in BRD §7):
-- **Plans (Rule #12):** the Owner chooses Fixed or Usage when the tenant becomes Active, and can switch at any time with effect from the 1st of the next month. **Fixed:** one flat monthly fee set by SSPL on the rate card; server usage unlimited and not billed; messages included up to a monthly allowance per channel, then paid from the wallet; the fee is billed in arrears on the monthly invoice, prorated by day only in the first and last month. **Usage:** no fee; the meters and slabs below apply.
+- **Plans (Rule #12; amended in v0.7 by C23 and C27: SSPL configures the plans in a catalogue, Usage plans only when their flag is on, and at launch SSPL makes the choice for the Owner):** the Owner chooses Fixed or Usage when the tenant becomes Active, and can switch at any time with effect from the 1st of the next month. **Fixed:** one flat monthly fee set by SSPL on the rate card; server usage unlimited and not billed; messages included up to a monthly allowance per channel, then paid from the wallet; the fee is billed in arrears on the monthly invoice, prorated by day only in the first and last month. **Usage:** no fee; the meters and slabs below apply.
 - **Meters (Rule #3):** server request units (1 unit = 1,000 page views and API calls on the tenant's website and booking-app hosts, read from CloudFront logs: page views are HTML document requests, API calls are `/api/*` requests; only 2xx and 304 responses count; static files, WAF-blocked requests, SSPL monitoring and Tenant Admin, Super Admin and support traffic are not counted; C2-A1, R21, R22); server storage units (1 unit = 1 GB-month of the tenant's media and files, averaged from daily snapshots); notification units (1 unit = 1 message, metered separately for OTP SMS, other SMS, WhatsApp and email).
 - **Slabs (Rule #4):** every meter has its own slab table, applied telescopically. SSPL sets slab boundaries and prices in a Super Admin rate card. A slab price can be ₹0 (a free allowance). Each rate card version takes effect on the 1st of a month. Counts reset at the start of each calendar month in IST.
 - **Server invoice (Rule #5):** monthly in arrears, issued on the 1st for the previous month: a Fixed plan line, or (Usage plan) one line per server meter with units and slab breakdown; plus GST; due in 10 days. Paid by Razorpay payment link, or by optional UPI Autopay or e-mandate (₹5,000 per-tenant maximum, RBI pre-debit notice).
@@ -362,15 +362,86 @@ This reverses CEO-S3 (2 themes at launch, themes 3–4 six weeks later) and the 
 
 Affects: 01, 03 (BR-06, §6), 04 SRS (FR-MW-007, FR-TA-020, FR-TA-020a, FR-TA-022, FR-BA-045, FR-SA-040), 05 stories (US-2.1, US-2.10), 07 (NFR-PERF-02, NFR-PERF-04, NFR-PERF-12, NFR-A11Y-08), 08 §8–§9, 09 data model (Theme, ThemeVersion), 12 release plan, 13 (D18, D19, R37, OQ52), 14 build plan §4b, design doc "Revision 3", DESIGN.md, `web/packages/themes`.
 
+### C23. Plans, trial and offers are configuration, and the Usage plan is behind a feature flag (added 2026-12-08, v0.7)
+
+**Request (2026-12-08):** the subscriptions and plans should be configurable, like the free trial and offer percentages. The Usage plan is shown only when a feature flag is on. Once the platform is built, nothing commercial should need a code change: everything is configurable.
+
+**What the pack now says (decided 2026-12-08, D20; amends D1):**
+- **A plan catalogue in Super Admin (FR-SA-020a).** SSPL creates any number of plans instead of exactly two. Each plan has a name, a short description, a type (**Fixed fee** or **Usage**), a billing cycle (monthly, or annual [proposed]), for a Fixed fee plan the fee in ₹ excluding GST and the message allowance per channel, a visibility (Public: shown on the pricing page and offered to tenants; Hidden: assigned by SSPL only), a display order and a status (Draft, Active, Retired). Plans live in a rate card version, so a price change still takes effect on a 1st and never changes a past bill (Pricing Rule #4). Whether each Usage-type plan has its own slab tables or all Usage plans share the version's tables is open (13 OQ60); the pack assumes shared tables until then. A Retired plan is no longer offered; tenants on it stay on it until they or SSPL move them.
+- **Plans differ only in price, never in features.** Every plan has every feature and there are no plan limits (Pricing Rule #2 stays, FR-PL-061).
+- **The Usage plan is behind a platform feature flag (FR-SA-041a).** `usage_plan_enabled` is off or on for the whole platform. Off: no Usage-type plan is shown on the pricing page or offered to a tenant, and SSPL can't assign one. Tenants already on a Usage plan stay on it until moved [proposed]. Metering keeps running for every tenant either way, because it feeds the SSPL cost view (Pricing Rule #10).
+- **Trial and billing values are settings, not code (FR-SA-042).** SSPL edits, in Super Admin: trial length (default 14 days), the TrialEnded reminder days (default days 15, 22, 29 and 40), the day a tenant is Suspended (default day 45), the invoice due period (default 10 days), the dunning stage days (Pricing Rule #8), the wallet floor (default −₹500) and the minimum top-up (default ₹500). A change applies to trials started and invoices issued after it; it is audited and never changes a running trial or an issued invoice [proposed].
+- **Offer percentages stay on offer codes.** Offer codes already carry their discount %, months, message credit, number of tenants and last date (FR-SA-059). New: a code can be limited to chosen plans [proposed].
+- **No code change for commercial changes.** A new plan, a new price, a different trial length or a new offer needs no code change and no deploy (NFR-CFG-01). Feature flags are platform-wide, with a per-tenant override where the flag allows one (FR-SA-041, FR-SA-041a).
+
+Affects: 03 BRD §7, 04 SRS (FR-SA-020, FR-SA-020a, FR-SA-041, FR-SA-041a, FR-SA-042, FR-SA-059, FR-PL-060, FR-PL-061, FR-PL-062, FR-MW-013), 07 (NFR-CFG-01), 08, 09 data model (Plan, PlatformSetting, FeatureFlag), 10 API, 13 (D20, OQ55), design doc Pricing Rules #2, #4, #7, #12 ("Revision 4").
+
+### C24. Public sites show the Usage plan without its units (added 2026-12-08, v0.7)
+
+**Request (2026-12-08):** for the Usage plan, the marketing site and other public sites should not show how the usage price is worked out: no unit measurements.
+
+**What the pack now says (decided 2026-12-08, D21):**
+- **The cowos.in pricing page and every other public page** (marketing pages, help centre, sign-up) describe a Usage plan in plain words only: its name, its description from the plan catalogue and, if SSPL enters one, a typical monthly figure such as "most small spaces pay ₹X to ₹Y a month" [proposed]. They never show request units, storage units, meter definitions or slab tables (FR-MW-013).
+- **Fixed fee plans** show their fee and what is included in plain words, for example "includes 1,000 WhatsApp messages a month".
+- **Units stay visible where a bill is checked.** A tenant on a Usage plan still sees the units per meter and the slab breakdown on its own server invoice and, from Phase 2, on its Billing page in Tenant Admin (FR-TA-175). Super Admin shows everything. This keeps the brief's "transparent cost breakdown" for the tenant who pays.
+- The commission savings calculator stays on the pricing page.
+
+This replaces "the pricing page shows the rate card in force, with one slab table per meter" (FR-MW-013, Pricing Rule #4).
+
+Affects: 03 BRD §7, 04 SRS (FR-MW-003, FR-MW-013), design doc Pricing Rule #4 and design decision 28A, 13 (D21, OQ56).
+
+### C25. Promo codes for a particular customer (added 2026-12-08, v0.7)
+
+**Request (2026-12-08):** in the Tenant Admin, the tenant can add a promo code for a particular customer.
+
+**What the pack now says:**
+- **Customer-specific codes (FR-TA-150a).** When creating a promo code, the Owner (or a Manager for assigned locations) can limit it to one or more named customers, picked from the customer list. Only those customers, signed in to the booking app, can redeem it. Because checkout takes a promo code before the OTP sign-in, a customer-specific code is accepted provisionally and confirmed at sign-in; if the signed-in customer is not on the code, the discount is removed before payment with the "This code isn't valid" message [proposed]. Anyone else who types it gets the same "This code isn't valid" message as for an unknown code, so the code's existence isn't revealed [proposed].
+- **Created from the customer's profile too.** "Give a promo code" on a customer's profile opens the promo code form with that customer already chosen. The profile lists the codes given to the customer and whether they were used.
+- **Optional message to the customer.** The tenant can send the code to the customer by WhatsApp, SMS or email from the profile; the message is charged to the tenant's wallet like any other (Pricing Rule #6) [proposed].
+- A customer-specific code is always Private (FR-TA-156): never shown in offer banners. All other promo code rules apply: type, value, max discount, validity, usage limits, products and locations (FR-TA-150). Staff applying a code on a customer's behalf (FR-TA-159) can apply it only for that customer.
+
+This is the tenant's own promo code for its customers. It does not change 0% commission (C1) or SSPL's offer codes for tenants (C19).
+
+Affects: 04 SRS (FR-TA-150, FR-TA-150a, FR-TA-156, FR-TA-159, FR-BA promo entry), 05 stories (US-4.16), 09 data model (PromoCodeCustomer), 10 API.
+
+### C26. SSPL's manual verification of a new tenant is behind a feature flag (added 2026-12-08, v0.7)
+
+**Request (2026-12-08):** we decided earlier that Cowos verifies each new tenant manually. Add a feature flag: either manual verification is required, or the tenant goes live straight after entering all its business details.
+
+**What the pack now says (decided 2026-12-08, D23):**
+- **Platform flag `manual_verification_required`** in Super Admin (FR-SA-041a). Its value at launch is set by the product owner (13 OQ57); the pack assumes **on**, which is today's behaviour.
+- **On:** the tenant's first publish goes to SSPL's review queue, as now (FR-SA-010, D12).
+- **Off:** when the Owner has entered all the business details (legal name, GSTIN or PAN, address, contact) and the automated checks pass (GSTIN or PAN verification, phone and email verified, and the content scan), the first publish goes live at once with no SSPL step (FR-SA-010a). The payment-gateway rule doesn't change: a tenant may publish while Razorpay KYC is pending, with online payment off until it completes (33A).
+- **A failed check still goes to a person.** If any automated check fails or can't run (for example the GSTIN service is down), the tenant goes to the manual review queue with the reason, whatever the flag says.
+- **Per-tenant override [proposed].** SSPL can require manual review for one tenant even when the flag is off. SSPL can always unpublish or suspend a live tenant (FR-SA-011).
+- Turning the flag on or off is audited and does not affect tenants already waiting in the queue [proposed].
+
+D12 (review the first publish only, not every publish) still applies whenever manual review happens.
+
+Affects: 04 SRS (FR-SA-010, FR-SA-010a, FR-SA-041a, FR-TA-041, FR-TA-042), 05 stories (US-1.x onboarding, US-3.1, US-10.x review queue), 06 Flow 1, 13 (D23, R40, OQ57).
+
+### C27. Leads, plans and billing in Tenant Admin move to Phase 2; SSPL bills tenants from Super Admin at launch (added 2026-12-08, v0.7)
+
+**Request (2026-12-08):** in the Tenant Admin, the leads and the plan and billing features should be in Phase 2.
+
+**What the pack now says (decided 2026-12-08, D22):**
+- **Moved to Phase 2 in Tenant Admin:** the leads pipeline and lead conversion (FR-TA-112, FR-TA-113, the "new leads" dashboard tile, lead conversion reports), the Billing page (FR-TA-175), payment methods (FR-TA-176), the self-serve wallet page and top-up (FR-TA-180), the usage alert setting (FR-TA-181), plan choice and switch (FR-TA-182) and offer code entry (FR-TA-183).
+- **Enquiries at launch [proposed].** Without the pipeline, a website contact form, an Enquire product or a tour request is sent to the Owner by email and WhatsApp (platform message, not charged) and kept as a read-only list "Enquiries" in Tenant Admin (FR-TA-184), so nothing is lost. Phase 2 turns these into leads (13 OQ58).
+- **Billing still runs at launch, operated by SSPL in Super Admin (FR-SA-060).** Metering, the rate card and plan catalogue, monthly rating, server invoices, the notification wallet and dunning stay launch scope. What changes is who acts: SSPL, not the Owner, chooses or switches the tenant's plan (from the 1st of the next month), activates the tenant at the end of its trial, records how it pays, attaches offer codes (FR-SA-059) and tops up the wallet when the tenant pays.
+- **The Owner still gets every bill and pays online.** Invoices, payment links, wallet low-balance notices and dunning reminders go to the Owner by email and WhatsApp, each with a Razorpay payment link. These are platform messages, never charged to the tenant's wallet, so they still reach an Owner whose wallet is empty. A paid wallet top-up link credits the wallet automatically [proposed]. Tenant Admin shows only a status banner when something needs action (trial ending, wallet low, invoice past due), with the payment link and "Contact Cowos" (FR-TA-184).
+- **Tenant states don't change.** At launch the move from Trial or TrialEnded to Active is made by SSPL in Super Admin when the tenant has agreed a plan (FR-PL-062). Phase 2 returns these actions to the Owner, with the same rules.
+
+Affects: 03 BRD §7, 04 SRS (FR-TA-112, FR-TA-113, FR-TA-173, FR-TA-174, FR-TA-175, FR-TA-176, FR-TA-180 to FR-TA-184, FR-SA-060, FR-PL-062), 05 stories (E9, lead and billing stories), 06 flows, 12 release plan, 14 build plan, BACKLOG, 13 (D22, OQ58, OQ59).
+
 ---
 
 ## 3. Decisions you need to make
 
-The full list with owners and deadlines is in [13-risks-open-questions-decisions.md](13-risks-open-questions-decisions.md). D1, D2 and D17 (application logs go to a self-hosted Seq server, 2026-12-04) are decided. D3–D6 are still Proposed and block engineering:
+The full list with owners and deadlines is in [13-risks-open-questions-decisions.md](13-risks-open-questions-decisions.md). D1, D2, D7, D16 and D17 to D23 are decided (D20 to D23 on 2026-12-08, pack v0.7). D3–D6 are still Proposed and block engineering:
 
 | ID | Decision | My recommendation | Needed by |
 |----|----------|-------------------|-----------|
-| D1 | Pricing model | **Decided 2026-11-02, revised 2026-11-04 (revision 2 the same day):** the tenant chooses a Fixed plan (flat monthly fee, unlimited server usage, messages within a fair-use allowance) or a Usage plan (metered server usage and notifications in slabs SSPL configures); every feature on both; 0% commission (C1) | Done |
+| D1 | Pricing model | **Decided 2026-11-02, revised 2026-11-04 (revision 2 the same day):** the tenant chooses a Fixed plan (flat monthly fee, unlimited server usage, messages within a fair-use allowance) or a Usage plan (metered server usage and notifications in slabs SSPL configures); every feature on both; 0% commission (C1). **Amended 2026-12-08 (D20):** SSPL configures any number of plans in a plan catalogue, and the Usage plan is shown only when its feature flag is on (C23) | Done |
 | D2 | Hosting model | **Decided 2026-11-04:** shared multi-tenant on one app server + managed PostgreSQL + S3/CloudFront, hybrid-ready (C2, Rule #11) | Done |
 | D3 | Payment model | Tenant's own Razorpay via OAuth; no Route (C4) | Before payments sprint; start Razorpay Partner application now (takes weeks) |
 | D4 | Domains | `cowos.in` + separate `cowos.site` (C5) | Before sprint 0 (buy domains) |
@@ -385,12 +456,12 @@ The binding rules are Pricing and Billing Rules #1–#13 in `docs/designs/cowos-
 
 | Topic | Rule |
 |-------|------|
-| Plans (Rule #12) | Fixed plan: one flat monthly fee set by SSPL on each rate card version; unlimited server usage, not billed; messages included up to a monthly allowance per channel, then paid from the wallet at Usage plan prices; fee billed in arrears, prorated by day only in the first and last month, not charged while Suspended or after cancellation. Usage plan: no fee; the meters, slabs and wallet below apply. The Owner chooses at activation and can switch at any time, effective the 1st of the next month. |
+| Plans (Rule #12, amended by C23) | SSPL configures the plans in a plan catalogue (any number, each of type Fixed fee or Usage); Usage plans are offered only when the `usage_plan_enabled` flag is on. Fixed plan: one flat monthly fee set by SSPL on each rate card version; unlimited server usage, not billed; messages included up to a monthly allowance per channel, then paid from the wallet at Usage plan prices; fee billed in arrears, prorated by day only in the first and last month, not charged while Suspended or after cancellation. Usage plan: no fee; the meters, slabs and wallet below apply. The Owner chooses at activation and can switch at any time, effective the 1st of the next month; at launch SSPL does this for the Owner in Super Admin (C27). |
 | Meters (Rule #3) | Server request units: 1 unit = 1,000 requests served for the tenant (CloudFront requests on its website and booking-app hosts, plus API requests resolved to it). WAF-blocked requests and SSPL's own health checks and monitoring are not counted. Server storage units: 1 unit = 1 GB-month of the tenant's media and files, averaged from daily snapshots. Notification units: 1 unit = 1 message, metered separately for OTP SMS, other SMS, WhatsApp and email. A WhatsApp message followed by its SMS fallback counts once on each meter. |
 | Slabs (Rule #4) | Each meter has its own telescopic slab table in the Super Admin rate card. A slab price can be ₹0. Each rate card version takes effect on the 1st of a month; invoices and wallet debits use the version in force when the usage happened. Counts reset at the start of each calendar month in IST. |
-| Server invoice (Rule #5) | Monthly in arrears, calendar month in IST, issued on the 1st for the previous month. Fixed plan: one plan line. Usage plan: one line per server meter with units and slab breakdown. Plus GST. Due in 10 days. Razorpay payment link, or optional UPI Autopay or e-mandate (₹5,000 per-tenant maximum, RBI pre-debit notice). Usage plan billing pages show units per meter, the slab breakdown and a month-to-date estimate, updated daily. |
+| Server invoice (Rule #5) | Monthly in arrears, calendar month in IST, issued on the 1st for the previous month. Fixed plan: one plan line. Usage plan: one line per server meter with units and slab breakdown. Plus GST. Due in 10 days. Razorpay payment link, or optional UPI Autopay or e-mandate (₹5,000 per-tenant maximum, RBI pre-debit notice). Usage plan invoices and (from Phase 2) billing pages show units per meter, the slab breakdown and a month-to-date estimate, updated daily. Public pages never show units or slabs (C24). |
 | Notification wallet (Rule #6) | Prepaid. Each message is debited at its channel's slab price for the month-to-date count, in one atomic step with the count (eng R4). At zero balance, SMS and WhatsApp fall back to email. OTPs and emails continue down to a −₹500 floor. What stops at the floor is open (13 OQ23). The wallet page shows the month-to-date count and current slab per channel. |
-| Trial (Rule #7) | 14 days. Publish on a platform subdomain only. No plan fee and server usage is not billed. Notifications need wallet balance from day one. The tenant becomes Active when it adds a payment method and chooses a plan. |
+| Trial (Rule #7) | 14 days by default; the length is a Super Admin setting (C23). Publish on a platform subdomain only. No plan fee and server usage is not billed. Notifications need wallet balance from day one. The tenant becomes Active when it adds a payment method and chooses a plan; at launch SSPL activates it in Super Admin (C27). |
 | SSPL cost view (Rule #10) | Super Admin shows SSPL's actual AWS and messaging-provider cost (AWS Data Exports, CUR 2.0, from production) next to billed revenue per month, so SSPL can set slab prices. CUR is not used to bill tenants. |
 
 Other rules: tenants go live after the production entry gate passes, with 10 tenants live at launch (Rule #1, 12 §4); unpaid server invoices follow BRD §7.3 from launch (Rule #8); tenants sign up self-serve with the onboarding wizard from launch, and the "Book a demo" form stays as a lead channel (Rule #9); one app server hosts the platform (Rule #11, C2). The Fixed plan fee, its allowances and the slab prices are set by the product owner before launch (13 OQ35, OQ21). Seat maps (Rule #13) ship at launch (C13).
@@ -403,8 +474,8 @@ The release plan (12 §1) has the detail. Requirement tables use these phase cod
 
 | Code | Phase | Indicative timing | What ships |
 |------|-------|-------------------|------------|
-| P1 | Phase 1 (MVP launch) | Weeks 1–25 (small-team build plan, 14) [estimated] | Everything needed for tenants to sign up, publish, take paid bookings and pay SSPL: self-serve sign-up with the 14-day trial and the onboarding wizard, settings screens with the owner checklist, builder with 2 themes, seat maps with seat picking (C13), booking app, payments and invoices, front desk, CRM, notifications with the slab-priced wallet, custom domains, the Fixed and Usage plans, metering, the rate card, server invoices, collection and dunning, and Super Admin with Demo requests, the tenant scorecard, the dunning dashboard, the business dashboard and the SSPL cost view. Themes 3–4 follow about 6 weeks after launch (CEO-S3). |
-| P2 | Phase 2 | Months 7–10 | "Run the space on Cowos": memberships, widget, PWA. |
+| P1 | Phase 1 (MVP launch) | Weeks 1–25 (small-team build plan, 14) [estimated] | Everything needed for tenants to sign up, publish, take paid bookings and pay SSPL: self-serve sign-up with the 14-day trial and the onboarding wizard, settings screens with the owner checklist, builder with 2 themes, seat maps with seat picking (C13), booking app, payments and invoices, front desk, CRM, notifications with the slab-priced wallet, custom domains, the plan catalogue (Usage plans behind a flag), metering, the rate card, server invoices, collection and dunning operated by SSPL from Super Admin (C27), and Super Admin with Demo requests, the tenant scorecard, the dunning dashboard, the business dashboard and the SSPL cost view. Themes 3–4 follow about 6 weeks after launch (CEO-S3). |
+| P2 | Phase 2 | Months 7–10 | "Run the space on Cowos": memberships, widget, PWA; in Tenant Admin, the leads pipeline and self-serve plans and billing (C27). |
 | P3 | Phase 3 | Months 11–18 | "Scale and integrate". |
 
 ---

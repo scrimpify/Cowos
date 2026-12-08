@@ -1,6 +1,6 @@
 # 02 · Personas, Roles & Permissions
 
-> Cowos requirements pack · v0.5 draft
+> Cowos requirements pack · v0.7 draft
 
 ## 1. Personas
 
@@ -26,14 +26,14 @@
 - **Wants:** book the boardroom for client meetings using the plan's included hours, invoices with the company GSTIN, add/remove team members.
 
 ### P5. Kiran, SSPL Super Admin
-- Platform operations lead. Triages demo requests, watches the tenant scorecard, approves first publishes, handles escalations, watches platform health (CEO-A2, CEO-A4). Maintains the rate card (slab boundaries and prices per meter) and reads the SSPL cost view to set prices. Oversees the monthly server billing with Finance (D1, Pricing Rules #4, #5, #10).
+- Platform operations lead. Triages demo requests, watches the tenant scorecard, approves first publishes, handles escalations, watches platform health (CEO-A2, CEO-A4). Maintains the plan catalogue and the rate card (plans, fees, allowances, slab boundaries and prices per meter), the feature flags and the commercial settings (trial and billing values), and reads the SSPL cost view to set prices. Oversees the monthly server billing with Finance (D1, D20, Pricing Rules #4, #5, #10). At launch SSPL also operates each tenant's plan and billing from Super Admin (FR-SA-060, D22).
 
 ### P6. Divya, SSPL Support Executive
 - Answers tenant tickets ("my domain isn't working", "Razorpay not connecting"). Needs to see a tenant's configuration and, with the tenant's permission, view their admin as they see it.
 - **Must not:** see customers' personal data or payment details without an approved, time-limited support grant.
 
 ### P7 (recommended addition). Anil, SSPL Finance
-- Manages server invoices, rating runs, failed server-invoice payments, wallet top-ups, GST filing data for SSPL's invoices, and credits or refunds of SSPL charges. Answers tenant questions about a bill from the daily usage detail behind it (D1, Pricing Rules #5, #6).
+- Manages server invoices, rating runs, failed server-invoice payments, wallet top-ups, GST filing data for SSPL's invoices, and credits or refunds of SSPL charges. Answers tenant questions about a bill from the daily usage detail behind it (D1, Pricing Rules #5, #6). At launch, while the Owner's billing screens are in Phase 2, Finance does the day-to-day billing operations in Super Admin: setting or switching a tenant's plan, activating tenants after the trial, recording how they pay, sending payment links and recording top-ups (FR-SA-060, D22) [proposed].
 - Recommended as a separate role so Support can't issue billing credits and Finance can't impersonate tenants.
 
 ## 2. Role definitions
@@ -42,7 +42,7 @@
 |------|-------|-------------|----------------|
 | Super Admin | Whole platform | SSPL (max 3 people) | SSO (Google Workspace / Entra ID) + hardware key or TOTP MFA, IP allowlist |
 | SSPL Support | Whole platform, read-mostly | Super Admin | SSO + MFA |
-| SSPL Finance (recommended) | SSPL billing only: usage, server invoices, wallets | Super Admin | SSO + MFA |
+| SSPL Finance (recommended) | SSPL billing only: usage, server invoices, wallets, and at launch the tenant billing operations (FR-SA-060) | Super Admin | SSO + MFA |
 | Tenant Owner | One tenant (all locations) | Self sign-up on cowos.in from launch (FR-MW-005, Pricing Rule #9). Exactly one per tenant; transferable | Email + password + mandatory TOTP or email OTP MFA; Google sign-in optional |
 | Tenant Manager (recommended addition) | One tenant, chosen locations | Tenant Owner | Email + password + MFA |
 | Tenant Staff / Front desk | One tenant, chosen locations | Tenant Owner or Manager | Email or phone OTP; MFA optional |
@@ -66,15 +66,20 @@ Legend: ✅ full · 👁 view only · 🔒 only with an active, tenant-approved 
 | View and triage demo requests from the Book-a-demo form (CEO-A2) | ✅ | — | — | — | — | — | — |
 | View tenant scorecard (all live tenants) and export CSV (CEO-A4) | ✅ | — | — | — | — | — | — |
 | Set up a pilot before handover (pre-handover setup grant) | Removed in v0.3 (R19 removed with the pilot programme) | | | | | | |
-| Approve / reject first publish (KYC) | ✅ | ✅ | — | — | — | — | — |
+| Approve / reject first publish (KYC) when manual verification applies (FR-SA-010, FR-SA-010a) | ✅ | ✅ | — | — | — | — | — |
+| Require manual review for one tenant when `manual_verification_required` is off (FR-SA-010a) [proposed] | ✅ | — | — | — | — | — | — |
 | Unpublish / suspend a tenant site | ✅ | — (can request) | — | — | — | — | — |
 | Reactivate a suspended tenant | ✅ | — | ✅ (after payment) | — | — | — | — |
 | Delete a tenant (after retention period) | ✅ (two-person approval) | — | — | — | — | — | — |
-| Manage platform plans and prices | Super Admin sets the Fixed plan fee, allowances and slab prices in the rate card (FR-SA-020); the tenant Owner chooses Fixed or Usage (FR-TA-182) | | | | | | |
+| Manage the plan catalogue: create, edit, order, hide and retire plans (FR-SA-020a, D20) | ✅ | — | 👁 | — | — | — | — |
+| Edit commercial settings: trial length, reminder days, suspension day, due period, dunning days, wallet floor, minimum top-up (FR-SA-042) | ✅ | — | 👁 | — | — | — | — |
+| Set platform feature flags and per-tenant overrides, including `usage_plan_enabled` and `manual_verification_required` (FR-SA-041a) | ✅ | — | — | — | — | — | — |
+| Create, pause and limit Cowos offer codes for tenants (FR-SA-059) | ✅ | — | 👁 | — | — | — | — |
+| Billing operations at launch: set or switch a tenant's plan, activate a tenant after its trial, record its payment method, send top-up and invoice payment links, record top-ups, attach or remove offer codes (FR-SA-060, D22) | ✅ | — | ✅ [proposed] | — | — | — | — |
 | View a tenant's usage detail (daily units per meter), rating runs and server invoices (28A, Pricing Rules #3, #5) | ✅ | — | ✅ | — | — | — | — |
 | Issue server invoice credits / refunds (Pricing Rule #5) | ✅ | — | ✅ | — | — | — | — |
 | Manage theme catalog | ✅ | 👁 | — | — | — | — | — |
-| Platform settings (messaging providers, feature flags) | ✅ | — | — | — | — | — | — |
+| Platform settings (messaging providers, templates, reserved slugs, blocked words) | ✅ | — | — | — | — | — | — |
 | View platform health dashboards | ✅ | ✅ | — | — | — | — | — |
 | Request support access to a tenant | ✅ | ✅ | — | — | — | — | — |
 | Approve / revoke support access | — | — | — | ✅ | — | — | — |
@@ -94,14 +99,16 @@ Legend: ✅ full · 👁 view only · 🔒 only with an active, tenant-approved 
 | Publish / roll back website | ✅ | ✅ (if granted) | — | — | Super Admin can unpublish only |
 | Connect domains | ✅ | — | — | — | 🔒 (assist) |
 | Connect / disconnect payment gateway | ✅ | — | — | — | — (never sees keys) |
-| Manage SSPL billing: payment method (payment link or UPI Autopay / e-mandate), pay server invoices, notification wallet top-up (D1, Pricing Rules #5, #6) | ✅ | — | — | — | Finance: 👁 |
-| View usage per meter (units, slab breakdown, daily month-to-date estimate, daily detail behind each invoice), server invoices and the wallet statement (month-to-date count and current slab per channel) (Pricing Rules #5, #6) | ✅ | — | — | — | Finance: 👁 |
+| Pay server invoices and wallet top-ups through the Razorpay payment links sent by email and WhatsApp; see the billing status banner (trial ending, wallet low, invoice past due) (FR-TA-184, D22) | ✅ | — | — | — | Finance: 👁 |
+| Self-serve SSPL billing in Tenant Admin: choose or switch plan, add payment method (payment link or UPI Autopay / e-mandate), wallet page and top-up, usage alert, offer code entry (FR-TA-176, FR-TA-180 to FR-TA-183). **Phase 2 (00 §C27);** at launch SSPL does these in Super Admin (FR-SA-060) | ✅ (Phase 2) | — | — | — | Finance: 👁 |
+| View usage per meter (units, slab breakdown, daily detail behind each invoice) on the tenant's own server invoices. The Billing page with the daily month-to-date estimate and the wallet statement is Phase 2 (FR-TA-175, FR-TA-180) (Pricing Rules #5, #6) | ✅ | — | — | — | Finance: 👁 |
 | Invite / remove staff, assign roles | ✅ | 📍 (Staff only) | — | — | — |
 | Create / edit locations | ✅ | 📍 (edit) | — | — | 🔒 |
 | Create / edit spaces, resources, photos | ✅ | 📍 | — | — | 🔒 |
 | Set prices, add-ons, availability rules | ✅ | 📍 | — | — | 🔒 |
 | Set cancellation and refund policies | ✅ | 📍 | — | — | — |
 | Create / edit / pause promo codes | ✅ | 📍 | Apply only (on staff bookings) | ⚙ apply at checkout | — |
+| Create customer-specific promo codes, "Give a promo code" from a customer's profile and send it to the customer (FR-TA-150a) | ✅ | 📍 | Apply only, for a customer the code names (FR-TA-159) | ⚙ redeem when signed in and named on the code | — |
 | Membership plans (create, price) | ✅ | 📍 | — | — | — |
 | View bookings calendar | ✅ | 📍 | 📍 | ⚙ | 🔒 |
 | Create booking on behalf of customer | ✅ | 📍 | 📍 | — | — |
@@ -117,7 +124,8 @@ Legend: ✅ full · 👁 view only · 🔒 only with an active, tenant-approved 
 | View / edit customers and companies | ✅ | 📍 | 📍 (view, edit contact) | ⚙ own profile, company admin manages members | 🔒 |
 | Export customer data | ✅ | — | — | ⚙ (own data, DPDP request) | — |
 | Delete customer (DPDP erasure) | ✅ | — | — | ⚙ request deletion | — |
-| Manage leads and tours | ✅ | 📍 | 📍 | ⚙ (submit enquiry) | — |
+| View the read-only Enquiries list (FR-TA-184) [proposed] | ✅ | 📍 | — | ⚙ (submit enquiry) | — |
+| Manage leads (Phase 2, FR-TA-112) and tours | ✅ | 📍 | 📍 | ⚙ (submit enquiry) | — |
 | Notification templates and channels | ✅ | 👁 | — | ⚙ (own preferences) | — |
 | Reports and analytics | ✅ | 📍 | Today view only | — | 🔒 |
 | Tenant audit log | ✅ | 👁 📍 | — | — | 👁 |
@@ -131,4 +139,4 @@ Legend: ✅ full · 👁 view only · 🔒 only with an active, tenant-approved 
 6. Removed in v0.3 (pre-handover setup grant R19 removed with the pilot programme; SSPL helps only through rule 3 grants, Pricing Rule #9).
 7. Removed in v0.3 (Owner invite by SSPL removed with the pilot programme; Owners sign up self-serve, Pricing Rule #9).
 8. Removed in v0.3 (pilot split of onboarding duties removed with the pilot programme).
-9. Billing permissions follow the metered model (Pricing Rules #3-#6): only the Tenant Owner manages the payment method, pays server invoices and tops up the wallet; Managers and Staff see no SSPL billing data. Only Super Admin edits and publishes rate card versions. A published version is not edited; a change is a new version effective from the 1st of a later month (Pricing Rule #4).
+9. Billing permissions follow the metered model (Pricing Rules #3-#6): only the Tenant Owner pays server invoices and tops up the wallet, and only the Owner sees the billing status banner; Managers and Staff see no SSPL billing data. **Changed v0.7 (00 §C27, D22):** at launch SSPL (Super Admin, and Finance [proposed]) sets the tenant's plan, activates it, records its payment method and attaches offer codes in Super Admin (FR-SA-060); the Owner's self-serve actions (plan choice, payment method, wallet page, usage alert, offer code entry) return in Phase 2, Owner only. Only Super Admin edits the plan catalogue, commercial settings and feature flags and edits and publishes rate card versions (FR-SA-020, FR-SA-020a, FR-SA-041a, FR-SA-042). A published version is not edited; a change is a new version effective from the 1st of a later month (Pricing Rule #4). Every such change is audited (NFR-CFG-01).
