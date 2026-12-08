@@ -152,7 +152,7 @@ Owners told SSPL that describing their own space is the hardest part of setting 
 5. How much notice does a tenant get before a new rate card version takes effect?
 6. What availability target does the single app server need to meet, and is a few minutes of downtime per deploy acceptable?
 7. Metering details raised while updating the pack (pack OQ26-OQ34): rounding of partial units and price precision; whether Trial usage counts toward slabs; late CloudFront logs vs rating on the 1st; ₹0 invoices and SSPL test tenants; what counts as stored files; invoices above the ₹5,000 e-mandate maximum; GST on wallet top-ups; retention of raw CloudFront logs (visitor IPs); whether Super Admin and support requests count.
-8. D1 stays decided (revised by Premise 5, and by revision 2 for the two plans). D2 (hosting) was decided on 2026-11-04 (Rule #11). D3–D16 in `docs/requirements/13-risks-open-questions-decisions.md` are still Proposed, and D3–D6 block engineering.
+8. D1 stays decided (revised by Premise 5, and by revision 2 for the two plans). D2 (hosting) was decided on 2026-11-04 (Rule #11). D7 and D16 were accepted on 2026-12-08. D3–D6 and D8–D15 in `docs/requirements/13-risks-open-questions-decisions.md` are still Proposed, and D3–D6 block engineering.
 9. The Fixed plan fee and its monthly message allowances per channel (Rule #12): the product owner sets them in the rate card before launch.
 10. Seat map limits (Rule #13): are 10 maps per location and 40 × 60 cells per map enough for the largest beachhead spaces?
 

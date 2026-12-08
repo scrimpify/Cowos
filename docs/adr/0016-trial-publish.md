@@ -1,17 +1,17 @@
 # ADR-0016: Trial tenants may publish on their platform subdomain, marked noindex
 
-- **Status:** Proposed
-- **Date:** 2026-10-30 (proposed in pack v0.1)
-- **Decided by:** not yet
+- **Status:** Accepted
+- **Date:** 2026-12-08 (proposed in pack v0.1 on 2026-10-30)
+- **Decided by:** product owner (SSPL)
 - **Decision log:** D16 in [pack 13 §3](../requirements/13-risks-open-questions-decisions.md)
-- **Needed by:** Week 8
+- **Needed by:** Done
 
 ## Context
 
 - The brief says: "Before publishing, collect payment for the tenant's server hosting". Its key flow is "tenant registration → build → preview → pay → publish" ([brief §5 and its list of key user flows](../original-brief.md)).
 - Every new tenant gets a 14-day free trial with no card needed (00 Q15, Pricing Rule #7).
 - OQ5 asks whether a trial tenant may publish on its subdomain or must pay before any publish. It matters for conversion and fraud risk ([pack 13 §2](../requirements/13-risks-open-questions-decisions.md)).
-- Pricing Rule #7, approved by the product owner on 2026-11-04, already says a trial tenant can "publish on a platform subdomain only". D16 itself is still Proposed.
+- Pricing Rule #7, approved by the product owner on 2026-11-04, already says a trial tenant can "publish on a platform subdomain only". D16 was accepted on 2026-12-08, confirming that rule.
 
 ## Options considered
 
@@ -20,13 +20,11 @@
 
 ## Decision
 
-Recommended, not approved: option 1.
+Option 1.
 
 - A Trial tenant publishes to the platform subdomain only. The site is `noindex`, and custom domains stay locked until the tenant adds a payment method and chooses a plan (FR-TA-041, FR-TW-008, US-3.1).
 - The booking app works fully during the trial. No plan fee is charged and server usage is not billed; notifications need wallet balance from day one (BRD §7.3, Rule #7).
 - On activation, custom domain and indexing unlock without waiting for the first invoice ([06 Flow 1](../requirements/06-user-flows.md)).
-
-Still needed: the product owner's approval of D16, which would confirm Pricing Rule #7 on this point.
 
 ## Consequences
 
@@ -47,3 +45,4 @@ Still needed: the product owner's approval of D16, which would confirm Pricing R
 
 - 2026-10-30: recommended in pack v0.1 as the OQ5 default; D16 Proposed ([HANDOFF §3](../HANDOFF.md)).
 - 2026-11-04: Pricing Rule #7, approved by the product owner, includes trial publish on a platform subdomain only. D16 stays Proposed in the decision log.
+- 2026-12-08: accepted by the product owner.

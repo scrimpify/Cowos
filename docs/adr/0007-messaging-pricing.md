@@ -1,16 +1,16 @@
 # ADR-0007: Price messages per channel in slabs from the wallet, OTPs included
 
-- **Status:** Proposed
-- **Date:** 2026-10-30 (proposed in pack v0.1)
-- **Decided by:** not yet
+- **Status:** Accepted
+- **Date:** 2026-12-08 (proposed in pack v0.1 on 2026-10-30)
+- **Decided by:** product owner (SSPL)
 - **Decision log:** D7 in [pack 13 §3](../requirements/13-risks-open-questions-decisions.md)
-- **Needed by:** Week 6
+- **Needed by:** Done
 
 ## Context
 
 - Cowos sends OTP SMS, other SMS, WhatsApp messages and emails for each tenant. SSPL pays the providers per message. CEO review 3 agreed that messages are SSPL's largest variable cost (premise P-R2-2 in the [design doc](../designs/cowos-platform-v1.md)).
 - OQ2 asked whether SSPL adds a margin (handling fee) on messaging or passes it through at cost. Before 2026-11-04 the pack used an at-cost prepaid wallet (first design review round, finding on "C1, D7, OQ2").
-- D1 as revised on 2026-11-04 and Pricing Rules #4 and #6 (approved by the product owner on 2026-11-04) price notifications per channel in slabs that SSPL sets, which may include a margin, paid from a prepaid wallet. OQ2 is marked "Resolved by D1" ([pack 13 §2](../requirements/13-risks-open-questions-decisions.md)). D7 itself is still Proposed.
+- D1 as revised on 2026-11-04 and Pricing Rules #4 and #6 (approved by the product owner on 2026-11-04) price notifications per channel in slabs that SSPL sets, which may include a margin, paid from a prepaid wallet. OQ2 is marked "Resolved by D1" ([pack 13 §2](../requirements/13-risks-open-questions-decisions.md)). D7 was accepted on 2026-12-08, confirming those rules.
 - On the Fixed plan, messages are included up to a monthly allowance per channel, then paid from the wallet at Usage plan slab prices (Pricing Rule #12, [ADR-0001](0001-commercial-model.md)).
 
 ## Options considered
@@ -23,9 +23,9 @@ For OTPs, the row lists two sub-options: **OTPs included** (free to the tenant) 
 
 ## Decision
 
-Recommended, not approved: option 3, with OTPs charged from the wallet like other messages. Each message is debited at its channel's slab price for the tenant's month-to-date count, in one atomic step with the count (eng R4, FR-PL-042). The row says this follows from D1 and Pricing Rules #4 and #6.
+Option 3, with OTPs charged from the wallet like other messages. Each message is debited at its channel's slab price for the tenant's month-to-date count, in one atomic step with the count (eng R4, FR-PL-042). The row says this follows from D1 and Pricing Rules #4 and #6.
 
-Still needed: the product owner's approval of D7, and the prices themselves (slab prices, OQ21; Fixed plan allowances, OQ35).
+Still to set: the prices themselves (slab prices, OQ21; Fixed plan allowances, OQ35).
 
 ## Consequences
 
@@ -49,3 +49,4 @@ Still needed: the product owner's approval of D7, and the prices themselves (sla
 - 2026-10-30: D7 is in the decision log as Proposed ([HANDOFF §3](../HANDOFF.md)); the pack prices messages at cost from a prepaid wallet.
 - 2026-11-02: the owner's first D1 decision keeps messaging at cost (Premise 5 as first written).
 - 2026-11-04: D1 revised and Pricing Rules #4 and #6 approved; the D7 recommendation is updated to slab prices with OTPs charged. Still Proposed.
+- 2026-12-08: accepted by the product owner.

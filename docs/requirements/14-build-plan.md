@@ -9,7 +9,7 @@ The product owner wants every app finished before Cowos is sold to tenants, and 
 1. **Thin slices, end to end.** Each sprint finishes something a person can use, through every layer: database, API, screen and test. The first paid booking works in week 4, not month 4.
 2. **Claude Code writes, people decide.** For each story the developer gives Claude Code the story, its FRs and the repo's `CLAUDE.md`. Claude Code writes the tests from the acceptance criteria first, then the code. The developer reviews every diff, and a second developer reviews the pull request.
 3. **One-week sprints, Friday demo.** The product owner sees working software every Friday and accepts or rejects each story within a day. A rejected story goes back to the top of next week.
-4. **Decide in week 1, not later.** D3–D16 are still Proposed (13 §3). The pack's recommended defaults are used unless the owner changes them by the end of week 1. D3, D4 and D6 block day-one work.
+4. **Decide in week 1, not later.** D3–D6 and D8–D15 are still Proposed (13 §3). The pack's recommended defaults are used unless the owner changes them by the end of week 1. D3, D4 and D6 block day-one work.
 5. **Start slow approvals on day 1.** Razorpay Partner, DLT, WhatsApp templates, SES production access, domains and the pen-test booking take weeks no matter how fast we code (§5).
 6. **No new scope until launch.** New ideas go in `TODOS.md`. Only bugs and the cut list in §6 change the plan.
 
@@ -103,7 +103,7 @@ Definition of done for these stories also covers: the theme contract test passin
 
 | Item | Start | Needed by | Owner |
 |------|-------|-----------|-------|
-| Decisions D3–D16 confirmed (defaults otherwise) | Week 1 | End of week 1 | Product owner |
+| Decisions D3–D6 and D8–D15 confirmed (defaults otherwise) | Week 1 | End of week 1 | Product owner |
 | Buy `cowos.in` and `cowos.site` (D4) | Week 1 | Week 2 | Product owner |
 | Razorpay Partner application (D3) | Week 1 | Week 20 (live payments) | Product owner |
 | TRAI DLT registration and SMS templates (the "booking ending" alert template included) | Week 1 | Week 9 (test), week 22 (live) | Dev D |

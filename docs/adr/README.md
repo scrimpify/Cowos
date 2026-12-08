@@ -22,7 +22,7 @@ Each significant decision about Cowos (product model, architecture, technology, 
 | [0004](0004-domain-structure.md) | Domains: `<slug>.cowos.site` with `/book` | Proposed | 2026-10-30 |
 | [0005](0005-badge-text.md) | Badge text: "Powered by Cowos" | Proposed | 2026-10-30 |
 | [0006](0006-multi-tenancy-database.md) | Multi-tenancy: shared schema with row-level security | Proposed | 2026-10-30 |
-| [0007](0007-messaging-pricing.md) | Messaging pricing: slab prices per channel from the wallet | Proposed | 2026-10-30 |
+| [0007](0007-messaging-pricing.md) | Messaging pricing: slab prices per channel from the wallet | Accepted | 2026-12-08 |
 | [0008](0008-refunds-of-sspl-charges.md) | Refunds of SSPL charges | Proposed | 2026-10-30 |
 | [0009](0009-builder-approach.md) | Website builder: themes and sections | Proposed | 2026-10-30 |
 | [0010](0010-website-rendering.md) | Website rendering: pre-render at publish | Proposed | 2026-10-30 |
@@ -31,7 +31,7 @@ Each significant decision about Cowos (product model, architecture, technology, 
 | [0013](0013-background-jobs.md) | Background jobs: Hangfire on PostgreSQL | Proposed | 2026-10-30 |
 | [0014](0014-auth-server.md) | Auth: ASP.NET Identity and OpenIddict | Proposed | 2026-10-30 |
 | [0015](0015-custom-domain-edge.md) | Custom-domain edge: CloudFront SaaS Manager | Proposed | 2026-10-30 |
-| [0016](0016-trial-publish.md) | Trial tenants may publish on their subdomain | Proposed | 2026-10-30 |
+| [0016](0016-trial-publish.md) | Trial tenants may publish on their subdomain | Accepted | 2026-12-08 |
 | [0017](0017-application-logging.md) | Application logs in self-hosted Seq | Accepted | 2026-12-04 |
 | [0018](0018-website-themes-at-launch.md) | Five website themes at launch | Accepted | 2026-12-07 |
 | [0019](0019-booking-app-look.md) | One booking app structure with tenant branding and fonts | Accepted | 2026-12-07 |

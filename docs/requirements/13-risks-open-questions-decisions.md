@@ -112,7 +112,7 @@ Likelihood (L) and Impact (I): H / M / L.
 
 Each decision has an Architecture Decision Record (ADR) in [docs/adr/](../adr/README.md) with the same number (D1 is ADR-0001): its context, options, decision and consequences. This table is the one-line summary; the ADR is the full record. A new decision gets the next D-number and an ADR in the same commit.
 
-Status: **Proposed** until you approve. Change the status column as you decide. D1, D2, D17, D18 and D19 are Decided (D1 revised again on 2026-11-04 to add the Fixed and Usage plans); D3–D16 are still Proposed. The build plan (14 §1) uses the recommended defaults unless they are changed by the end of build week 1.
+Status: **Proposed** until you approve. Change the status column as you decide. D1, D2, D7, D16, D17, D18 and D19 are Decided (D1 revised again on 2026-11-04 to add the Fixed and Usage plans; D7 and D16 accepted on 2026-12-08); D3–D6 and D8–D15 are still Proposed. The build plan (14 §1) uses the recommended defaults unless they are changed by the end of build week 1.
 
 | ID | Decision | Options | Recommendation | Status | Needed by |
 |----|----------|---------|----------------|--------|-----------|
@@ -122,7 +122,7 @@ Status: **Proposed** until you approve. Change the status column as you decide. 
 | D4 | Domain structure | As brief (`booking.<tenant>.cowos.in`) vs separate tenant domain with `/book` path | `<slug>.cowos.site` + `/book`; custom: `www.` + `book.` or `/book` | Proposed | Sprint 0 |
 | D5 | Badge text | "Powered by SSPL" vs "Powered by Cowos" | "Powered by Cowos" | Proposed | Before theme design |
 | D6 | Multi-tenancy DB | Shared schema + RLS vs schema per tenant vs DB per tenant | Shared + RLS; dedicated DB cells for large tenants later | Proposed | Sprint 0 |
-| D7 | Messaging pricing | At cost vs cost + handling fee; OTPs included or charged | Per-channel slab prices set by SSPL in the rate card (a ₹0 slab gives a free allowance); OTPs charged from the wallet like other messages (follows from D1 and Pricing Rules #4, #6, OQ2) | Proposed | Week 6 |
+| D7 | Messaging pricing | At cost vs cost + handling fee; OTPs included or charged | Per-channel slab prices set by SSPL in the rate card (a ₹0 slab gives a free allowance); OTPs charged from the wallet like other messages (follows from D1 and Pricing Rules #4, #6, OQ2) | **Decided 2026-12-08** | Done |
 | D8 | Refunds of SSPL charges | Policy options in OQ3 | As in OQ3 default (updated for D1) | Proposed | Before the billing build (12 §3 M4) |
 | D9 | Builder approach | Themes + sections vs drag-and-drop | Themes + sections (BRD §6) | Proposed | Sprint 0 |
 | D10 | Website rendering | SPA vs SSR at request vs pre-render at publish | Pre-render at publish (static on CDN) | Proposed | Sprint 0 |
@@ -131,7 +131,7 @@ Status: **Proposed** until you approve. Change the status column as you decide. 
 | D13 | Background jobs | Hangfire vs SQS workers vs Quartz | Hangfire on PostgreSQL in v1 | Proposed | Sprint 0 |
 | D14 | Auth server | ASP.NET Identity + OpenIddict vs Cognito vs Keycloak vs Duende | Identity + OpenIddict | Proposed | Sprint 0 |
 | D15 | Custom-domain edge | CloudFront SaaS Manager vs distribution per tenant vs Caddy edge | SaaS Manager, subject to spike | Proposed | End of sprint 0 |
-| D16 | Trial publish | Allowed on subdomain vs pay first | Allowed on subdomain (noindex) | Proposed | Week 8 |
+| D16 | Trial publish | Allowed on subdomain vs pay first | Allowed on subdomain (noindex); confirms Pricing Rule #7 | **Decided 2026-12-08** | Done |
 | D17 | Application logging | (a) CloudWatch Logs only (b) Seq (c) Managed Grafana/Loki stack | **Owner chose (b) on 2026-12-04:** self-hosted Seq on the app server, not public; CloudWatch keeps a 1-year copy of console output. The owner accepted the Seq licence; the free licence covers one user, so buy a subscription before more people use a shared server. Cost: a larger app server (staging t4g.medium) and the subscription; Seq's events are lost if the server is replaced (the CloudWatch copy remains) (08 §3, NFR-OBS-01, NFR-OBS-07) | **Decided 2026-12-04** | Done |
 | D18 | Website themes at launch | (a) 2 at launch, 2 about 6 weeks later (CEO-S3) (b) 3 at launch, 2 later (c) 5 at launch | **Owner chose (c) on 2026-12-07:** Loft, Metro, Courtyard, Campus and Suite, each made for one kind of coworking business; themes are packages, so more can be added later (00 §C22, FR-TA-020, FR-TA-020a). Adds about 4 developer-weeks (14 §4b) | **Decided 2026-12-07** | Done |
 | D19 | Booking app look | (a) A booking shell per theme (16A) (b) One booking app for every theme, tenant branding only, platform fonts (c) One booking app for every theme, tenant branding including the brand font pair | **Owner chose (c) on 2026-12-07** (00 §C22, FR-BA-045); replaces design 16A and eng R13 | **Decided 2026-12-07** | Done |
