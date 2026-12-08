@@ -3,7 +3,7 @@
 > We build **one user story at a time, in this order** (product owner, 2026-12-04). The order and checkpoints come from [14-build-plan.md](requirements/14-build-plan.md) §4; its weeks are estimates, shown for reference.
 > Stories: in the [feature documents](requirements/features/README.md); [05-user-stories.md](requirements/05-user-stories.md) lists which document holds each one. Stories waiting for approval are tagged **Draft, not approved** there.
 
-**Status:** Not started · In progress · Blocked · Waiting · Done. **Done** means every acceptance criterion has a test, CI is green, a second developer reviewed it, it is on staging and the product owner accepted it.
+**Status:** Not started · In progress · Blocked · Waiting · Done. **Done** means every acceptance criterion has a test, CI is green, a second developer reviewed it, it is on test and the product owner accepted it.
 
 **Approval:** Approved means the product owner approved the story. Draft means its feature document tags it "Draft, not approved" and must be approved before it is built; its place here is proposed.
 
@@ -16,7 +16,7 @@
 | Prototypes of every app (owner's request, 2026-12-08) | Not started; Sprints 1–2 ([sprints](sprints/README.md)) |
 | Foundations: skeleton apps, tenant isolation, sign-in, background worker, infrastructure code | Not started (a first attempt was abandoned on 2026-12-08; tag `archive/sprint-0-code`) |
 | Logging to Seq with masking (D17) | Not started |
-| AWS account and first staging deploy | Waiting on the product owner |
+| AWS account and first test deploy | Waiting on the product owner |
 
 ## 1. Owner signs up and sets up (plan week 2)
 
@@ -213,4 +213,4 @@ The leads pipeline and the Owner's self-serve plans and billing in the Tenant Ad
 | WhatsApp Business templates | WhatsApp in US-6.1, US-8.8, US-9.7 | Same |
 | Razorpay Partner approval | Live payments in US-5.1 | Test mode |
 | GST lookup and Google Places accounts | US-1.3, US-1.7 | A local stand-in |
-| AWS account | Staging, so no story can be Done | Build and test locally |
+| AWS account | Test, so no story can be Done | Build and test locally |

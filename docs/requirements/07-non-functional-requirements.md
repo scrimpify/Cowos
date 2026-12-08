@@ -30,20 +30,20 @@
 | NFR-SEC-04 | Sessions: short-lived access tokens (15 min) + rotating refresh tokens (httpOnly, Secure, SameSite=Lax, host-only cookies). Admin portals use the BFF pattern (tokens never in `localStorage`). |
 | NFR-SEC-05 | Injection: parameterised queries only (EF Core / Dapper with parameters); no dynamic SQL from user input. Rich text sanitised server-side with an allowlist (HtmlSanitizer). |
 | NFR-SEC-06 | XSS: React escaping by default; `dangerouslySetInnerHTML` banned by lint rule except in the sanitised rich-text renderer. Strict Content Security Policy on all surfaces (nonces for inline scripts; tenant analytics IDs mapped to known script hosts only). |
-| NFR-SEC-07 | **Changed v0.7 (00 §C29).** Tenant Admin and Super Admin are served from a separate registrable admin domain, `cowosadmin.in` (`app.` and `ops.`), never from `cowos.in`, where tenant sites live (`<slug>.cowos.in`), so tenant pages can't toss cookies into, or send same-site requests to, admin sessions. Because tenant hosts are same-site with each other, booking app sessions use host-only `__Host-` cookies (Secure, Path=/, no Domain attribute), and every state-changing booking API call checks a CSRF token and the Origin header. The `cowos.in` apex holds no signed-in session. |
+| NFR-SEC-07 | **Changed v0.7 (00 §C31, D25).** SSPL's apps live under `cowos.scrimpifysoftware.com` (Tenant Admin on `admin.`, Super Admin on `ops.`); tenant content lives only under `sites.scrimpifysoftware.com` and `booking.scrimpifysoftware.com`, and nothing tenant-supplied is served from a `cowos.` host. `sites.scrimpifysoftware.com` and `booking.scrimpifysoftware.com` are submitted to the Public Suffix List, so each tenant host is its own site and tenant pages can't set cookies on `.scrimpifysoftware.com` or `.cowos.scrimpifysoftware.com`. Every session and auth cookie on every Cowos host is a `__Host-` cookie (Secure, Path=/, no Domain attribute); this is required, because `test.<slug>.sites…` and `<slug>.sites…` are the same site. Every state-changing call still checks a CSRF token and the Origin header, which also covers the weeks before the Public Suffix List takes effect. The `api.` host carries no cookies and accepts only bearer tokens. The company site and mail on `scrimpifysoftware.com` are not changed. |
 | NFR-SEC-08 | SSRF: no server-side fetch of tenant-supplied URLs except through an allowlisted egress proxy (e.g. for importing images by URL, if added). |
 | NFR-SEC-09 | File uploads: type sniffing (not extension trust), size limits, malware scan (ClamAV or a managed scanner) before publish, images re-encoded, SVG sanitised or rasterised. |
 | NFR-SEC-10 | Secrets: AWS Secrets Manager; gateway credentials encrypted with a dedicated KMS key usable only by the payment service role; no secrets in code, config files or logs. |
 | NFR-SEC-11 | Webhooks: signature verification (HMAC), replay protection by event ID, raw payload stored for audit. |
-| NFR-SEC-12 | Security headers: HSTS (with preload on `cowos.in`), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors` per surface. |
+| NFR-SEC-12 | Security headers: HSTS on every Cowos host, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors` per surface. |
 | NFR-SEC-13 | Dependency and image scanning in CI (Dependabot/Renovate, `dotnet list package --vulnerable`, npm audit, container scan); critical findings block release. SAST (CodeQL or Semgrep) on every PR. |
 | NFR-SEC-14 | AWS WAF on CloudFront with managed rule sets, bot control on OTP and contact-form endpoints, geo rules optional. |
 | NFR-SEC-15 | Annual third-party penetration test; one before public launch. |
 | NFR-SEC-16 | Least-privilege IAM per service; no long-lived IAM user keys; CI deploys via OIDC federation. |
 | NFR-SEC-17 | Support impersonation only through tenant-approved grants (02 §3.3), with dual-identity audit records. There is no exception (the pre-handover setup grant R19 was removed in v0.3 with the pilot programme; Pricing Rule #9). |
 | NFR-SEC-18 | Removed in v0.3 (Owner invite links by SSPL removed with the pilot programme; Owners sign up self-serve, Pricing Rule #9). Staff invitation links keep their own rules (FR-TA-172). |
-| NFR-SEC-19 | Public Book-a-demo form on `cowos.in`: honeypot, 5 submissions per IP per hour, invisible challenge (the FR-TW-006 protection); input stored as plain text and rendered escaped in Super Admin. Tests: honeypot and rate limit reject; a script in a message renders as text (CEO-A2). |
-| NFR-SEC-20 | Resumable booking URL (`/book/checkout/{bookingRef}`) and its status endpoint require the customer's session; without one the page asks for OTP and then shows the state; another customer's session gets 404 (R16). |
+| NFR-SEC-19 | Public Book-a-demo form on `cowos.scrimpifysoftware.com`: honeypot, 5 submissions per IP per hour, invisible challenge (the FR-TW-006 protection); input stored as plain text and rendered escaped in Super Admin. Tests: honeypot and rate limit reject; a script in a message renders as text (CEO-A2). |
+| NFR-SEC-20 | Resumable booking URL (`/checkout/{bookingRef}` on the booking host) and its status endpoint require the customer's session; without one the page asks for OTP and then shows the state; another customer's session gets 404 (R16). |
 
 ### 2.2 PCI-DSS scope minimisation
 
@@ -84,10 +84,10 @@
 | NFR-AV-04 | Database: managed PostgreSQL on RDS, Multi-AZ, with automated backups and point-in-time recovery (NFR-BK-01). Compute: one app server (EC2) runs the API, the admin portal and booking app back ends, the worker and the site renderer for every tenant (Rule #11). The app server is a single point of failure for admin and booking; tenant websites keep serving from S3 + CloudFront when it is down (NFR-AV-01). |
 | NFR-AV-05 | Deploys to the app server may cause a short outage of the API, admin and booking. The acceptable downtime per deploy is open (Open Question 6). Each deploy health-checks the new release and rolls back to the previous release if the check fails. Database migrations stay backward-compatible (expand/contract) so a rollback needs no schema change. |
 | NFR-AV-06 | Graceful degradation: if messaging providers fail, bookings still confirm and notifications retry; if the gateway is down, booking app shows a clear message and offers Request-to-Book where enabled. |
-| NFR-AV-07 | Public status page (`status.cowos.in`) for tenants. |
+| NFR-AV-07 | Public status page (`status.cowos.scrimpifysoftware.com`) for tenants. There is no test status page. |
 | NFR-AV-08 | Edge consistency (R17): the CloudFront KeyValueStore always ends equal to the database's live pointer and tenant state. Only the EdgeSyncWorker writes KVS; it reads the current DB values at send time from the `edge_sync` outbox. No other job writes KVS directly. Tests: KVS writes forced into the reverse of the DB commit order end with KVS equal to DB; a worker restart resends the current values. If the worker is down the edge keeps the last value and an alert fires (NFR-OBS-05). |
 | NFR-AV-09 | Live-pointer correctness: after every render job finishes, the live pointer shows the newest owner-chosen version (publish or rollback) in the page variant that matches the tenant's current state. A normal-site render never goes live while the tenant is Suspended (CEO-A1); a data refresh never replaces a newer publish or newer data (CEO-A3, R18). |
-| NFR-AV-10 | Automatic instance recovery: when the app server fails its EC2 status checks or its health check, it is recovered or replaced automatically with no manual step, and the services start on boot (Rule #11). A recovery drill on staging has a documented result before launch. |
+| NFR-AV-10 | Automatic instance recovery: when the app server fails its EC2 status checks or its health check, it is recovered or replaced automatically with no manual step, and the services start on boot (Rule #11). A recovery drill on test has a documented result before launch. |
 | NFR-AV-11 | Infrastructure-as-code rebuild: the app server, its network, load balancer and configuration are defined in Terraform, so a new server can be built from code and the current release in another AZ if the instance or its AZ is lost. Nothing needed to run the app is kept only on the server's disk (NFR-SC-01). A rebuild drill runs with the quarterly restore drill (NFR-BK-05) (Rule #11). |
 | NFR-AV-12 | Health alarms on the app server: instance status checks, API health endpoint (`/healthz`, `/readyz`), CPU, memory, disk, and worker and renderer process health, routed to on-call (NFR-OBS-05) (Rule #11). |
 
@@ -110,7 +110,7 @@
 | NFR-BK-03 | S3 versioning on media and site buckets; cross-region replication of media. |
 | NFR-BK-04 | RPO ≤ 15 minutes; RTO ≤ 4 hours for a full region loss (static sites keep serving from CDN cache during DR). |
 | NFR-BK-05 | Quarterly restore drill to a scratch environment with a documented result. |
-| NFR-BK-06 | Per-tenant restore: ability to restore one tenant's data to a point in time via a restore-to-staging + selective copy runbook (needed for "I deleted my products" tickets). |
+| NFR-BK-06 | Per-tenant restore: ability to restore one tenant's data to a point in time via a restore-to-test + selective copy runbook (needed for "I deleted my products" tickets). |
 
 ## 7. Logging, monitoring and alerting
 
@@ -122,7 +122,7 @@
 | NFR-OBS-04 | Business metrics: bookings/min, hold-to-confirm conversion, payment failure rate, webhook lag, notification delivery rate per channel. |
 | NFR-OBS-05 | Alerts (PagerDuty/Opsgenie or SNS → on-call): API 5xx > 1% for 5 min, p95 latency breach, queue age > 5 min, `edge_sync` outbox age > 2 min (R17), suspend render failed 3 times (CEO-A1), demo request notification failed (CEO-A2), payment webhook failures, certificate expiry < 14 days, DB CPU > 80%, disk, replication lag, failed backups, app server health alarms (NFR-AV-12), a daily metering job failed or not finished for its day, the rating job on the 1st failed (NFR-MTR-01 to 06, Pricing Rules #3, #5). |
 | NFR-OBS-06 | Synthetic checks every 5 minutes: demo tenant website, booking availability, hold creation (test tenant), admin login. |
-| NFR-OBS-07 | Audit logs retained 3 years (append-only, separate table/stream, tamper-evident hashing optional). Application logs retained 30 days searchable in Seq, with a 1-year archive of the services' console output in CloudWatch Logs (D17). Seq stores its events on a disk of fixed size (8 GB on staging), so logs cannot fill the app server's disk. Seq is reachable only from inside AWS, never from the internet, and an unavailable Seq never stops a request or a release. |
+| NFR-OBS-07 | Audit logs retained 3 years (append-only, separate table/stream, tamper-evident hashing optional). Application logs retained 30 days searchable in Seq, with a 1-year archive of the services' console output in CloudWatch Logs (D17). Seq stores its events on a disk of fixed size (8 GB on test), so logs cannot fill the app server's disk. Seq is reachable only from inside AWS, never from the internet, and an unavailable Seq never stops a request or a release. |
 | NFR-OBS-08 | SSPL cost view: the production AWS bill is read from AWS Data Exports (CUR 2.0) and messaging-provider cost from the recorded per-message cost, and shown in Super Admin next to billed revenue (server invoices and wallet debits) per month, so SSPL can set slab prices and track goal G3. CUR is never used to bill tenants (Pricing Rule #10, CEO-A5). AWS cost allocation tags are kept for cost-to-serve. |
 
 ## 8. Accessibility (WCAG 2.1 AA)
@@ -145,10 +145,10 @@
 | ID | Requirement |
 |----|-------------|
 | NFR-SEO-01 | Pre-rendered HTML with all content present without JavaScript. |
-| NFR-SEO-02 | One canonical host per tenant (custom domain when live; 301 from platform subdomain and from apex). |
+| NFR-SEO-02 | One canonical host per tenant app (custom domain when live; 301 from the Cowos address and from apex). |
 | NFR-SEO-03 | JSON-LD `LocalBusiness` data (name, address, geo, hours, phone, images, price range, sameAs social links) and `FAQPage`; `Product`/`Offer` for spaces where valid. |
-| NFR-SEO-04 | Auto-generated `sitemap.xml` (with `lastmod`) and `robots.txt`; trial and preview hosts `noindex`. |
-| NFR-SEO-05 | Clean, stable URLs (`/spaces/meeting-rooms`, `/book/p/boardroom`), no hash routing on the website. |
+| NFR-SEO-04 | Auto-generated `sitemap.xml` (with `lastmod`) and `robots.txt`; trial, preview and test hosts `noindex`. |
+| NFR-SEO-05 | Clean, stable URLs (`/spaces/meeting-rooms` on the website host, `/p/boardroom` on the booking host), no hash routing on the website. |
 | NFR-SEO-06 | Responsive images with `srcset`, width/height attributes, lazy loading below the fold, WebP/AVIF. |
 | NFR-SEO-07 | Title and meta description defaults generated from business data ("Coworking space in Madhapur, Hyderabad · Acme Hub") and editable. |
 | NFR-SEO-08 | Guidance in admin to link the website from the tenant's Google Business Profile (the biggest local SEO lever) and to verify in Google Search Console (verification token field). |
@@ -174,7 +174,7 @@ Roles: the **tenant** is the Data Fiduciary for its customers' personal data; **
 | NFR-PRIV-12 | Personal data never placed in URLs, query strings or analytics events. |
 | NFR-PRIV-13 | Desk pass link (no login, 17A): the token is opaque with no personal data, HMAC-bound to booking id and purpose `pass`, expires at booking end, and is revoked on cancel or reschedule. The pass shows first name + last initial, date/time, room and tenant logo. The QR holds a separate short-lived check-in code validated against the tenant at scan. Responses carry `noindex`, `Referrer-Policy: no-referrer` and `Cache-Control: private`. Tests reject expired, revoked, wrong-tenant and wrong-purpose tokens and confirm a forwarded link shows no full name (R10). |
 | NFR-PRIV-14 | Offline desk pass in Phase 1: a service worker scoped to the pass route only caches the opened pass page and QR image, cleared when the booking ends. The full PWA stays in Phase 2 (R14). |
-| NFR-PRIV-15 | Book-a-demo form on `cowos.in`: a privacy notice under the form shows purpose (demo contact), 12-month retention and the grievance contact; requests are retained for 12 months under NFR-PRIV-07 (CEO-A2). |
+| NFR-PRIV-15 | Book-a-demo form on `cowos.scrimpifysoftware.com`: a privacy notice under the form shows purpose (demo contact), 12-month retention and the grievance contact; requests are retained for 12 months under NFR-PRIV-07 (CEO-A2). |
 
 ## 11. Other quality attributes
 
@@ -185,8 +185,8 @@ Roles: the **tenant** is the Data Fiduciary for its customers' personal data; **
 | NFR-OT-03 | Maintainability | Modular monolith with enforced module boundaries (architecture tests with NetArchTest); ≥70% unit test coverage on domain modules (pricing, availability, policies, invoicing); contract tests for gateway adapters. |
 | NFR-OT-04 | API | Versioned (`/api/v1`), OpenAPI documented, consistent error format (RFC 9457 problem details), idempotency keys on POSTs that create money-affecting records. |
 | NFR-OT-05 | Time correctness | Availability, buffers and policies computed in the location's timezone; DST-safe (future-proof for non-IST tenants). |
-| NFR-OT-06 | Environments | Dev, Staging (with Razorpay test mode and real DNS on `cowos-staging.site`), Production; production data never copied to lower environments without anonymisation. |
-| NFR-OT-07 | Test stack | .NET: xUnit + FluentAssertions. Integration tests run on Testcontainers PostgreSQL 17 through WebApplicationFactory, so RLS, `btree_gist` exclusion constraints and transactions are real (no in-memory database). React apps: Vitest + React Testing Library. End to end: Playwright + axe on staging with Razorpay test mode. Module boundaries: NetArchTest. Docker is available in CI and locally (R6). |
+| NFR-OT-06 | Environments | Two: Test and Production (00 §C31). Test puts a `test.` prefix on every host (`test.admin.cowos…`, `test.<slug>.sites…`, `test.<slug>.booking…`), is `noindex` everywhere, uses Razorpay test mode and sandbox messaging, and never messages real customers. There is no staging or dev environment; developers work locally. Production data is never copied to test without anonymisation. |
+| NFR-OT-07 | Test stack | .NET: xUnit + FluentAssertions. Integration tests run on Testcontainers PostgreSQL 17 through WebApplicationFactory, so RLS, `btree_gist` exclusion constraints and transactions are real (no in-memory database). React apps: Vitest + React Testing Library. End to end: Playwright + axe on test with Razorpay test mode. Module boundaries: NetArchTest. Docker is available in CI and locally (R6). |
 | NFR-OT-08 | Concurrency proof | Money and ordering paths have concurrency tests on the real database: parallel wallet sends at a near-floor balance never overspend (R4); render pause/release tests for the live-pointer rules (CEO-A1, CEO-A3, R18); reversed-order KVS writes (R17). Pause/release tests use explicit hooks, not sleeps; month-boundary tests use a fixed clock. |
 
 ## 12. Metering and billing accuracy

@@ -1,4 +1,4 @@
-# F01 · Marketing website (cowos.in)
+# F01 · Marketing website (cowos.scrimpifysoftware.com)
 
 > Cowos requirements pack · v0.7 draft · Feature area document · [All features](README.md) · [Pack start](../00-start-here.md)
 
@@ -23,7 +23,7 @@ Priority (MoSCoW) and phase codes are defined in [04 §1](../04-software-require
 | FR-MW-009 | The site shall be pre-rendered for SEO, with structured data (Organization, SoftwareApplication, FAQPage) and a sitemap. | M | P1 |
 | FR-MW-010 | The site shall host a help centre (searchable articles: DNS guides per registrar, Razorpay connection, GST setup, and "How to buy a domain" with steps for common Indian registrars and no prices, v0.7 00 §C30). | S | P1 |
 | FR-MW-011 | The site shall host a blog / SEO landing pages ("coworking software India", city pages). | C | P2 |
-| FR-MW-012 | The site shall show a domain availability check during sign-up for the platform subdomain slug, shown as `<slug>.cowos.in`; slugs that clash with platform hosts are reserved (FR-SA-041, 00 §C29) (Pricing Rule #9). | M | P1 |
+| FR-MW-012 | The site shall show a domain availability check during sign-up for the platform subdomain slug, shown as `<slug>.sites.scrimpifysoftware.com`; slugs that clash with platform hosts are reserved (FR-SA-041, 00 §C31) (Pricing Rule #9). | M | P1 |
 | FR-MW-013 | **Changed v0.7 (00 §C30):** under the plans, one line "Need your own server and database? Talk to us" opens the Book a demo form with "We need dedicated hosting" ticked; no dedicated hosting price is shown. **Changed v0.7 (00 §C23, §C24):** the pricing page shall be rebuilt from the plan catalogue (FR-SA-020a) and the published rate card (FR-SA-020) when SSPL publishes a version, when a version takes effect on the 1st, when a plan's visibility, status or display order changes, and when `usage_plan_enabled` changes (FR-SA-041a). It lists only Public, Active plans, and no Usage-type plan while that flag is off. It never shows units, meter definitions or slab tables (FR-MW-003), any tenant's usage, the tenant count or SSPL's AWS bill. If a rebuild fails, the page keeps the last published content (Pricing Rule #4, 28A, D21). | M | P1 |
 
 ## User stories
@@ -33,7 +33,7 @@ Approval and build status are in [BACKLOG.md](../../BACKLOG.md). A story tagged 
 <!-- E1 · Tenant sign-up and onboarding -->
 **US-1.8 Learn about Cowos before signing up** (FR-MW-001, FR-MW-004, FR-MW-009) · **Draft, not approved**
 As a coworking owner, I want clear pages and a savings calculator so that I can decide whether to try Cowos.
-- **Given** I visit cowos.in, **when** I browse, **then** I can reach home, features, pricing, demo sites, about, contact and the terms, privacy, DPA and refund pages.
+- **Given** I visit cowos.scrimpifysoftware.com, **when** I browse, **then** I can reach home, features, pricing, demo sites, about, contact and the terms, privacy, DPA and refund pages.
 - **Given** I enter 100 bookings a month, ₹500 average and 25% commission, **when** the calculator updates, **then** it shows ₹12,500 a month paid in commission.
 - **Given** a search engine fetches a page, **when** it reads the HTML, **then** content, structured data and the sitemap are there without running scripts.
 
@@ -44,4 +44,4 @@ As a coworking owner, I want a live demo and help articles so that I can see it 
 - **Given** I search the help centre for "GoDaddy", **when** results show, **then** the DNS guide for GoDaddy is listed.
 ## Related
 
-- Changes: [C23](../changes/C23-plans-trial-and-offers-are-configuration-and.md), [C24](../changes/C24-public-sites-show-the-usage-plan-without.md), [C29](../changes/C29-domains-two-choices-in-tenant-admin-and.md), [C30](../changes/C30-dedicated-hosting-for-a-tenant-that-asks.md)
+- Changes: [C23](../changes/C23-plans-trial-and-offers-are-configuration-and.md), [C24](../changes/C24-public-sites-show-the-usage-plan-without.md), [C29](../changes/C29-domains-two-choices-in-tenant-admin-and.md), [C30](../changes/C30-dedicated-hosting-for-a-tenant-that-asks.md), [C31](../changes/C31-all-urls-on-scrimpifysoftware-com.md)

@@ -35,7 +35,7 @@ This BRD states what the business needs from Cowos, the rules the product must e
 
 | ID | Requirement |
 |----|-------------|
-| BR-01 | A coworking operator can sign up on cowos.in, verify email and phone, and start a free trial (14 days by default; the length is a Super Admin setting, FR-SA-042) without talking to SSPL. Self-serve sign-up is available from launch (Pricing Rules #7, #9). |
+| BR-01 | A coworking operator can sign up on the Cowos marketing site (cowos.scrimpifysoftware.com), verify email and phone, and start a free trial (14 days by default; the length is a Super Admin setting, FR-SA-042) without talking to SSPL. Self-serve sign-up is available from launch (Pricing Rules #7, #9). |
 | BR-02 | The onboarding wizard (4A) collects everything needed to publish a site in one sitting, and saves progress at every step so the tenant can resume. The same data can be edited later in the Tenant Admin settings screens, and the dashboard checklist lists what remains, including the owner-only steps (Razorpay KYC/OAuth, GSTIN/PAN, DNS, ToS and DPA) (Pricing Rule #9). |
 | BR-03 | Onboarding offers a choice: "Build my website and booking app" or "I already have a website, I only need the booking app" (4A). |
 | BR-04 | Sign-ups referred by a tenant's badge or a partner are attributed (referral code, UTM) and visible to SSPL. |

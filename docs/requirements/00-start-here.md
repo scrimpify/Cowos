@@ -36,7 +36,7 @@ v0.6 (2026-12-07) adds three requested changes, C20 to C22 in section 2. First, 
 | Q10 | Do you need native mobile apps in v1? | No. Responsive web in Phase 1, installable PWA in Phase 2. Per-tenant native apps are not recommended (see Change C9). |
 | Q11 | Is the Super Admin "publishing approval" a manual review of every publish? | Only the tenant's **first** publish (plus any custom-domain change) needs SSPL approval, after a KYC check. Later republishes go live immediately and are audited. See Change C8. |
 | Q12 | What team will build this, and what is the target MVP date? | 2 backend (.NET), 2 frontend (React), 1 full-stack/DevOps, 1 QA, 1 designer (part-time), 1 PM. MVP in ~5–6 months. |
-| Q13 | Do you have the domains? | SSPL owns or will buy `cowos.in` (marketing and tenant sites) and a **separate** admin domain for Tenant Admin and Super Admin `cowosadmin.in`. See Changes C5 and C29 (decided 2026-12-08). |
+| Q13 | Do you have the domains? | **Answered 2026-12-08 (D25):** Cowos uses SSPL's company domain `scrimpifysoftware.com` and buys no other: SSPL's apps under `cowos.scrimpifysoftware.com` (`admin.`, `ops.`, `api.`), tenant sites at `<slug>.sites.scrimpifysoftware.com` and booking apps at `<slug>.booking.scrimpifysoftware.com`. See Change C31. |
 | Q14 | Language support? | English only in Phase 1. Content model stores text so Telugu/Hindi can be added in Phase 3. |
 | Q15 | Is a free trial allowed? | Yes, for every new tenant from launch (Pricing Rule #7). 14-day trial, no card needed, publish allowed on a platform subdomain only, with a "Trial" ribbon in admin (not on the public site). Server usage is not billed during the trial; notifications need wallet balance from day one. |
 | Q16 | Who handles customer support for end customers (members)? | The tenant. SSPL supports tenants only. The booking app shows the tenant's contact details, never SSPL's. |
@@ -47,7 +47,7 @@ v0.6 (2026-12-07) adds three requested changes, C20 to C22 in section 2. First, 
 
 Each change lists the original idea, the problem, and the better alternative. All later documents assume these changes. If you reject one, the affected sections are listed so you know what to rework.
 
-Each change now has its own document in [changes/](changes/README.md), one file per change, like the ADRs. A new requirement is added there as the next number (C31 onwards), never inside this file.
+Each change now has its own document in [changes/](changes/README.md), one file per change, like the ADRs. A new requirement is added there as the next number (C32 onwards), never inside this file.
 
 | ID | Change | Added |
 |----|--------|-------|
@@ -81,19 +81,21 @@ Each change now has its own document in [changes/](changes/README.md), one file 
 | [C28](changes/C28-customers-check-themselves-in-by-scanning-a.md) | Customers check themselves in by scanning a QR at the door | added 2026-12-08, v0.7 |
 | [C29](changes/C29-domains-two-choices-in-tenant-admin-and.md) | Domains: two choices in Tenant Admin, and Cowos addresses on `cowos.in` | added 2026-12-08, v0.7 |
 | [C30](changes/C30-dedicated-hosting-for-a-tenant-that-asks.md) | Dedicated hosting for a tenant that asks for it, and tenants buy their own domains | added 2026-12-08, v0.7 |
+| [C31](changes/C31-all-urls-on-scrimpifysoftware-com.md) | All URLs on `scrimpifysoftware.com`, booking and admin as subdomains, a public API host, test and prod | added 2026-12-08, v0.7 |
 
 ---
 
 ## 3. Decisions you need to make
 
-The full list with owners and deadlines is in [13-risks-open-questions-decisions.md](13-risks-open-questions-decisions.md). D1, D2, D4, D7, D16 and D17 to D24 are decided (D4 and D20 to D24 on 2026-12-08, pack v0.7). D3, D5 and D6 are still Proposed and block engineering:
+The full list with owners and deadlines is in [13-risks-open-questions-decisions.md](13-risks-open-questions-decisions.md). D1, D2, D7, D16 and D17 to D25 are decided (D20 to D25 on 2026-12-08, pack v0.7); D4 was decided and then superseded by D25 the same day. D3, D5 and D6 are still Proposed and block engineering:
 
 | ID | Decision | My recommendation | Needed by |
 |----|----------|-------------------|-----------|
 | D1 | Pricing model | **Decided 2026-11-02, revised 2026-11-04 (revision 2 the same day):** the tenant chooses a Fixed plan (flat monthly fee, unlimited server usage, messages within a fair-use allowance) or a Usage plan (metered server usage and notifications in slabs SSPL configures); every feature on both; 0% commission (C1). **Amended 2026-12-08 (D20):** SSPL configures any number of plans in a plan catalogue, and the Usage plan is shown only when its feature flag is on (C23) | Done |
 | D2 | Hosting model | **Decided 2026-11-04:** shared multi-tenant on one app server + managed PostgreSQL + S3/CloudFront, hybrid-ready (C2, Rule #11). **Amended 2026-12-08 (D24):** a tenant that asks gets a dedicated cell, charged as a monthly add-on (C30) | Done |
 | D3 | Payment model | Tenant's own Razorpay via OAuth; no Route (C4) | Before payments sprint; start Razorpay Partner application now (takes weeks) |
-| D4 | Domains | **Decided 2026-12-08:** tenant sites on `<slug>.cowos.in` with `/book`; Tenant Admin and Super Admin on a separate admin domain (C29) | Done; buy `cowos.in` and `cowosadmin.in` in week 1 |
+| D4 | Domains | **Superseded 2026-12-08 by D25:** every Cowos URL is on `scrimpifysoftware.com` (C31) | Done |
+| D25 | URLs and environments | **Decided 2026-12-08:** `cowos.`, `admin.cowos.`, `ops.cowos.`, `api.cowos.` and `hooks.cowos.scrimpifysoftware.com` for SSPL; `<slug>.sites.` and `<slug>.booking.scrimpifysoftware.com` for tenants (or `www.` and `booking.` on their own domain); test and prod only, with a `test.` prefix (C31) | Done; delegate DNS subzones and submit the Public Suffix List entries in Sprint 0 |
 | D5 | Badge text | "Powered by Cowos" (C6) | Before theme design |
 | D6 | Multi-tenancy DB strategy | Shared schema + `tenant_id` + RLS (see 08) | Before sprint 0 |
 

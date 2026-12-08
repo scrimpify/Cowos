@@ -32,7 +32,7 @@ The spike passes only if it proves all four (eng review R5, answered 2026-11-03)
 3. Quotas fit 1,500 hosts (tenants per distribution, KVS size).
 4. Cost per tenant is recorded.
 
-If any criterion fails, fall back to option C, the Caddy on-demand TLS edge. Platform subdomains (`*.cowos.in` since D4 was decided on 2026-12-08, [ADR-0004](0004-domain-structure.md)) use one wildcard ACM certificate on the same tenant-facing setup.
+If any criterion fails, fall back to option C, the Caddy on-demand TLS edge. Platform subdomains use wildcard ACM certificates on the same tenant-facing setup: `*.sites.scrimpifysoftware.com` and `*.booking.scrimpifysoftware.com` since D25 ([ADR-0025](0025-urls-on-scrimpifysoftware-com.md)). Test tenant hosts (`test.<slug>.sites…`, `test.<slug>.booking…`) get managed certificates through the same per-domain path as custom domains.
 
 ## Consequences
 

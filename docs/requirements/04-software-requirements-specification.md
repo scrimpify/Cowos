@@ -35,7 +35,7 @@
 
 Moved to the feature documents on 2026-12-08:
 
-- [F01 · Marketing website (cowos.in)](features/F01-marketing-website.md): FR-MW-001, FR-MW-002, FR-MW-003, FR-MW-004, FR-MW-005, FR-MW-006, FR-MW-007, FR-MW-008, FR-MW-009, FR-MW-010, FR-MW-011, FR-MW-012, FR-MW-013
+- [F01 · Marketing website (cowos.scrimpifysoftware.com)](features/F01-marketing-website.md): FR-MW-001, FR-MW-002, FR-MW-003, FR-MW-004, FR-MW-005, FR-MW-006, FR-MW-007, FR-MW-008, FR-MW-009, FR-MW-010, FR-MW-011, FR-MW-012, FR-MW-013
 
 ---
 

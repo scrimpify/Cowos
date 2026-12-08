@@ -10,7 +10,7 @@ Foundations, and an owner can sign up and set up the business (plan weeks 1–2)
 
 | Item | What | Feature | Who | Status |
 |------|------|---------|-----|--------|
-| Setup | Foundations: skeleton apps, tenant isolation, sign-in, background worker, infrastructure code, logging to Seq, first staging deploy (Sprint 0 of the build plan, 14 §8) | – | Dev A, B, C, D | Not started |
+| Setup | Foundations: skeleton apps, tenant isolation, sign-in, background worker, infrastructure code, logging to Seq, first test deploy (Sprint 0 of the build plan, 14 §8) | – | Dev A, B, C, D | Not started |
 | US-1.1 | Sign up and start a trial | [F02 · Sign-up, onboarding and verification](../../requirements/features/F02-sign-up-onboarding-and-verification.md) | to assign | Not started |
 | US-1.2 | Choose my goal | [F02 · Sign-up, onboarding and verification](../../requirements/features/F02-sign-up-onboarding-and-verification.md) | to assign | Not started |
 | US-1.3 | Enter business details with GSTIN | [F02 · Sign-up, onboarding and verification](../../requirements/features/F02-sign-up-onboarding-and-verification.md) | to assign | Not started |
@@ -26,8 +26,8 @@ Status: Not started, In progress, In review, Done, Carried over. Update the stor
 
 Who does what, as the weekly plan estimated it. Confirm at planning.
 
-- **Week 1, Sprint 0: foundations. Empty apps deploy to staging on every merge:** A: .NET solution, modules, auth skeleton, tenant context + RLS. B and C: React app shells, shared UI package from DESIGN.md tokens, generated API client. D: Terraform (app server, RDS, S3 + CloudFront), CI/CD, isolation test harness, CloudFront multi-tenant spike
-- **Week 2, An owner can sign up and set up the business:** A: sign-up, OTP, Trial state. B: wizard steps 1–4, home checklist. C: sign-up page on cowos.in, booking app shell. D: SES email, media pipeline, audit log
+- **Week 1, Sprint 0: foundations. Empty apps deploy to test on every merge:** A: .NET solution, modules, auth skeleton, tenant context + RLS. B and C: React app shells, shared UI package from DESIGN.md tokens, generated API client. D: Terraform (app server, RDS, S3 + CloudFront), CI/CD, isolation test harness, CloudFront multi-tenant spike
+- **Week 2, An owner can sign up and set up the business:** A: sign-up, OTP, Trial state. B: wizard steps 1–4, home checklist. C: sign-up page on cowos.scrimpifysoftware.com, booking app shell. D: SES email, media pipeline, audit log
 
 ## Outside the code
 
@@ -36,7 +36,7 @@ Due in this sprint, from [14 §5](../../requirements/14-build-plan.md) (plan wee
 | Item | Needed by | Owner |
 |------|-----------|-------|
 | Decisions D3, D5, D6 and D8–D15 confirmed (defaults otherwise) | End of week 1 | Product owner |
-| Buy `cowos.in` and `cowosadmin.in` (D4) | Week 2 | Product owner |
+| Delegate `cowos.`, `sites.` and `booking.scrimpifysoftware.com` to Route 53, and submit the Public Suffix List entries for `sites.` and `booking.` (D25) | Week 2 | Product owner and Dev D |
 
 ## Demo (filled in at the end)
 

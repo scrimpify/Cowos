@@ -5,7 +5,7 @@ Each significant decision about Cowos (product model, architecture, technology, 
 ## Rules
 
 - **One decision per file**, named `NNNN-short-title.md`, using [template.md](template.md).
-- **Numbers match the decision log.** ADR-0001 to ADR-0019 are decisions D1 to D19 in [pack 13 §3](../requirements/13-risks-open-questions-decisions.md). A new decision takes the next number for both: D20 is ADR-0020.
+- **Numbers match the decision log.** ADR-0001 to ADR-0025 are decisions D1 to D25 in [pack 13 §3](../requirements/13-risks-open-questions-decisions.md). A new decision takes the next number for both: D20 is ADR-0020.
 - **Status:** Proposed (recommended, not approved), Accepted (approved by the product owner), Superseded by ADR-NNNN, or Deprecated. An Accepted ADR that a later one changes in part stays Accepted and gets an "Amended by ADR-NNNN" line; the new ADR says "Amends ADR-NNNN". Only the product owner moves an ADR from Proposed to Accepted.
 - **An Accepted ADR is not rewritten.** To change a decision, write a new ADR that supersedes it, and set the old one to "Superseded by ADR-NNNN". Typos and broken links may be fixed in place.
 - **Record the decision when it is made**, in the same commit as the pack change it causes. Update the row in pack 13 §3 and the index below in that commit.
@@ -19,7 +19,7 @@ Each significant decision about Cowos (product model, architecture, technology, 
 | [0001](0001-commercial-model.md) | Commercial model: Fixed or Usage plan, 0% commission (amended by 0020) | Accepted | 2026-11-04 |
 | [0002](0002-hosting-model.md) | Hosting: one shared app server and managed PostgreSQL (amended by 0024) | Accepted | 2026-11-04 |
 | [0003](0003-payment-model.md) | Payments: tenant's own Razorpay account through OAuth | Proposed | 2026-10-30 |
-| [0004](0004-domain-structure.md) | Domains: `<slug>.cowos.in` with `/book`; admin on a separate domain | Accepted | 2026-12-08 |
+| [0004](0004-domain-structure.md) | Domains: `<slug>.cowos.in` with `/book`; admin on a separate domain | Superseded by 0025 | 2026-12-08 |
 | [0005](0005-badge-text.md) | Badge text: "Powered by Cowos" | Proposed | 2026-10-30 |
 | [0006](0006-multi-tenancy-database.md) | Multi-tenancy: shared schema with row-level security | Proposed | 2026-10-30 |
 | [0007](0007-messaging-pricing.md) | Messaging pricing: slab prices per channel from the wallet | Accepted | 2026-12-08 |
@@ -40,3 +40,4 @@ Each significant decision about Cowos (product model, architecture, technology, 
 | [0022](0022-billing-operated-by-sspl-at-launch.md) | Leads, plans and billing in Tenant Admin in Phase 2; SSPL bills at launch | Accepted | 2026-12-08 |
 | [0023](0023-manual-verification-feature-flag.md) | Manual verification of new tenants behind a feature flag | Accepted | 2026-12-08 |
 | [0024](0024-dedicated-hosting-add-on.md) | Dedicated hosting as a priced add-on; tenants buy their own domains | Accepted | 2026-12-08 |
+| [0025](0025-urls-on-scrimpifysoftware-com.md) | All URLs on `scrimpifysoftware.com`: apps under `cowos.`, tenants under `sites.` and `booking.`, an `api.` host, test and prod (supersedes 0004) | Accepted | 2026-12-08 |

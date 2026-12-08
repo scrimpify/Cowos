@@ -103,7 +103,7 @@ erDiagram
 | Field | Type | Notes |
 |-------|------|-------|
 | id | uuid | |
-| slug | citext unique | Platform subdomain; reserved list enforced |
+| slug | citext unique | Cowos addresses `<slug>.sites.scrimpifysoftware.com` and `<slug>.booking.scrimpifysoftware.com`; reserved list enforced: `www`, `test`, `app`, `api`, `admin`, `ops`, `hooks`, `mail`, `notify`, `edge`, `cdn`, `media`, `static`, `status`, `help`, `blog`, `support`, `book`, `booking`, `sites`, `cowos`, `scrimpify` and similar (FR-SA-041, 00 §C31) |
 | brand_name, legal_name | text | |
 | entity_type | enum | Proprietorship, Partnership, LLP, PvtLtd, Other |
 | gstin | text null | Validated format + checksum; unique among active tenants |
@@ -127,7 +127,7 @@ erDiagram
 
 **TenantStateHistory** (eng review 5, D2): id, tenant_id, state, valid_from (timestamptz), valid_to (timestamptz null while current), reason, actor (user or system job), event_id (the TenantStateChanged event). One row is closed and one opened in the same transaction as every state change and its TenantStateChanged event; an exclusion constraint on (tenant_id, tstzrange(valid_from, valid_to)) keeps a tenant's periods from overlapping. MonthlyRating counts billable days (Active, PastDue, Restricted, by IST day) from it for the Fixed plan fee and the R3-E1 missing-plan check.
 
-Tenant state transitions (TrialEnded added by the eng re-review, D2: day 15 without a plan → TrialEnded; day 45 → Suspended; plan chosen → Active): self-serve sign-up → Trial (trial length setting, 14 days by default; platform subdomain only, server usage not rated); plan agreed → Active (at launch SSPL records the plan and how the tenant pays in Super Admin, FR-SA-060; from Phase 2 the Owner adds a payment method and chooses a plan); unpaid server invoice → PastDue, Restricted and Suspended per BRD §7.3 (Pricing Rules #7, #8). Each transition has a test. The pilot transitions of v0.2 are Removed in v0.3.
+Tenant state transitions (TrialEnded added by the eng re-review, D2: day 15 without a plan → TrialEnded; day 45 → Suspended; plan chosen → Active): self-serve sign-up → Trial (trial length setting, 14 days by default; Cowos addresses only, server usage not rated); plan agreed → Active (at launch SSPL records the plan and how the tenant pays in Super Admin, FR-SA-060; from Phase 2 the Owner adds a payment method and chooses a plan); unpaid server invoice → PastDue, Restricted and Suspended per BRD §7.3 (Pricing Rules #7, #8). Each transition has a test. The pilot transitions of v0.2 are Removed in v0.3.
 
 **TenantUser**: id, tenant_id, email (citext), phone, name, password_hash, mfa_secret (encrypted), mfa_enabled, role (Owner, Manager, Staff), status, last_login_at. **TenantUserLocation**: tenant_user_id, location_id (scope).
 
@@ -143,7 +143,7 @@ Tenant state transitions (TrialEnded added by the eng re-review, D2: day 15 with
 
 **Theme / ThemeVersion**: theme key, name, version (semver), package reference, content JSON schema, supported sections, business case, suggested font pair keys (00 §C22), status (Hidden, Active, Deprecated). Adding a theme adds a Theme row from the Super Admin catalog, with no migration (FR-TA-020a). Every theme is available to every tenant; there are no plans (D1). Hidden keeps a new theme out of the catalog until its Lighthouse, axe and screen reader checks pass (CEO-S3).
 
-**Site**: id, tenant_id, theme_version_id, live pointer (`live_version_id` null, `live_data_seq` null), booking_placement (Subdomain, Path), branding (jsonb: logo asset ids, favicon, colours, background colour for light and optionally dark mode (00 §C20), font pair key from the shared catalogue, button shape, mode). The pointer changes only at the render switch step: owner publish and rollback set it (blocked while Suspended); a data refresh sets it only if `live_version_id` is unchanged and its `data_seq` is higher than `live_data_seq` (CEO-A1, CEO-A3, R18). Every pointer change adds an EdgeSync row in the same transaction (R17).
+**Site**: id, tenant_id, theme_version_id, live pointer (`live_version_id` null, `live_data_seq` null), branding (jsonb: logo asset ids, favicon, colours, background colour for light and optionally dark mode (00 §C20), font pair key from the shared catalogue, button shape, mode). The pointer changes only at the render switch step: owner publish and rollback set it (blocked while Suspended); a data refresh sets it only if `live_version_id` is unchanged and its `data_seq` is higher than `live_data_seq` (CEO-A1, CEO-A3, R18). Every pointer change adds an EdgeSync row in the same transaction (R17).
 
 **EdgeSync** (`edge_sync` outbox, R17): id, tenant_id, reason (Publish, Rollback, DataRefresh, StateChange, Domain, TenantCreated), enqueued_at, sent_at null. Added in the same transaction as every change to a tenant's live pointer, state or hostnames. The single EdgeSyncWorker reads unsent rows, then reads the tenant's current pointer and state from the DB and writes them to KVS; it marks the rows sent. Partial index on `enqueued_at` WHERE `sent_at IS NULL`; alert when the oldest unsent row is older than 2 minutes.
 
@@ -153,7 +153,7 @@ Tenant state transitions (TrialEnded added by the eng re-review, D2: day 15 with
 
 **MediaAsset**: id, tenant_id, original_key, mime, width, height, bytes, alt_text, blurhash, scan_status, variants (jsonb), usage_count.
 
-**Domain**: id, tenant_id, hostname (citext unique globally), purpose (Website, Booking, WebsiteAndBooking, Redirect), is_platform (bool), status (PendingDns, Verified, CertPending, Active, Degraded, Removed), verification_token, last_checked_at, dns_provider_detected, cert_expires_at, edge_tenant_ref.
+**Domain**: id, tenant_id, hostname (citext unique globally), purpose (Website, Booking), is_platform (bool), status (PendingDns, Verified, CertPending, Active, Degraded, Removed), verification_token, last_checked_at, dns_provider_detected, cert_expires_at, edge_tenant_ref. A row is either a website host or a booking host; the booking app is always on its own host, never a path (00 §C31). Platform rows are `<slug>.sites…` (Website) and `<slug>.booking…` (Booking); an own domain adds `www.<domain>` (Website) and `booking.<domain>` (Booking), or only `booking.<domain>` for a booking-only tenant.
 
 ### 3.3 Inventory
 

@@ -38,9 +38,9 @@ Priority (MoSCoW) and phase codes are defined in [04 §1](../04-software-require
 |----|-------------|:---:|:---:|
 | FR-TW-001 | The website shall be served as pre-rendered static HTML per published version, with the theme's CSS and minimal JavaScript (contact form, gallery lightbox, map lazy-load). | M | P1 |
 | FR-TW-002 | The website shall resolve the tenant by hostname (custom domain or platform subdomain) at the CDN edge. | M | P1 |
-| FR-TW-003 | The site shall render all enabled sections in the tenant's branding, and the "Powered by Cowos" badge as the last line of the footer on every page, linking to `https://cowos.in/?ref=<slug>` with `rel="noopener"`. The badge is a text link with a 12px mark in the theme's footer text colour at ≥4.5:1 (light and dark versions), with a minimum 44px tap height, rendered by the platform so themes and custom CSS can't hide it (30A). | M | P1 |
+| FR-TW-003 | The site shall render all enabled sections in the tenant's branding, and the "Powered by Cowos" badge as the last line of the footer on every page, linking to `https://cowos.scrimpifysoftware.com/?ref=<slug>` with `rel="noopener"`. The badge is a text link with a 12px mark in the theme's footer text colour at ≥4.5:1 (light and dark versions), with a minimum 44px tap height, rendered by the platform so themes and custom CSS can't hide it (30A). | M | P1 |
 | FR-TW-004 | Spaces & pricing sections shall show current products and "from" prices; prices update without republishing (fetched at build and refreshed by a lightweight client call, or the site is rebuilt automatically when prices change). A small caption "Prices confirmed at checkout" sits under the "from" prices (DR2-14A). | M | P1 |
-| FR-TW-005 | CTAs shall deep-link into the booking app with product pre-selected (`/book/p/<product-slug>`) or into the tour flow. | M | P1 |
+| FR-TW-005 | CTAs shall deep-link into the booking app on the tenant's booking host with product pre-selected (`/p/<product-slug>`) or into the tour flow. The theme's "Book now" buttons link to the booking host; `/book` and `/book/*` on the website host answer with a 301 to the same path on the booking host (00 §C31). | M | P1 |
 | FR-TW-006 | The contact form shall submit to the API with spam protection (honeypot + rate limit + invisible challenge), create a lead, and notify the tenant. **Changed v0.7 (00 §C27):** at launch the submission is kept as an enquiry and sent to the Owner (FR-TA-184); it becomes a lead from Phase 2 (FR-TA-112). | M | P1 |
 | FR-TW-007 | Each page shall output title, meta description, canonical URL, Open Graph/Twitter tags, and JSON-LD `LocalBusiness` (CoworkingSpace subtype where supported) with address, geo, opening hours, price range, images; FAQ section outputs `FAQPage`. | M | P1 |
 | FR-TW-008 | The site shall generate `sitemap.xml` and `robots.txt`; platform subdomains of Trial tenants are `noindex` until the tenant becomes Active (Pricing Rule #7). | M | P1 |
@@ -145,7 +145,7 @@ As an owner, I want my site to load quickly and rank so that customers find me.
 - **Given** a search engine reads a page, **when** it does, **then** it finds the title, description, canonical address, share tags, business data, sitemap and robots file. A Trial tenant's subdomain says `noindex`.
 - **Given** I change a price, **when** a few minutes pass, **then** the site shows it without my publishing, with "Prices confirmed at checkout".
 - **Given** a wrong address on my site, **when** a visitor opens it, **then** they see a not-found page in my theme.
-- **Given** the settings page, **when** I look, **then** my `cowos.in` website and booking addresses are always shown.
+- **Given** the settings page, **when** I look, **then** my Cowos website and booking addresses (`<slug>.sites.scrimpifysoftware.com` and `<slug>.booking.scrimpifysoftware.com`) are always shown.
 
 <!-- E3 · Publishing, versions and domains -->
 **US-3.5 Reach the space from the website** (FR-TW-004, FR-TW-005, FR-TW-006, FR-TW-009) · **Draft, not approved**
@@ -155,5 +155,5 @@ As a visitor, I want to book, call or write from any page so that I can act when
 - **Given** I'm on a phone, **when** I scroll, **then** one floating Book bar with a WhatsApp button shows, and nothing else floats.
 ## Related
 
-- Changes: [C20](../changes/C20-change-any-part-of-the-brand-at.md), [C22](../changes/C22-five-structural-website-themes-for-different-kinds.md), [C27](../changes/C27-leads-plans-and-billing-in-tenant-admin.md)
+- Changes: [C20](../changes/C20-change-any-part-of-the-brand-at.md), [C22](../changes/C22-five-structural-website-themes-for-different-kinds.md), [C27](../changes/C27-leads-plans-and-billing-in-tenant-admin.md), [C31](../changes/C31-all-urls-on-scrimpifysoftware-com.md)
 - Non-functional requirements (in [07](../07-non-functional-requirements.md)): NFR-PERF-03

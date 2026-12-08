@@ -21,9 +21,9 @@ flowchart LR
     end
 
     subgraph Edge[AWS edge]
-        CF1[CloudFront: tenant hosts<br/>*.cowos.in + custom domains<br/>WAF + CloudFront Functions + KeyValueStore]
-        CF2[CloudFront: cowos.in marketing<br/>+ app.cowosadmin.in]
-        CF3[CloudFront: ops.cowosadmin.in<br/>IP allowlist]
+        CF1[CloudFront: tenant hosts<br/>*.sites + *.booking.scrimpifysoftware.com<br/>+ custom domains<br/>WAF + CloudFront Functions + KeyValueStore]
+        CF2[CloudFront: cowos.scrimpifysoftware.com marketing<br/>+ admin., api., hooks.cowos.scrimpifysoftware.com]
+        CF3[CloudFront: ops.cowos.scrimpifysoftware.com<br/>IP allowlist]
     end
 
     subgraph Static[S3 static origins]
@@ -68,7 +68,7 @@ flowchart LR
     RND --> S3S
     API & WRK & RND -- logs --> SEQ
     API --> RZ
-    RZ -- webhooks --> ALB
+    RZ -- "webhooks (hooks.cowos…)" --> CF2
     WRK --> MSG & SES
     API --> GM & GST
 ```
@@ -77,10 +77,10 @@ flowchart LR
 
 | Unit | Tech | Hosting | Notes |
 |------|------|---------|-------|
-| Marketing site (`cowos.in`) | React + TS, pre-rendered (Vite SSG or Next.js static export) | S3 + CloudFront | Rebuilt on content change; CMS optional (MDX files in repo for v1) |
-| Tenant Admin SPA (`app.cowosadmin.in`, 00 §C29) | React + TS, Vite, TanStack Query, React Router, component library (e.g. shadcn/ui on Radix for accessibility) | S3 + CloudFront | Talks to API via BFF endpoints under `/api` (same origin) |
-| Super Admin SPA (`ops.cowosadmin.in`) | Same stack, separate build | S3 + CloudFront with IP allowlist / AWS Verified Access | Separate build so admin code never ships to tenants |
-| Booking App | React + TS, Vite, one build for all tenants and every theme | S3 + CloudFront (tenant distribution) | Reads tenant config at boot; the tenant's branding (colour roles including background, logo, font pair) via CSS variables; no per-theme code (§9, 00 §C22) |
+| Marketing site (`cowos.scrimpifysoftware.com`) | React + TS, pre-rendered (Vite SSG or Next.js static export) | S3 + CloudFront | Rebuilt on content change; CMS optional (MDX files in repo for v1) |
+| Tenant Admin SPA (`admin.cowos.scrimpifysoftware.com`, 00 §C31) | React + TS, Vite, TanStack Query, React Router, component library (e.g. shadcn/ui on Radix for accessibility) | S3 + CloudFront | Talks to API via BFF endpoints under `/api` (same origin) |
+| Super Admin SPA (`ops.cowos.scrimpifysoftware.com`) | Same stack, separate build | S3 + CloudFront with IP allowlist / AWS Verified Access | Separate build so admin code never ships to tenants |
+| Booking App (`<slug>.booking.scrimpifysoftware.com` or `booking.<domain>`, 00 §C31) | React + TS, Vite, one build for all tenants and every theme | S3 + CloudFront (tenant distribution) | Reads tenant config at boot; the tenant's branding (colour roles including background, logo, font pair) via CSS variables; no per-theme code (§9, 00 §C22) |
 | Tenant websites | Static HTML/CSS (+ small JS) per tenant version | S3 + CloudFront (tenant distribution) | Produced by the Site Renderer |
 | Cowos API | ASP.NET Core 10 Web API, EF Core 10, Npgsql | App server (one EC2 instance, container), behind ALB (Rule #11) | Modular monolith. Serves the API and BFF for the admin portals and the booking app; their static bundles stay on S3 + CloudFront |
 | Worker | .NET 10 Worker + Hangfire (PostgreSQL storage) | Same app server, one process (container) | Background and scheduled jobs, including the single EdgeSyncWorker consumer (§6, R17) and the metering and rating jobs (§4.1) |
@@ -211,17 +211,19 @@ sequenceDiagram
 
     B->>CF: GET https://www.acmehub.in/spaces
     CF->>FN: viewer-request
-    FN->>FN: KVS lookup host → {tenantId, liveVersion, state, bookingPath}
+    FN->>FN: KVS lookup host → {tenantId, liveVersion, state, kind: website or booking}
     alt Unknown host
         FN-->>B: 404 "Site not found" page
     else Suspended
         FN->>FN: rewrite to /tenants/{id}/suspended/index.html
-    else Website path
-        FN->>FN: rewrite URI to /tenants/{id}/v/{n}/spaces/index.html
-    else /book/* or host book.*
-        FN->>FN: rewrite to booking app index.html (shared bundle)
     else /api/*
         FN->>FN: set header X-Cowos-Host = original host
+    else Website host, /book or /book/*
+        FN-->>B: 301 to the same path on the tenant's booking host
+    else Website host
+        FN->>FN: rewrite URI to /tenants/{id}/v/{n}/spaces/index.html
+    else Booking host
+        FN->>FN: rewrite to booking app index.html (shared bundle)
     end
     CF->>S3: fetch rewritten object (OAC, private bucket)
     S3-->>B: HTML (cached at edge)
@@ -231,7 +233,7 @@ sequenceDiagram
     API-->>B: tenant config (theme tokens, products, policies)
 ```
 
-- The edge routing table (host → tenant, version, state) lives in **CloudFront KeyValueStore**. The database is the source of truth; KVS is a copy that is updated only by the **EdgeSyncWorker** (R17):
+- The edge routing table (host → tenant, version, state, and whether the host is a website host or a booking host) lives in **CloudFront KeyValueStore**. The database is the source of truth; KVS is a copy that is updated only by the **EdgeSyncWorker** (R17):
   1. Every change to a tenant's live pointer, state or hostnames (publish, rollback, data refresh, any tenant state change, domain change, tenant creation at sign-up) adds a tenant row to the `edge_sync` outbox in the same transaction as the DB change.
   2. One EdgeSyncWorker drains the outbox continuously. For each tenant it reads the **current** DB pointer and state at send time (not the value the job wrote) and writes them to KVS with `UpdateKeys`, passing the store's current ETag in `IfMatch`. On 409 it re-reads the ETag and retries. It batches many tenants into one `UpdateKeys` call.
   3. No other job writes KVS directly. Because the worker always copies current DB values, KVS ends equal to the DB whatever order jobs commit or retry in.
@@ -240,7 +242,10 @@ sequenceDiagram
 - **Rollback path:** rollback (FR-TA-044) switches the DB live pointer to an existing S3 prefix and adds an `edge_sync` row in the same transaction; the EdgeSyncWorker writes it to KVS. No rebuild; live within 60 seconds.
 - **Suspended:** the KVS state routes the host to the suspended page, rendered in the tenant's theme by TenantStateCtaService (10A, CEO-A1, §8).
 - The API trusts `X-Cowos-Host` only when the request carries the CloudFront-only origin secret header (rotated) or comes through a CloudFront VPC origin. Direct ALB access is blocked by security group (CloudFront managed prefix list).
-- Same-origin `/api` on every tenant host: no CORS, host-only cookies per tenant, simpler CSP.
+- Same-origin `/api` on every tenant host and on the admin hosts: no CORS, host-only `__Host-` cookies per host, simpler CSP (00 §C31).
+- **Public API host (`api.cowos.scrimpifysoftware.com`, 00 §C31):** for mobile apps and partners, at `/v1/…`. CloudFront forwards it to the same app server. It carries no cookies and accepts only bearer tokens; the tenant is read from a token claim, never from the host. How requests on `api.` are metered is open (13 OQ66): request metering reads CloudFront logs by host (§4.1, R22), and the `api.` host maps to no tenant. There is no `api.` traffic until mobile apps or partners use it.
+- **Webhook host (`hooks.cowos.scrimpifysoftware.com/<provider>`):** Razorpay, SES, SMS and WhatsApp webhooks arrive here and are checked by the provider's signature.
+- **Dedicated cells (Phase 2, D24):** the edge routes a tenant's website and booking hosts to its cell's origin; `api.` and `hooks.` route by the tenant in the token or payload, using the tenant catalog.
 
 ## 7. Custom domains and SSL automation
 
@@ -258,20 +263,37 @@ sequenceDiagram
 3. Quotas fit 1,500 hosts (tenants per distribution, KVS size).
 4. Cost per tenant is recorded.
 
-If any criterion fails, fall back to Option C (Caddy on-demand TLS edge). Decision D15 stays Proposed until the spike passes. Platform subdomains (`*.cowos.in`) use one wildcard ACM certificate on the same tenant-facing setup.
+If any criterion fails, fall back to Option C (Caddy on-demand TLS edge). Decision D15 stays Proposed until the spike passes.
+
+**Certificates, DNS and the Public Suffix List (00 §C31, D25):**
+
+| Certificate | Covers |
+|---|---|
+| Prod SSPL apps | `cowos.scrimpifysoftware.com`, `*.cowos.scrimpifysoftware.com` |
+| Prod tenant sites | `*.sites.scrimpifysoftware.com` |
+| Prod tenant booking | `*.booking.scrimpifysoftware.com` |
+| Test SSPL apps | the `test.*.cowos…` names listed explicitly |
+| Test tenant hosts | One managed certificate per test tenant host (`test.<slug>.sites…`, `test.<slug>.booking…`), issued by the same automation as custom domains (§7.2, D15) |
+| Custom domains | Per domain (§7.2) |
+
+- The company zone `scrimpifysoftware.com` delegates three subzones to Route 53 in the prod AWS account: `cowos.`, `sites.` and `booking.`. The company site, `www.` and the company MX records are not changed.
+- Prod uses wildcard records (`*.sites`, `*.booking`) pointing at the tenant CloudFront distribution. Test tenant hosts sit inside the prod zones, so they need explicit records; otherwise the wildcard would send them to prod.
+- The test account gets an IAM role that may change only record names matching `test.*` in those zones.
+- `sites.scrimpifysoftware.com` and `booking.scrimpifysoftware.com` are submitted to the Public Suffix List, so each tenant host is its own site and cannot set cookies on `.scrimpifysoftware.com` or `.cowos.scrimpifysoftware.com`. Inclusion takes weeks and needs `_psl` TXT records, so it starts in Sprint 0. Until it takes effect, `__Host-` cookies and the CSRF and Origin checks protect sessions (NFR-SEC-07).
+- Nothing tenant-supplied is served from a `cowos.` host. Tenant media is served from `/media/*` on the tenant's own hosts.
 
 ### 7.2 Domain lifecycle
 
-1. Tenant chooses "Use my own domain" and enters `www.acmehub.in` (or, if booking-only, a subdomain such as `book.acmehub.in`); the booking app is at `/book` on that host (00 §C29).
+1. Tenant chooses "Use my own domain" and enters `www.acmehub.in`; the booking app goes on `booking.acmehub.in`. A booking-only tenant connects only `booking.acmehub.in`, which serves the booking app at its root (00 §C31).
 2. System creates a `Domain` row (status `PendingDns`) with a random TXT token; detects DNS provider by NS lookup; shows provider-specific instructions:
-   - `CNAME www → <tenant-edge-target>` (e.g. `edge.cowos.in` or the distribution endpoint)
-   - `CNAME book → <tenant-edge-target>` (if chosen)
+   - `CNAME www → edge.cowos.scrimpifysoftware.com` (not for a booking-only tenant)
+   - `CNAME booking → edge.cowos.scrimpifysoftware.com`
    - `TXT _cowos-verify.acmehub.in → cowos-verify=<token>`
    - Apex: forwarding `acmehub.in → https://www.acmehub.in` at the registrar (guides for GoDaddy, Hostinger, BigRock, Namecheap, Cloudflare, Route 53; Cloudflare/Route 53 users can use CNAME flattening/ALIAS directly)
 3. Worker polls DNS every 5 minutes (public resolvers, not cached) for up to 72 hours; on success → `Verified`.
 4. Create distribution tenant / attach domain; request managed certificate → `CertPending` → `Active`.
-5. Edge routing change recorded as an `edge_sync` row and written to KVS by the EdgeSyncWorker (§6); platform subdomain switches to 301 → custom domain.
-6. Daily health check: DNS still points to Cowos, cert valid > 14 days. On failure → `Degraded`, tenant alerted, platform subdomain keeps serving.
+5. Edge routing change recorded as an `edge_sync` row and written to KVS by the EdgeSyncWorker (§6); the Cowos addresses (`<slug>.sites…`, `<slug>.booking…`) switch to 301 → custom domain and stay shown in Tenant Admin.
+6. Daily health check: DNS still points to Cowos, cert valid > 14 days. On failure → `Degraded`, tenant alerted, the Cowos addresses keep serving.
 7. Removal: tenant removes or account deleted → routing removed, certificate released.
 
 Guard rails: block domains already attached to another tenant (unless TXT proves ownership again), block well-known brands/phishing patterns, any limit on custom domains is the same for every tenant (no plans, D1); whether a limit remains, and its number, is open.
@@ -306,13 +328,13 @@ flowchart LR
 
 ## 9. Booking app architecture
 
-- One React SPA main bundle for all tenants (`/book/*` on every tenant host, or the root of a booking-only tenant's own subdomain). On boot it calls `/api/v1/public/site-config` (cacheable 60 s at the edge per host) for the published version's branding (colour roles including background, logo, favicon, font pair, button shape, mode), products and policies. The booking app does not use the theme key.
+- One React SPA main bundle for all tenants, served at the root of every booking host (`<slug>.booking.scrimpifysoftware.com` or `booking.<domain>`, 00 §C31). Its routes have no `/book` prefix: `/`, `/p/<product-slug>`, `/checkout/<booking id>`, `/pass/<opaque token>`, `/checkin/<door token>` and `/account`. `/book` and `/book/*` on a website host answer with a 301 to the same path on the booking host, and the theme's "Book now" buttons link to the booking host. On boot it calls `/api/v1/public/site-config` (cacheable 60 s at the edge per host) for the published version's branding (colour roles including background, logo, favicon, font pair, button shape, mode), products and policies. The booking app does not use the theme key.
 - **One booking app structure (00 §C22, 13 D19; replaces 16A and R13):** every tenant gets the same booking screens, header and footer; only the branding differs. The edge inlines the branding CSS variables, logo URL and font-face rules with site-config, so the first paint is already branded; fonts load with `font-display: swap`. There is no ThemeShellLoader and no per-theme chunk.
 - **Bundle budgets:** CI fails the build if the main bundle exceeds 200 KB gzip (fonts excluded, NFR-PERF-04) or the inlined brand payload exceeds 4 KB gzip (NFR-PERF-12). Visual-regression tests cover the booking app under several sample brandings.
 - Branding tokens map to CSS custom properties (`--color-primary`, `--radius-button`, `--font-heading`). Colour roles are derived in OKLCH from the owner's colour (primary, hover, pressed, tint, border, link, focus ring, text-on-primary; light and dark) (23A), and from the owner's background colour (background, surface, sunken, text, muted text, border; 00 §C20). Fonts are self-hosted WOFF2 from one shared catalogue of pairs, and the owner's pair applies to the website and the booking app (13 D19), Latin subset by default, with matching Noto or Anek families for Telugu and Devanagari loaded only when the page contains that script (25A).
 - Data fetching with TanStack Query; availability polling every 30 s on the start-time screen; optimistic UI never used for money operations.
-- **Desk pass (17A, R10, R14):** confirmation messages link to `/book/pass/<opaque token>`. PassLinkService resolves the token (purpose `pass`, not expired, not revoked) and shows first name + last initial, date/time, room and tenant logo; the QR is a separate short-lived check-in code that the front desk scan (`/admin/check-ins/scan`) validates against the tenant. Phase 1 registers a service worker scoped to the pass route only, caching the opened pass page and QR image, cleared when the booking ends.
-- **Resumable checkout (9A, R16):** `/book/checkout/<bookingRef>` and its status endpoint require the customer's session (ResumeLinkService); without one the page asks for OTP and then shows the state; another customer's session gets 404.
+- **Desk pass (17A, R10, R14):** confirmation messages link to `/pass/<opaque token>` on the booking host. PassLinkService resolves the token (purpose `pass`, not expired, not revoked) and shows first name + last initial, date/time, room and tenant logo; the QR is a separate short-lived check-in code that the front desk scan (`admin.cowos.scrimpifysoftware.com/check-ins/scan`) validates against the tenant. Phase 1 registers a service worker scoped to the pass route only, caching the opened pass page and QR image, cleared when the booking ends.
+- **Resumable checkout (9A, R16):** `/checkout/<bookingRef>` on the booking host and its status endpoint require the customer's session (ResumeLinkService); without one the page asks for OTP and then shows the state; another customer's session gets 404.
 - Phase 2 PWA: service worker for shell caching, Add to Home Screen, web app manifest generated per tenant (name, icons, theme colour), Web Push via VAPID.
 
 ## 10. File and image storage
@@ -342,7 +364,7 @@ flowchart LR
     F -- WhatsApp failed --> SM
 ```
 
-- Email from `"Acme Hub" <bookings@notify.cowos.in>` with `Reply-To: tenant email`; SPF/DKIM/DMARC on the sending domain. Phase 2: tenant's own sending domain with DKIM CNAMEs.
+- Email from `"Acme Hub" <bookings@notify.cowos.scrimpifysoftware.com>` with `Reply-To: tenant email`; SPF/DKIM/DMARC on the sending domain. Phase 2: tenant's own sending domain with DKIM CNAMEs.
 - SMS uses SSPL's DLT entity and templates with `{#var#}` for tenant name. Header (sender ID) e.g. `COWOSB`.
 - WhatsApp: MVP from a Cowos number with tenant-named templates; Phase 2 tenant-owned numbers via embedded signup.
 - Each send records provider message ID, provider cost and status. The provider cost feeds the SSPL cost view only (Pricing Rule #10); the tenant pays the slab price.
@@ -383,9 +405,9 @@ Every job is idempotent and tenant-scoped: each job step runs in an explicit tra
 
 | Actor | Mechanism |
 |-------|-----------|
-| Tenant users | ASP.NET Core Identity + OpenIddict (OIDC server in the API), BFF pattern for the admin SPA (cookie session on `app.cowosadmin.in`, tokens held server-side), TOTP MFA. Owners register at self-serve sign-up (FR-MW-005, Pricing Rule #9); staff join through the staff invite (FR-TA-172) |
-| Customers | Per-tenant accounts; phone/email OTP → short-lived JWT + rotating refresh cookie, host-only on the tenant host |
-| SSPL staff | OIDC federation to Google Workspace / Entra ID; MFA enforced by IdP; `ops.cowosadmin.in` restricted by IP / Verified Access |
+| Tenant users | ASP.NET Core Identity + OpenIddict (OIDC server in the API), BFF pattern for the admin SPA (`__Host-` cookie session on `admin.cowos.scrimpifysoftware.com`, tokens held server-side), TOTP MFA. Owners register at self-serve sign-up (FR-MW-005, Pricing Rule #9); staff join through the staff invite (FR-TA-172) |
+| Customers | Per-tenant accounts; phone/email OTP → short-lived JWT + rotating refresh cookie, a host-only `__Host-` cookie on the booking host. Mobile apps (later) use bearer tokens on `api.cowos.scrimpifysoftware.com` (§6) |
+| SSPL staff | OIDC federation to Google Workspace / Entra ID; MFA enforced by IdP; `ops.cowos.scrimpifysoftware.com` restricted by IP / Verified Access |
 | Service to service | IAM roles; no shared static credentials |
 | Authorization | Policy-based (`[Authorize(Policy="Bookings.Refund")]`) with resource checks (tenant, location scope, refund limit). SSPL writes in a tenant need a tenant-approved support grant (02 §3.3, Pricing Rule #9) |
 
@@ -394,11 +416,11 @@ Every job is idempotent and tenant-scoped: each job step runs in an explicit tra
 | Component | Choice |
 |-----------|--------|
 | Region | ap-south-1 (Mumbai); DR backups to ap-south-2 (Hyderabad) |
-| Accounts | AWS Organizations: `prod`, `staging`, `dev`, `backup`, `security/logs` |
+| Accounts | AWS Organizations: `prod`, `test`, `backup`, `security/logs`. There are two environments, test and prod; every test host takes a `test.` prefix and is `noindex` (00 §C31) |
 | Network | VPC, 3 AZs, private subnets for the app server, RDS and Valkey; VPC endpoints for S3, ECR, Secrets Manager, CloudWatch to limit NAT costs |
 | Compute | One app server: EC2 (Graviton/ARM64 for cost) running the API, worker and renderer as containers behind the ALB (Rule #11). Automatic instance recovery on failed status or health checks (NFR-AV-10); rebuilt from Terraform and the current release images if lost (NFR-AV-11); health alarms (NFR-AV-12). Instance size to be chosen and checked against the design load (NFR-PERF-11). Single point of failure for admin and booking; tenant websites keep serving from CloudFront |
 | Data | RDS PostgreSQL 17 Multi-AZ (db.t4g.medium → m7g.large as load grows), automated backups and point-in-time recovery, RDS Proxy |
-| Edge | CloudFront (tenant multi-tenant distribution + platform distributions), AWS WAF, Route 53 |
+| Edge | CloudFront (tenant multi-tenant distribution + platform distributions), AWS WAF, Route 53 (the `cowos.`, `sites.` and `booking.` subzones of `scrimpifysoftware.com`, §7.1) |
 | Messaging | SES (ap-south-1), external SMS/WhatsApp providers |
 | Secrets | Secrets Manager + KMS (separate keys: general, payment credentials, KYC documents) |
 | Observability | Application logs in self-hosted Seq on the app server, with a 1-year console archive in CloudWatch Logs (D17); CloudWatch metrics and alarms; X-Ray or managed Grafana/Prometheus via OpenTelemetry for traces and metrics; Sentry for frontends |
@@ -422,7 +444,7 @@ Indicative monthly base cost for production v1 (on-demand, Mumbai, Oct 2026; val
 | Cross-region backup copies, KMS, Secrets Manager, Route 53 | ~25 |
 | **Total** | **~340–370 plus the app server** |
 
-Tenants don't pay a share of this bill. SSPL charges each tenant only for metered consumption (server request units, server storage units, notification units) at the slab prices in the rate card, which SSPL sets and which may include a margin, or pays the flat fee of its Fixed fee plan; there is no commission (D1, Pricing Rules #3 to #6, #12). SSPL compares this production cost and messaging-provider cost with billed revenue each month in the cost view (Pricing Rule #10) to set slab prices; goal G3 is that billed revenue covers that cost by launch + 18 months. SSPL pays for staging, dev, CI, the marketing site and Super Admin, and absorbs unpaid invoices. Staging adds ~30–40% of production if kept running; schedule it to scale down outside office hours.
+Tenants don't pay a share of this bill. SSPL charges each tenant only for metered consumption (server request units, server storage units, notification units) at the slab prices in the rate card, which SSPL sets and which may include a margin, or pays the flat fee of its Fixed fee plan; there is no commission (D1, Pricing Rules #3 to #6, #12). SSPL compares this production cost and messaging-provider cost with billed revenue each month in the cost view (Pricing Rule #10) to set slab prices; goal G3 is that billed revenue covers that cost by launch + 18 months. SSPL pays for test, CI, the marketing site and Super Admin, and absorbs unpaid invoices. Test adds ~30–40% of production if kept running; schedule it to scale down outside office hours.
 
 ## 15. CI/CD
 
@@ -431,8 +453,8 @@ flowchart LR
     PR[Pull request] --> CI[GitHub Actions CI:<br/>build .NET + React,<br/>xUnit unit + NetArchTest architecture tests,<br/>Testcontainers PostgreSQL 17 integration<br/>+ cross-tenant isolation tests,<br/>Vitest + RTL, bundle budgets,<br/>CodeQL/Semgrep, dependency scan,<br/>axe + Playwright + Lighthouse on launched themes]
     CI --> M[Merge to main]
     M --> B[Build images ARM64 → ECR<br/>SPA bundles → artifact store<br/>EF Core migration bundle]
-    B --> ST[Deploy staging app server:<br/>Terraform plan/apply,<br/>migration bundle, restart containers,<br/>health check, SPA upload + invalidation]
-    ST --> E2E[E2E suite on staging, Playwright + axe:<br/>sign up → wizard → publish → book → refund<br/>usage → rating → server invoice → payment link<br/>Razorpay test mode, fixed clock]
+    B --> ST[Deploy test app server:<br/>Terraform plan/apply,<br/>migration bundle, restart containers,<br/>health check, SPA upload + invalidation]
+    ST --> E2E[E2E suite on test, Playwright + axe:<br/>sign up → wizard → publish → book → refund<br/>usage → rating → server invoice → payment link<br/>Razorpay test mode, fixed clock]
     E2E --> AP[Manual approval]
     AP --> PR2[Deploy production app server:<br/>pull images, migration bundle,<br/>restart containers, health check,<br/>roll back to previous images on failure]
     PR2 --> SM[Synthetic checks + canary metrics]
@@ -455,10 +477,10 @@ flowchart LR
 /docs/requirements           # this pack
 ```
 
-- Test stack (R6): xUnit + FluentAssertions; integration tests on Testcontainers PostgreSQL 17 through WebApplicationFactory (real RLS, `btree_gist` exclusion constraints, transactions); Vitest + React Testing Library for the React apps; Playwright + axe end to end on staging with Razorpay test mode; NetArchTest for module boundaries. Docker is required in CI and locally.
+- Test stack (R6): xUnit + FluentAssertions; integration tests on Testcontainers PostgreSQL 17 through WebApplicationFactory (real RLS, `btree_gist` exclusion constraints, transactions); Vitest + React Testing Library for the React apps; Playwright + axe end to end on test with Razorpay test mode; NetArchTest for module boundaries. Docker is required in CI and locally.
 - Deploys to a single host (Rule #11): the app server runs the API, worker and renderer as containers. A deploy pulls the new ARM64 images, runs the migration bundle, restarts the containers and checks `/healthz` and `/readyz`; if the check fails it restarts the previous images. The worker drains in-flight Hangfire jobs before it stops; jobs are idempotent, so an interrupted job reruns safely. The API, admin and booking are briefly unavailable during the restart; tenant websites are not affected. The acceptable downtime per deploy is open (Open Question 6, NFR-AV-05).
 - API client for React generated from OpenAPI (e.g. `openapi-typescript` / Orval) so frontend and backend contracts stay in sync.
 - Database migrations: EF Core migration bundles run as a one-off step on the app server before the new release starts; expand/contract pattern for breaking changes, so the previous release still runs after a rollback.
 - Theme releases: visual regression (Playwright screenshots on 3 viewports × all launched themes × sample tenants, plus the booking app under sample brandings), accessibility checks, Lighthouse CI budgets. Core Web Vitals and Lighthouse budgets must pass on every launched theme (launch checklist, CEO-S3). A new theme deploys as a theme package with no migration (FR-TA-020a); its catalog entry stays hidden until Lighthouse, axe and the screen reader pass succeed. Existing tenants are moved to a new theme version only on their next publish, or via a controlled "rebuild all" job.
 - Feature flags (platform-wide, with a per-tenant override where the flag allows one, §4.2) for gradual rollout. Public sign-up, the onboarding wizard, metering, the rate card and plan catalogue, rating, the wallet and dunning all ship at launch (Pricing Rules #3 to #9), with billing operated by SSPL from Super Admin; the Owner's self-serve billing screens ship in Phase 2 (D22).
-- Billing readiness before launch: on staging, a fixture month runs end to end with a fixed clock (daily metering → rating on the 1st → server invoice → payment link in Razorpay test mode → dunning steps), and a re-rating test confirms the invoice is reproduced from the usage records (NFR-MTR-02).
+- Billing readiness before launch: on test, a fixture month runs end to end with a fixed clock (daily metering → rating on the 1st → server invoice → payment link in Razorpay test mode → dunning steps), and a re-rating test confirms the invoice is reproduced from the usage records (NFR-MTR-02).

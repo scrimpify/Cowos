@@ -5,7 +5,7 @@ Each change to the Cowos requirements has its own document here: what was asked,
 ## Rules
 
 - **One change per file**, named `CNN-short-title.md` (two digits, so the files sort in order), using [template.md](template.md). The ID inside the file is written without the zero: `C31`.
-- **A new requirement takes the next number** (C31 onwards). Add the file, add its row to the index below and to the table in [00-start-here.md §2](../00-start-here.md), and make the pack edits it lists (FRs in 04, stories in 05, flows in 06 and so on) in the same commit.
+- **A new requirement takes the next number** (C32 onwards). Add the file, add its row to the index below and to the table in [00-start-here.md §2](../00-start-here.md), and make the pack edits it lists (FRs in 04, stories in 05, flows in 06 and so on) in the same commit.
 - **The heading ends with `(added YYYY-MM-DD, vX.Y)`.** `scripts/readme-status.mjs` reads it to list the latest changes in the README project status.
 - **A decision the change needs** gets an ADR and a row in pack 13 §3 in the same commit ([ADR rules](../../adr/README.md)).
 - **Don't rewrite a decided change to reverse it.** Write a new change that amends it and add a one-line "Amended by Cnn" note to the old one, as C5 has for C29.
@@ -45,3 +45,4 @@ Each change to the Cowos requirements has its own document here: what was asked,
 | [C28](C28-customers-check-themselves-in-by-scanning-a.md) | Customers check themselves in by scanning a QR at the door | added 2026-12-08, v0.7 |
 | [C29](C29-domains-two-choices-in-tenant-admin-and.md) | Domains: two choices in Tenant Admin, and Cowos addresses on `cowos.in` | added 2026-12-08, v0.7 |
 | [C30](C30-dedicated-hosting-for-a-tenant-that-asks.md) | Dedicated hosting for a tenant that asks for it, and tenants buy their own domains | added 2026-12-08, v0.7 |
+| [C31](C31-all-urls-on-scrimpifysoftware-com.md) | All URLs on `scrimpifysoftware.com`, booking and admin as subdomains, a public API host, test and prod | added 2026-12-08, v0.7 |

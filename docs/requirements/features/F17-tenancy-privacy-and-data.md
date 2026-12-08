@@ -12,7 +12,7 @@ Priority (MoSCoW) and phase codes are defined in [04 §1](../04-software-require
 
 | ID | Requirement | Pri | Phase |
 |----|-------------|:---:|:---:|
-| FR-PL-001 | Tenant resolution: every request resolves a tenant from (a) hostname for public sites/booking app/public API, or (b) the authenticated user's tenant claim for admin APIs; requests with no resolvable tenant are rejected. | M | P1 |
+| FR-PL-001 | Tenant resolution: every request resolves a tenant from (a) hostname for public sites, the booking app and its `/api/v1/public` calls, or (b) the authenticated user's tenant claim for admin APIs, or the bearer token's tenant claim on `api.cowos.scrimpifysoftware.com` (mobile apps and partners, 00 §C31); requests with no resolvable tenant are rejected. | M | P1 |
 | FR-PL-002 | Data isolation: every tenant-owned table has `tenant_id`; application queries filtered by tenant; PostgreSQL RLS policies enforce the same at the database. | M | P1 |
 | FR-PL-071 | Data export service: async job builds a zip (CSV/JSON + media) and emails a time-limited link to the Owner. | M | P1 |
 

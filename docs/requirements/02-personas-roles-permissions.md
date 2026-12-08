@@ -43,7 +43,7 @@
 | Super Admin | Whole platform | SSPL (max 3 people) | SSO (Google Workspace / Entra ID) + hardware key or TOTP MFA, IP allowlist |
 | SSPL Support | Whole platform, read-mostly | Super Admin | SSO + MFA |
 | SSPL Finance (recommended) | SSPL billing only: usage, server invoices, wallets, and at launch the tenant billing operations (FR-SA-060) | Super Admin | SSO + MFA |
-| Tenant Owner | One tenant (all locations) | Self sign-up on cowos.in from launch (FR-MW-005, Pricing Rule #9). Exactly one per tenant; transferable | Email + password + mandatory TOTP or email OTP MFA; Google sign-in optional |
+| Tenant Owner | One tenant (all locations) | Self sign-up on the Cowos marketing site (cowos.scrimpifysoftware.com) from launch (FR-MW-005, Pricing Rule #9). Exactly one per tenant; transferable | Email + password + mandatory TOTP or email OTP MFA; Google sign-in optional |
 | Tenant Manager (recommended addition) | One tenant, chosen locations | Tenant Owner | Email + password + MFA |
 | Tenant Staff / Front desk | One tenant, chosen locations | Tenant Owner or Manager | Email or phone OTP; MFA optional |
 | Customer | One tenant's booking app | Self (sign-up) or staff-created | Phone OTP (primary) or email OTP / magic link |

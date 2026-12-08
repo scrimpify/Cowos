@@ -21,7 +21,7 @@ The problem the pack records: visitors searching "SSPL" will find nothing useful
 
 ## Decision
 
-Recommended: option 2, "Powered by Cowos", linking to `cowos.in/?ref=<tenant-slug>` for attribution, with "a product of SSPL" kept on the Cowos marketing site. This is not yet approved by the product owner.
+Recommended: option 2, "Powered by Cowos", linking to `cowos.scrimpifysoftware.com/?ref=<tenant-slug>` (D25) for attribution, with "a product of SSPL" kept on the Cowos marketing site. This is not yet approved by the product owner.
 
 Why, as the pack gives it: the badge is meant to bring in new tenants, and the Cowos name, with a referral link, can be found and tracked where "SSPL" cannot (00 §C6, R23).
 

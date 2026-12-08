@@ -91,13 +91,13 @@ As SSPL, I want to choose whether a person reviews each new tenant's first publi
 
 ### Flow 1 · Owner sign-up → wizard → preview → publish
 
-There is one path: the owner signs up self-serve on cowos.in, completes the onboarding wizard (Flow 1a), then runs the pre-publish checks, review and publish (Flow 1b). It is available from launch (Pricing Rule #9). The "Book a demo" form on cowos.in stays as a lead channel: requests go to Super Admin → Tenants → Demo requests, and SSPL follows up (CEO-A2). There is no plan picker or subscription checkout (D1, 28A). At launch the Owner has no plan or billing screens: SSPL agrees the plan with the Owner and activates the tenant in Super Admin (C27, FR-SA-060). Whether SSPL reviews the first publish depends on the `manual_verification_required` flag (C26).
+There is one path: the owner signs up self-serve on the Cowos marketing site (cowos.scrimpifysoftware.com), completes the onboarding wizard (Flow 1a), then runs the pre-publish checks, review and publish (Flow 1b). It is available from launch (Pricing Rule #9). The "Book a demo" form on the marketing site stays as a lead channel: requests go to Super Admin → Tenants → Demo requests, and SSPL follows up (CEO-A2). There is no plan picker or subscription checkout (D1, 28A). At launch the Owner has no plan or billing screens: SSPL agrees the plan with the Owner and activates the tenant in Super Admin (C27, FR-SA-060). Whether SSPL reviews the first publish depends on the `manual_verification_required` flag (C26).
 
 ### Flow 1a · Sign-up and onboarding wizard
 
 ```mermaid
 flowchart TD
-    A[Visitor on cowos.in<br/>ref code captured] --> B[Sign up: name, email, mobile,<br/>business, city, slug]
+    A[Visitor on cowos.scrimpifysoftware.com<br/>ref code captured] --> B[Sign up: name, email, mobile,<br/>business, city, slug]
     B --> C{Email + mobile<br/>OTP verified?}
     C -- No --> B
     C -- Yes --> D[Tenant created: state = Trial<br/>trial length from Super Admin, 14 days by default<br/>edge_sync row added]

@@ -8,7 +8,7 @@ Website + booking app platform for coworking spaces, by SSPL.
 <!-- status:start -->
 ## Project status
 
-> Generated from `main` by `scripts/readme-status.mjs` on every push. Last change: 2026-12-08 (776981f). Don't edit this section: change [BACKLOG.md](docs/BACKLOG.md), the [sprints](docs/sprints/README.md), the [ADRs](docs/adr/README.md) or the [requirements pack](docs/requirements/README.md) instead.
+> Generated from `main` by `scripts/readme-status.mjs` on every push. Last change: 2026-12-08 (6122388). Don't edit this section: change [BACKLOG.md](docs/BACKLOG.md), the [sprints](docs/sprints/README.md), the [ADRs](docs/adr/README.md) or the [requirements pack](docs/requirements/README.md) instead.
 
 ### Where we are
 
@@ -16,14 +16,14 @@ Website + booking app platform for coworking spaces, by SSPL.
 - **Requirements pack:** v0.7 (draft, 2026-12-08).
 - **Stories:** 98 for launch and 9 for Phase 2. Done 0, in progress 0, not started 107. Approved 63, waiting for approval 44.
 - **Decisions:** 13 decided, 11 still proposed.
-- **Open questions:** 56 of 65 not yet answered ([pack 13](docs/requirements/13-risks-open-questions-decisions.md)).
+- **Open questions:** 56 of 66 not yet answered ([pack 13](docs/requirements/13-risks-open-questions-decisions.md)).
 
 | Setup | Status |
 |-------|--------|
 | Prototypes of every app (owner's request, 2026-12-08) | Not started; Sprints 1–2 ([sprints](sprints/README.md)) |
 | Foundations: skeleton apps, tenant isolation, sign-in, background worker, infrastructure code | Not started (a first attempt was abandoned on 2026-12-08; tag `archive/sprint-0-code`) |
 | Logging to Seq with masking (D17) | Not started |
-| AWS account and first staging deploy | Waiting on the product owner |
+| AWS account and first test deploy | Waiting on the product owner |
 
 ### Done so far
 
@@ -37,6 +37,7 @@ Website + booking app platform for coworking spaces, by SSPL.
 - C28 (2026-12-08): Customers check themselves in by scanning a QR at the door
 - C29 (2026-12-08): Domains: two choices in Tenant Admin, and Cowos addresses on `cowos.in`
 - C30 (2026-12-08): Dedicated hosting for a tenant that asks for it, and tenants buy their own domains
+- C31 (2026-12-08): All URLs on `scrimpifysoftware.com`, booking and admin as subdomains, a public API host, test and prod
 
 **Decisions made:**
 
@@ -44,7 +45,6 @@ Website + booking app platform for coworking spaces, by SSPL.
 |-----|----------|------|
 | [0001](docs/adr/0001-commercial-model.md) | Commercial model: Fixed or Usage plan, 0% commission (amended by 0020) | 2026-11-04 |
 | [0002](docs/adr/0002-hosting-model.md) | Hosting: one shared app server and managed PostgreSQL (amended by 0024) | 2026-11-04 |
-| [0004](docs/adr/0004-domain-structure.md) | Domains: `<slug>.cowos.in` with `/book`; admin on a separate domain | 2026-12-08 |
 | [0007](docs/adr/0007-messaging-pricing.md) | Messaging pricing: slab prices per channel from the wallet | 2026-12-08 |
 | [0016](docs/adr/0016-trial-publish.md) | Trial tenants may publish on their subdomain | 2026-12-08 |
 | [0017](docs/adr/0017-application-logging.md) | Application logs in self-hosted Seq | 2026-12-04 |
@@ -55,9 +55,11 @@ Website + booking app platform for coworking spaces, by SSPL.
 | [0022](docs/adr/0022-billing-operated-by-sspl-at-launch.md) | Leads, plans and billing in Tenant Admin in Phase 2; SSPL bills at launch | 2026-12-08 |
 | [0023](docs/adr/0023-manual-verification-feature-flag.md) | Manual verification of new tenants behind a feature flag | 2026-12-08 |
 | [0024](docs/adr/0024-dedicated-hosting-add-on.md) | Dedicated hosting as a priced add-on; tenants buy their own domains | 2026-12-08 |
+| [0025](docs/adr/0025-urls-on-scrimpifysoftware-com.md) | All URLs on `scrimpifysoftware.com`: apps under `cowos.`, tenants under `sites.` and `booking.`, an `api.` host, test and prod (supersedes 0004) | 2026-12-08 |
 
 **Recent changes on `main`:**
 
+- 2026-12-08 `6122388` Archive HANDOFF.md
 - 2026-12-08 `776981f` Add the plan for every sprint, 2 to 15
 - 2026-12-08 `60e93a8` Give each sprint its own folder
 - 2026-12-08 `4106fc7` Plan the work in 2-week sprints
@@ -67,7 +69,6 @@ Website + booking app platform for coworking spaces, by SSPL.
 - 2026-12-08 `bacd6ac` Keep the project status in README.md, rebuilt on every push to main
 - 2026-12-08 `a695a6d` Approve US-8.14 and US-8.15
 - 2026-12-08 `f1c0ab1` Approve US-1.10 and US-9.12
-- 2026-12-08 `468cf6c` Say where tenants are asked about a domain and dedicated hosting (pack v0.7, C30)
 
 ### What comes next
 
