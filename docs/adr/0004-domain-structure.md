@@ -1,4 +1,4 @@
-# ADR-0004: Tenant sites live on `<slug>.cowos.in` with the booking app at `/book`; the admin portals move to a separate admin domain
+# ADR-0004: Tenant sites live on `<slug>.cowos.in` with the booking app at `/book`; the admin portals move to `cowosadmin.in`
 
 - **Status:** Accepted
 - **Date:** 2026-12-08 (proposed in pack v0.1 on 2026-10-30 with a different recommendation)
@@ -22,7 +22,7 @@ A further constraint: most Indian tenants buy domains from registrars (GoDaddy, 
 1. **As in the brief:** `<tenant>.cowos.in` and `booking.<tenant>.cowos.in`. Cons: one certificate per tenant, and tenant pages share a parent domain with the admin portal (00 §C5).
 2. **Separate tenant domain with a `/book` path:** tenant sites on `<slug>.cowos.site`, booking app at `<slug>.cowos.site/book`, admin on `cowos.in`. The v0.1 to v0.7 recommendation. Keeps tenant content off the admin and marketing domain, but the tenant's address doesn't carry the Cowos brand name.
 3. **`<slug>.cowos.in` with `/book`, admin on `cowos.in`, with safeguards** (locked-down cookies, CSRF tokens, Origin checks). Simplest for users; tenant pages stay same-site with Tenant Admin, so it carries the most risk.
-4. **`<slug>.cowos.in` with `/book`, admin portals moved to a separate admin domain.** Tenant sites can never reach admin sessions; tenant sites still share `cowos.in` with the marketing site.
+4. **`<slug>.cowos.in` with `/book`, admin portals moved to a separate admin domain (`cowosadmin.in`).** Tenant sites can never reach admin sessions; tenant sites still share `cowos.in` with the marketing site.
 
 ## Decision
 
@@ -31,8 +31,8 @@ Option 4, chosen by the product owner on 2026-12-08.
 | Surface | Platform address | Tenant's own domain |
 |---------|------------------|---------------------|
 | Marketing | `cowos.in` | n/a |
-| Tenant Admin | `app.<admin domain>` (placeholder `app.cowosadmin.in`, name open in OQ7) | n/a (white-label admin is Phase 3) |
-| Super Admin | `ops.<admin domain>` (SSO + IP allowlist) | n/a |
+| Tenant Admin | `app.cowosadmin.in` | n/a (white-label admin is Phase 3) |
+| Super Admin | `ops.cowosadmin.in` (SSO + IP allowlist) | n/a |
 | Tenant website | `<slug>.cowos.in` | the address the tenant enters, e.g. `www.<domain>`; apex redirects to `www` |
 | Booking app | `<slug>.cowos.in/book` | `<entered address>/book`; for a booking-only tenant, the entered address (e.g. `book.<domain>`) serves the booking app [proposed] |
 | API | same origin, `/api/*` | same origin, `/api/*` |
@@ -40,7 +40,7 @@ Option 4, chosen by the product owner on 2026-12-08.
 - The Tenant Admin domain screen has exactly two radio buttons: **Use my own domain** (enter the address) and **Use a Cowos address** (`<slug>.cowos.in` and `<slug>.cowos.in/book`) (FR-TA-050, FR-TA-051). The separate choice of `book.<domain>` or `<domain>/book` is removed (FR-TA-053).
 - One wildcard certificate `*.cowos.in` covers every tenant without its own domain; `abc.cowos.in` is one level deep, so the wildcard covers it.
 - Tenant booking sessions use host-only `__Host-` cookies, so one tenant's page can't set or overwrite another tenant's cookies, and state-changing booking API calls check a CSRF token and the Origin header, because sibling tenant hosts are same-site (NFR-SEC-07).
-- The `cowos.in` apex (marketing) holds no signed-in session; sign-up hands over to the admin domain [proposed].
+- The `cowos.in` apex (marketing) holds no signed-in session; sign-up hands over to `app.cowosadmin.in` [proposed].
 - Slugs that clash with platform hosts are reserved (`www`, `app`, `ops`, `api`, `admin`, `mail`, `notify`, `edge`, `book`, `help`, `blog`, `status` and similar, FR-SA-041).
 
 ## Consequences
@@ -54,9 +54,9 @@ Option 4, chosen by the product owner on 2026-12-08.
   - **Reputation:** if a tenant site is flagged for phishing or spam (for example by Google Safe Browsing or a domain blocklist), the flag can cover `cowos.in` and so the marketing site (R44). Mitigations: the automated content scan and verification (FR-SA-010, FR-SA-010a), fast unpublish (FR-SA-011), and tenant email sent from a separate sending subdomain.
   - Tenant hosts are same-site with each other, so the booking app depends on host-only cookies and CSRF checks rather than the browser's site boundary.
   - `cowos.in` can't go on the Public Suffix List, because its apex is the marketing site; the earlier plan to add `cowos.site` is dropped.
-  - SSPL still buys two domains (`cowos.in` and the admin domain).
+  - SSPL still buys two domains (`cowos.in` and `cowosadmin.in`).
   - Apex domains still need registrar forwarding to `www` (00 §C5, R6).
-- **Follow-ups:** choose the admin domain name (OQ7); buy both domains (14 §5); OQ62 (booking-only tenants on their own address).
+- **Follow-ups:** buy `cowos.in` and `cowosadmin.in` (14 §5); OQ62 (booking-only tenants on their own address).
 
 ## References
 
@@ -71,3 +71,4 @@ Option 4, chosen by the product owner on 2026-12-08.
 
 - 2026-10-30: pack v0.1 recommends option 2 (`<slug>.cowos.site` with `/book`, admin on `cowos.in`) (00 §C5).
 - 2026-12-08: the product owner asks for `abc.cowos.in` and `abc.cowos.in/book` with two radio buttons, and chooses option 4: tenant sites on `cowos.in`, admin portals on a separate admin domain. Accepted.
+- 2026-12-08: the product owner names the admin domain `cowosadmin.in` (OQ7 answered).

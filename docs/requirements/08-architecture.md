@@ -22,8 +22,8 @@ flowchart LR
 
     subgraph Edge[AWS edge]
         CF1[CloudFront: tenant hosts<br/>*.cowos.in + custom domains<br/>WAF + CloudFront Functions + KeyValueStore]
-        CF2[CloudFront: cowos.in marketing<br/>+ app on the admin domain]
-        CF3[CloudFront: ops on the admin domain<br/>IP allowlist]
+        CF2[CloudFront: cowos.in marketing<br/>+ app.cowosadmin.in]
+        CF3[CloudFront: ops.cowosadmin.in<br/>IP allowlist]
     end
 
     subgraph Static[S3 static origins]
@@ -78,8 +78,8 @@ flowchart LR
 | Unit | Tech | Hosting | Notes |
 |------|------|---------|-------|
 | Marketing site (`cowos.in`) | React + TS, pre-rendered (Vite SSG or Next.js static export) | S3 + CloudFront | Rebuilt on content change; CMS optional (MDX files in repo for v1) |
-| Tenant Admin SPA (`app.<admin domain>`, 00 §C29) | React + TS, Vite, TanStack Query, React Router, component library (e.g. shadcn/ui on Radix for accessibility) | S3 + CloudFront | Talks to API via BFF endpoints under `/api` (same origin) |
-| Super Admin SPA (`ops.<admin domain>`) | Same stack, separate build | S3 + CloudFront with IP allowlist / AWS Verified Access | Separate build so admin code never ships to tenants |
+| Tenant Admin SPA (`app.cowosadmin.in`, 00 §C29) | React + TS, Vite, TanStack Query, React Router, component library (e.g. shadcn/ui on Radix for accessibility) | S3 + CloudFront | Talks to API via BFF endpoints under `/api` (same origin) |
+| Super Admin SPA (`ops.cowosadmin.in`) | Same stack, separate build | S3 + CloudFront with IP allowlist / AWS Verified Access | Separate build so admin code never ships to tenants |
 | Booking App | React + TS, Vite, one build for all tenants and every theme | S3 + CloudFront (tenant distribution) | Reads tenant config at boot; the tenant's branding (colour roles including background, logo, font pair) via CSS variables; no per-theme code (§9, 00 §C22) |
 | Tenant websites | Static HTML/CSS (+ small JS) per tenant version | S3 + CloudFront (tenant distribution) | Produced by the Site Renderer |
 | Cowos API | ASP.NET Core 10 Web API, EF Core 10, Npgsql | App server (one EC2 instance, container), behind ALB (Rule #11) | Modular monolith. Serves the API and BFF for the admin portals and the booking app; their static bundles stay on S3 + CloudFront |
@@ -383,9 +383,9 @@ Every job is idempotent and tenant-scoped: each job step runs in an explicit tra
 
 | Actor | Mechanism |
 |-------|-----------|
-| Tenant users | ASP.NET Core Identity + OpenIddict (OIDC server in the API), BFF pattern for the admin SPA (cookie session on `app.<admin domain>`, tokens held server-side), TOTP MFA. Owners register at self-serve sign-up (FR-MW-005, Pricing Rule #9); staff join through the staff invite (FR-TA-172) |
+| Tenant users | ASP.NET Core Identity + OpenIddict (OIDC server in the API), BFF pattern for the admin SPA (cookie session on `app.cowosadmin.in`, tokens held server-side), TOTP MFA. Owners register at self-serve sign-up (FR-MW-005, Pricing Rule #9); staff join through the staff invite (FR-TA-172) |
 | Customers | Per-tenant accounts; phone/email OTP → short-lived JWT + rotating refresh cookie, host-only on the tenant host |
-| SSPL staff | OIDC federation to Google Workspace / Entra ID; MFA enforced by IdP; `ops.<admin domain>` restricted by IP / Verified Access |
+| SSPL staff | OIDC federation to Google Workspace / Entra ID; MFA enforced by IdP; `ops.cowosadmin.in` restricted by IP / Verified Access |
 | Service to service | IAM roles; no shared static credentials |
 | Authorization | Policy-based (`[Authorize(Policy="Bookings.Refund")]`) with resource checks (tenant, location scope, refund limit). SSPL writes in a tenant need a tenant-approved support grant (02 §3.3, Pricing Rule #9) |
 

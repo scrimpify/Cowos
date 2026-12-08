@@ -31,9 +31,9 @@ Recommended: ASP.NET Core Identity with OpenIddict as the OIDC server in the API
 
 How it is used ([08 §13](../requirements/08-architecture.md)):
 
-- Tenant users: Identity and OpenIddict, the BFF pattern for the admin SPA (cookie session on `app.<admin domain>`, tokens held server-side; the admin portals moved off `cowos.in` with D4, [ADR-0004](0004-domain-structure.md)), TOTP MFA.
+- Tenant users: Identity and OpenIddict, the BFF pattern for the admin SPA (cookie session on `app.cowosadmin.in`, tokens held server-side; the admin portals moved off `cowos.in` with D4, [ADR-0004](0004-domain-structure.md)), TOTP MFA.
 - Customers: phone or email OTP, then a short-lived JWT and a rotating refresh cookie, host-only on the tenant host.
-- SSPL staff: OIDC federation to Google Workspace or Entra ID, with MFA enforced by that identity provider; `ops.<admin domain>` restricted by IP or Verified Access.
+- SSPL staff: OIDC federation to Google Workspace or Entra ID, with MFA enforced by that identity provider; `ops.cowosadmin.in` restricted by IP or Verified Access.
 - Authorisation is policy-based with resource checks (tenant, location scope, refund limit). SSPL writes in a tenant need a tenant-approved support grant.
 
 ## Consequences

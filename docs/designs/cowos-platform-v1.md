@@ -5987,7 +5987,7 @@ The Owner, or a Manager for assigned locations, can limit a promo code to one or
 ### RV4-7 Domains: two choices, Cowos addresses on `cowos.in` (00 §C29, D4)
 
 - Tenant Admin's domain screen has two radio buttons: **Use a Cowos address** (`<slug>.cowos.in`, booking app at `<slug>.cowos.in/book`) or **Use my own domain** (enter the address; booking app at `<address>/book`). The `book.<domain>` or `/book` choice is removed; booking-only tenants enter their own subdomain [proposed].
-- Tenant Admin and Super Admin move to a separate admin domain (name open, 13 OQ7), so tenant pages never share a site with admin sessions. Booking app sessions use host-only `__Host-` cookies with CSRF and Origin checks (NFR-SEC-07). Risk: a flagged tenant site can hurt `cowos.in` (13 R44). Replaces the v0.1 `cowos.site` recommendation (00 §C5).
+- Tenant Admin and Super Admin move to a separate admin domain, `cowosadmin.in`, so tenant pages never share a site with admin sessions. Booking app sessions use host-only `__Host-` cookies with CSRF and Origin checks (NFR-SEC-07). Risk: a flagged tenant site can hurt `cowos.in` (13 R44). Replaces the v0.1 `cowos.site` recommendation (00 §C5).
 
 ### Revision 4: Pricing and Billing Rules amended
 

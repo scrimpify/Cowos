@@ -30,7 +30,7 @@ Nothing else is needed from the previous machine. The `.claude/worktrees/...` fo
    - shared multi-tenant platform instead of one EC2 per tenant
    - pre-rendered tenant websites
    - each tenant's own Razorpay account instead of Razorpay Route
-   - `cowos.site` for tenant sites, separate from `cowos.in` (replaced on 2026-12-08 by D4: tenant sites on `<slug>.cowos.in`, Tenant Admin and Super Admin on a separate admin domain, ADR-0004)
+   - `cowos.site` for tenant sites, separate from `cowos.in` (replaced on 2026-12-08 by D4: tenant sites on `<slug>.cowos.in`, Tenant Admin and Super Admin on `cowosadmin.in`, ADR-0004)
    - "Powered by Cowos" badge
    - three booking modes (instant, request, enquire/tour)
 3. **Product owner clarifications already applied:**
