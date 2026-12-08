@@ -2,6 +2,8 @@
 
 > Cowos requirements change record · added 2026-12-08, v0.7 · [All changes](README.md) · [Pack start](../00-start-here.md)
 
+> **Amended by [C31](C31-all-urls-on-scrimpifysoftware-com.md) (2026-12-08, D25):** the two radio buttons stay, but every address moves to `scrimpifysoftware.com`: the Cowos address is `<slug>.sites.scrimpifysoftware.com` with the booking app at `<slug>.booking.scrimpifysoftware.com` (never `/book`); on the tenant's own domain the booking app is `booking.<domain>`; the admin portals are `admin.cowos.scrimpifysoftware.com` and `ops.cowos.scrimpifysoftware.com`. `cowos.in` and `cowosadmin.in` are not used. The text below is kept for the record.
+
 **Request (2026-12-08):** the Tenant Admin domain screen has only two radio buttons: "your own domain", where the Owner enters the address, or Cowos, which gives addresses like `abc.cowos.in` and `abc.cowos.in/book`.
 
 **What the pack now says (decided 2026-12-08, D4):**

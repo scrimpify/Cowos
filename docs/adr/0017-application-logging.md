@@ -27,14 +27,14 @@ What the pack now requires:
 
 - Serilog in the .NET services, and the same event format from the Site Renderer, sent to Seq (NFR-OBS-01). Events go as compact JSON (CLEF) over HTTP inside the app server's private network ([11](../requirements/11-integrations.md)).
 - 30 days of searchable logs in Seq; a 1-year archive of console output in CloudWatch Logs (NFR-OBS-07).
-- Seq stores events on a disk of fixed size (8 GB on staging), so logs cannot fill the app server's disk (NFR-OBS-07).
+- Seq stores events on a disk of fixed size (8 GB on test; staging was replaced by test with D25), so logs cannot fill the app server's disk (NFR-OBS-07).
 - Seq is reachable only from inside AWS, through an AWS Systems Manager port forward, never from the internet ([08 §3](../requirements/08-architecture.md), NFR-OBS-07).
 - An unavailable Seq never stops a request or a release (NFR-OBS-07).
 
 ## Consequences
 
 - **Good:** one searchable place for the logs of all three services, with a CloudWatch Logs Insights fallback over the archive ([11](../requirements/11-integrations.md)).
-- **Bad / accepted trade-offs:** a larger app server, with memory for Seq (staging t4g.medium), and a Seq subscription. The free licence covers one user, so SSPL must buy a subscription before more people use a shared server. Seq's events are lost if the app server is replaced; the CloudWatch copy remains. Neither the larger server nor the subscription is priced yet ([08 §14](../requirements/08-architecture.md)).
+- **Bad / accepted trade-offs:** a larger app server, with memory for Seq (test t4g.medium), and a Seq subscription. The free licence covers one user, so SSPL must buy a subscription before more people use a shared server. Seq's events are lost if the app server is replaced; the CloudWatch copy remains. Neither the larger server nor the subscription is priced yet ([08 §14](../requirements/08-architecture.md)).
 - **Follow-ups:** price the app server and the Seq subscription ([08 §14](../requirements/08-architecture.md)). Build logging to Seq with masking ([BACKLOG](../BACKLOG.md), "Not started"). Traces and metrics are a separate choice: OpenTelemetry to CloudWatch / X-Ray or a managed Grafana stack (NFR-OBS-02).
 
 ## References

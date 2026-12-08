@@ -42,7 +42,7 @@ Priority (MoSCoW) and phase codes are defined in [04 §1](../04-software-require
 | FR-BA-023 | Bill to company: customer chooses personal or company billing at checkout when they belong to a company. | M | P1 |
 | FR-BA-024 | Virtual office application: choose plan, upload KYC documents (PAN, ID, address proof, company documents), submit for approval; pay after approval. | S | P2 |
 | FR-BA-025 | Membership purchase online (choose plan, start date, pay first cycle + deposit). | S | P2 |
-| FR-BA-026 | Resumable booking URL: `/book/checkout/{bookingRef}` and its status endpoint land a UPI return or a reload on the right state (9A). Both require the customer's session; without one, the page asks for OTP and then shows the state; another customer's session gets 404 (R16). | M | P1 |
+| FR-BA-026 | Resumable booking URL: `/checkout/{bookingRef}` on the booking host and its status endpoint land a UPI return or a reload on the right state (9A). Both require the customer's session; without one, the page asks for OTP and then shows the state; another customer's session gets 404 (R16). | M | P1 |
 
 ### Booking app: Manage bookings (was 04 §5.3)
 
@@ -57,9 +57,9 @@ Priority (MoSCoW) and phase codes are defined in [04 §1](../04-software-require
 | FR-BA-034 | Membership page: plan, assigned unit, credits balance and history, renewal date, pay renewal. | S | P2 |
 | FR-BA-035 | Company admin: invite/remove team members, view company bookings and invoices. | S | P2 |
 | FR-BA-046 | **Added v0.5 (00 §C18).** Check-in code on the pass: the desk pass (FR-BA-037) and the booking detail show a 6-digit check-in code under the QR, for desks where scanning isn't possible. Before the check-in window opens (FR-TA-083) the pass shows "Check-in opens at 9:50" and neither the QR nor the code is accepted; inside the window they are active; after check-in the pass shows "Checked in 10:02". The code is unique among the location's bookings for that day and changes when the booking is rescheduled. | M | P1 |
-| FR-BA-048 | **Added v0.7 (00 §C28).** Self check-in at the door, when the location has it on (FR-TA-083). (1) From the desk pass (FR-BA-037): "Check in at the door" opens the camera inside the pass and scans the door QR; no sign-in is needed because the pass token identifies the booking. (2) From the phone's own camera: the door QR opens the booking app's check-in page for that location; a signed-in customer sees their bookings at that location for today; otherwise they sign in with OTP (FR-BA-001) or open their pass. The checks are those of FR-TA-096a: the door token or screen code belongs to this tenant and location and is current, the booking is confirmed, not cancelled and not already checked in, and the time is inside the check-in window. The result fills the screen: green with seat or room and time, or red with the reason, each with an icon and words, never colour alone. Customers can't override the window ("Ask at the desk"). With several bookings at the location inside the window, the customer chooses one or "Check in all" [proposed]. Attempts are limited to 10 per pass or customer in 10 minutes [proposed]. | M | P1 |
+| FR-BA-048 | **Added v0.7 (00 §C28).** Self check-in at the door, when the location has it on (FR-TA-083). (1) From the desk pass (FR-BA-037): "Check in at the door" opens the camera inside the pass and scans the door QR; no sign-in is needed because the pass token identifies the booking. (2) From the phone's own camera: the door QR opens the booking app's check-in page for that location (`/checkin/<door token>` on the booking host, 00 §C31); a signed-in customer sees their bookings at that location for today; otherwise they sign in with OTP (FR-BA-001) or open their pass. The checks are those of FR-TA-096a: the door token or screen code belongs to this tenant and location and is current, the booking is confirmed, not cancelled and not already checked in, and the time is inside the check-in window. The result fills the screen: green with seat or room and time, or red with the reason, each with an icon and words, never colour alone. Customers can't override the window ("Ask at the desk"). With several bookings at the location inside the window, the customer chooses one or "Check in all" [proposed]. Attempts are limited to 10 per pass or customer in 10 minutes [proposed]. | M | P1 |
 | FR-BA-036 | Self check-in by scanning a QR at the reception (location QR). | C | P2 |
-| FR-BA-037 | Desk pass: confirmation messages link to a full-screen pass with a large QR, first name and last initial, date/time, room or seat, and tenant logo. The link works without login: its token is opaque with no personal data in the URL, HMAC-bound to the booking id and the purpose "pass", expires at booking end, and is revoked on cancel or reschedule. The QR holds a separate short-lived check-in code validated against the tenant at scan. Pass responses send `noindex`, `Referrer-Policy: no-referrer` and `Cache-Control: private`. A service worker scoped to the pass route only caches the opened pass page and QR image for offline use and clears them when the booking ends; Add to Home Screen stays with the PWA (FR-BA-042) (17A, R10, R14). | M | P1 |
+| FR-BA-037 | Desk pass: confirmation messages link to a full-screen pass (`/pass/<token>` on the booking host) with a large QR, first name and last initial, date/time, room or seat, and tenant logo. The link works without login: its token is opaque with no personal data in the URL, HMAC-bound to the booking id and the purpose "pass", expires at booking end, and is revoked on cancel or reschedule. The QR holds a separate short-lived check-in code validated against the tenant at scan. Pass responses send `noindex`, `Referrer-Policy: no-referrer` and `Cache-Control: private`. A service worker scoped to the pass route only caches the opened pass page and QR image for offline use and clears them when the booking ends; Add to Home Screen stays with the PWA (FR-BA-042) (17A, R10, R14). | M | P1 |
 
 ### Booking app: Notifications and app shell (was 04 §5.4)
 
@@ -86,7 +86,7 @@ As a customer, I want to book the boardroom for tomorrow 10–12 and pay with UP
 - **Given** someone else took the slot while I was verifying my OTP, **when** the hold is attempted, **then** I'm told the time was just booked and the next free times show inline. A double booking is never created.
 - **Given** my hold expired and the slot is still free, **when** I return to checkout, **then** I can retry with one tap (9A).
 - **Given** my hold expired and my payment succeeds after the slot was taken by someone else, **when** the late payment is detected, **then** I see "Full refund of ₹1,416 started, 5–7 working days" plus the next free times (9A).
-- **Given** I come back from my UPI app or reload, **when** `/book/checkout/{bookingRef}` opens in my session, **then** I land on the booking's current state; without my session I'm asked for OTP first, and another customer's session gets 404 (R16).
+- **Given** I come back from my UPI app or reload, **when** `/checkout/{bookingRef}` opens in my session, **then** I land on the booking's current state; without my session I'm asked for OTP first, and another customer's session gets 404 (R16).
 
 <!-- E6 · Customer instant booking -->
 **US-6.2 Log in at checkout with phone OTP** (FR-BA-001, FR-BA-002, FR-BA-003)
@@ -157,7 +157,7 @@ sequenceDiagram
     participant RZ as Razorpay (tenant account)
     participant W as Worker / Notifications
 
-    C->>BA: Open book.acmehub.in, pick Boardroom
+    C->>BA: Open booking.acmehub.in, pick Boardroom
     C->>BA: Date strip: tomorrow · duration chip: 2h
     BA->>API: GET /public/availability?product&date&duration (tenant from Host)
     API->>DB: free start times (rules, buffers, holidays, existing bookings),<br/>merged across units for "any room"
@@ -202,7 +202,7 @@ sequenceDiagram
     BA->>C: Confirmation: desk pass + QR, .ics,<br/>invoice (or "Invoice being prepared")
 ```
 
-The hold starts only after OTP, never before (2A). A UPI return or a reload opens `/book/checkout/{bookingRef}`, which needs the customer's session; without one the page asks for OTP and then shows the booking's state (R16).
+The hold starts only after OTP, never before (2A). A UPI return or a reload opens `/checkout/{bookingRef}` on the booking host, which needs the customer's session; without one the page asks for OTP and then shows the booking's state (R16).
 
 Edge cases handled:
 | Case | Behaviour |
@@ -220,5 +220,5 @@ Edge cases handled:
 | Tenant `Suspended` | Website shows the suspended page; no new holds (10A, CEO-A1) |
 ## Related
 
-- Changes: [C15](../changes/C15-layout-floors-an-uploaded-floor-plan-to.md), [C16](../changes/C16-renewals-and-booking-ending-alerts.md), [C17](../changes/C17-amenities-the-tenant-configures.md), [C18](../changes/C18-validating-a-booking-at-the-desk-qr.md), [C21](../changes/C21-photos-of-each-seat-cabin-and-room.md), [C22](../changes/C22-five-structural-website-themes-for-different-kinds.md), [C25](../changes/C25-promo-codes-for-a-particular-customer.md), [C27](../changes/C27-leads-plans-and-billing-in-tenant-admin.md), [C28](../changes/C28-customers-check-themselves-in-by-scanning-a.md)
+- Changes: [C15](../changes/C15-layout-floors-an-uploaded-floor-plan-to.md), [C16](../changes/C16-renewals-and-booking-ending-alerts.md), [C17](../changes/C17-amenities-the-tenant-configures.md), [C18](../changes/C18-validating-a-booking-at-the-desk-qr.md), [C21](../changes/C21-photos-of-each-seat-cabin-and-room.md), [C22](../changes/C22-five-structural-website-themes-for-different-kinds.md), [C25](../changes/C25-promo-codes-for-a-particular-customer.md), [C27](../changes/C27-leads-plans-and-billing-in-tenant-admin.md), [C28](../changes/C28-customers-check-themselves-in-by-scanning-a.md), [C31](../changes/C31-all-urls-on-scrimpifysoftware-com.md)
 - Non-functional requirements (in [07](../07-non-functional-requirements.md)): NFR-A11Y-10, NFR-PERF-07

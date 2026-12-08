@@ -24,11 +24,11 @@ Priority (MoSCoW) and phase codes are defined in [04 §1](../04-software-require
 
 | ID | Requirement | Pri | Phase |
 |----|-------------|:---:|:---:|
-| FR-TA-050 | **Changed v0.7 (00 §C29).** The domain screen shall offer exactly two choices as radio buttons: **Use a Cowos address** (default), with the website at `<slug>.cowos.in` and the booking app at `<slug>.cowos.in/book`; or **Use my own domain**, where the Owner enters the address (FR-TA-051). The Cowos address stays available in both cases and is always shown on the screen. Under "Use my own domain" the screen shows the same "buy a domain from a registrar, then enter it here" line and help link as the wizard (FR-TA-001), with no domain price; Cowos does not sell domains (FR-TA-056). | M | P1 |
-| FR-TA-051 | The tenant shall add a custom domain by entering it; the system detects the DNS provider (via NS lookup) and shows provider-specific instructions: CNAME for the entered host (usually `www`; for a booking-only tenant a subdomain such as `book`) → tenant edge target; TXT `_cowos-verify` for ownership; apex forwarding instructions. | M | P1 |
+| FR-TA-050 | **Changed v0.7 (00 §C29, §C31).** The domain screen shall offer exactly two choices as radio buttons: **Use a Cowos address** (default), with the website at `<slug>.sites.scrimpifysoftware.com` and the booking app at `<slug>.booking.scrimpifysoftware.com`; or **Use my own domain**, where the Owner enters the website address, for example `www.acmehub.in` (FR-TA-051), and the booking app goes on `booking.` of the same domain (FR-TA-053). The Cowos addresses stay available in both cases and are always shown on the screen. Under "Use my own domain" the screen shows the same "buy a domain from a registrar, then enter it here" line and help link as the wizard (FR-TA-001), with no domain price; Cowos does not sell domains (FR-TA-056). | M | P1 |
+| FR-TA-051 | The tenant shall add a custom domain by entering it; the system detects the DNS provider (via NS lookup) and shows provider-specific instructions: two CNAMEs, `www` and `booking`, → `edge.cowos.scrimpifysoftware.com` (a booking-only tenant adds only `booking`); TXT `_cowos-verify` for ownership; apex forwarding instructions. | M | P1 |
 | FR-TA-052 | The system shall check DNS every 5 minutes for 72 hours after adding a domain (and on "Check now"), show per-record status (found / wrong value / missing), and on success request an SSL certificate automatically. | M | P1 |
-| FR-TA-053 | **Changed v0.7 (00 §C29).** On the tenant's own domain the booking app is at `<entered address>/book`, the same pattern as the Cowos address; there is no separate placement choice. For a booking-only tenant (FR-TA-006, FR-EM-001) the entered address, usually a subdomain such as `book.<domain>`, serves the booking app [proposed]. | M | P1 |
-| FR-TA-054 | When a custom domain is live, the platform subdomain shall 301-redirect to it (canonical URL) for SEO. | M | P1 |
+| FR-TA-053 | **Changed v0.7 (00 §C31).** On the tenant's own domain the website is at `www.<domain>` and the booking app at `booking.<domain>`, the same pattern as the Cowos addresses; there is no separate placement choice. The booking app is always a subdomain, never `/book`. A booking-only tenant (FR-TA-006, FR-EM-001) connects only `booking.<domain>`, which serves the booking app at its root (answers 13 OQ62). | M | P1 |
+| FR-TA-054 | When a custom domain is live, the platform subdomains shall 301-redirect to it (canonical URL) for SEO: `<slug>.sites…` to `www.<domain>` and `<slug>.booking…` to `booking.<domain>`. | M | P1 |
 | FR-TA-055 | The system shall alert the tenant (email + admin banner) if DNS later stops pointing to Cowos or the certificate cannot renew. | M | P1 |
 | FR-TA-056 | **Removed v0.7 (00 §C30).** Cowos does not buy or register domains. The tenant buys its domain from any registrar, pays the registrar and enters it under "Use my own domain" (FR-TA-051). | — | — |
 
@@ -49,7 +49,7 @@ Approval and build status are in [BACKLOG.md](../../BACKLOG.md). A story tagged 
 <!-- E1 · Tenant sign-up and onboarding -->
 **US-1.10 Choose my web address** (FR-TA-001, FR-TA-002, FR-TA-050, FR-MW-010) · Added v0.7 · Approved 2026-12-08
 As a new owner, I want to choose my web address before I publish, and be told how to get my own domain, so that I can go live now and add a domain later.
-- **Given** I reach the "Your web address" step, **when** it opens, **then** "Use a Cowos address" is selected and shows `acme-hub.cowos.in` and `acme-hub.cowos.in/book`.
+- **Given** I reach the "Your web address" step, **when** it opens, **then** "Use a Cowos address" is selected and shows `acme-hub.sites.scrimpifysoftware.com` and `acme-hub.booking.scrimpifysoftware.com`.
 - **Given** I choose "Use my own domain" and don't have one, **when** I read the line under it, **then** it tells me to buy one from a registrar such as GoDaddy, Hostinger or BigRock and come back, links to "How to buy a domain", and shows no price.
 - **Given** I skip the step, **when** I publish, **then** my site goes live on the Cowos address and the checklist shows the optional item "Connect your own domain".
 - **Given** my own domain is live, **when** I open the dashboard, **then** the "Connect your own domain" item is gone.
@@ -61,7 +61,7 @@ As a tenant owner, I want to publish my site so that customers can find and book
 - **Given** I'm in Trial, **when** my site is published, **then** it goes live on the platform subdomain only, marked `noindex`, and custom domains stay locked until my tenant is Active; at launch SSPL activates it in Super Admin when I agree a plan (Pricing Rule #7, C27).
 - **Given** manual verification is off, **when** I click Publish for the first time, **then** my site goes live without SSPL review if all automated checks pass, or goes to SSPL's queue with the reason if any check fails (US-10.17).
 - **Given** my tenant is Suspended, **when** I click Publish, **then** it is rejected with "Your site is suspended. Contact SSPL support." and the reason (CEO-A1).
-- **Given** SSPL approves, **when** the approval is recorded, **then** the site is live on `acme-hub.cowos.in` within 2 minutes and I get an email and WhatsApp with the live link.
+- **Given** SSPL approves, **when** the approval is recorded, **then** the site is live on `acme-hub.sites.scrimpifysoftware.com` within 2 minutes and I get an email and WhatsApp with the live link.
 - **Given** SSPL requests changes, **when** I open the admin, **then** I see the reviewer's notes and can republish after fixing.
 
 <!-- E3 · Publishing, versions and domains -->
@@ -73,16 +73,16 @@ As a tenant owner, I want to republish edits and undo a bad change so that my li
 <!-- E3 · Publishing, versions and domains -->
 **US-3.3 Connect my own domain** (FR-TA-051, FR-TA-052, FR-TA-053, FR-TA-054)
 As a tenant owner with a GoDaddy domain, I want step-by-step DNS instructions so that my site runs on `www.acmehub.in` with SSL.
-- **Given** I choose "Use my own domain" and enter `www.acmehub.in`, **when** the system detects GoDaddy nameservers, **then** I see GoDaddy-specific steps with exact record names and values to copy, including apex forwarding to `www`.
+- **Given** I choose "Use my own domain" and enter `www.acmehub.in`, **when** the system detects GoDaddy nameservers, **then** I see GoDaddy-specific steps with exact record names and values to copy: CNAMEs for `www` and `booking` to `edge.cowos.scrimpifysoftware.com`, and apex forwarding to `www`.
 - **Given** I've added the records, **when** DNS check runs, **then** each record shows "Found" or "Wrong value: expected X, found Y", and once all pass, SSL is issued and the domain shows "Live" within 30 minutes of verification.
-- **Given** my custom domain is live, **when** someone visits `acme-hub.cowos.in`, **then** they get a 301 redirect to `https://www.acmehub.in` with the same path.
-- **Given** I open the domain screen, **when** I look at the choices, **then** I see exactly two radio buttons, "Use a Cowos address" (`acme-hub.cowos.in` and `acme-hub.cowos.in/book`) and "Use my own domain", and with my own domain live my booking app is at `https://www.acmehub.in/book` (v0.7, C29).
+- **Given** my custom domain is live, **when** someone visits `acme-hub.sites.scrimpifysoftware.com`, **then** they get a 301 redirect to `https://www.acmehub.in` with the same path, and `acme-hub.booking.scrimpifysoftware.com` redirects to `https://booking.acmehub.in`.
+- **Given** I open the domain screen, **when** I look at the choices, **then** I see exactly two radio buttons, "Use a Cowos address" (`acme-hub.sites.scrimpifysoftware.com` and `acme-hub.booking.scrimpifysoftware.com`) and "Use my own domain", and with my own domain live my booking app is at `https://booking.acmehub.in` (v0.7, C29, C31).
 - **Given** DNS verification hasn't succeeded within 72 hours, **when** the window ends, **then** I get an email with troubleshooting tips and a "Check again" button, and the platform subdomain stays live.
 
 <!-- E3 · Publishing, versions and domains -->
 **US-3.6 Be warned when my domain breaks** (FR-TA-055, FR-PL-020) · **Draft, not approved**
 As an owner, I want to know if my domain stops working so that I can fix it before I lose bookings.
-- **Given** my DNS no longer points to Cowos, **when** the daily check runs, **then** I get an email and an admin banner saying what is wrong, and my `cowos.in` address keeps working.
+- **Given** my DNS no longer points to Cowos, **when** the daily check runs, **then** I get an email and an admin banner saying what is wrong, and my Cowos addresses (`<slug>.sites…` and `<slug>.booking…`) keep working.
 - **Given** I remove a domain, **when** removal finishes, **then** it no longer serves my site and its certificate is released.
 
 ## User flows
@@ -121,4 +121,4 @@ Key rules (publish):
 - The live-pointer switch re-reads tenant state in the same transaction, so a publish that finishes after a suspension never puts the normal site back (CEO-A1). The edge learns of the switch only through the edge_sync outbox (R17).
 ## Related
 
-- Changes: [C26](../changes/C26-sspl-s-manual-verification-of-a-new.md), [C27](../changes/C27-leads-plans-and-billing-in-tenant-admin.md), [C29](../changes/C29-domains-two-choices-in-tenant-admin-and.md), [C30](../changes/C30-dedicated-hosting-for-a-tenant-that-asks.md)
+- Changes: [C26](../changes/C26-sspl-s-manual-verification-of-a-new.md), [C27](../changes/C27-leads-plans-and-billing-in-tenant-admin.md), [C29](../changes/C29-domains-two-choices-in-tenant-admin-and.md), [C30](../changes/C30-dedicated-hosting-for-a-tenant-that-asks.md), [C31](../changes/C31-all-urls-on-scrimpifysoftware-com.md)

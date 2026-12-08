@@ -50,8 +50,8 @@ Moved to the feature documents on 2026-12-08:
 - US-1.5 Removed in v0.3 → [F02 · Sign-up, onboarding and verification](features/F02-sign-up-onboarding-and-verification.md)
 - US-1.6 Invite my staff and give them a role → [F12 · Staff, reports, support and audit](features/F12-staff-reports-support-and-audit.md)
 - US-1.7 Set my location and try with sample inventory → [F02 · Sign-up, onboarding and verification](features/F02-sign-up-onboarding-and-verification.md)
-- US-1.8 Learn about Cowos before signing up → [F01 · Marketing website (cowos.in)](features/F01-marketing-website.md)
-- US-1.9 Try a demo site and read help → [F01 · Marketing website (cowos.in)](features/F01-marketing-website.md)
+- US-1.8 Learn about Cowos before signing up → [F01 · Marketing website (cowos.scrimpifysoftware.com)](features/F01-marketing-website.md)
+- US-1.9 Try a demo site and read help → [F01 · Marketing website (cowos.scrimpifysoftware.com)](features/F01-marketing-website.md)
 - US-1.10 Choose my web address → [F04 · Publishing and domains](features/F04-publishing-and-domains.md)
 
 ---

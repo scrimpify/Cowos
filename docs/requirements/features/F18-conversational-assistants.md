@@ -37,9 +37,9 @@ Added 2026-11-11 at the product owner's request. It is **not launch scope**: the
 
 | ID | Requirement | Pri | Phase |
 |----|-------------|:---:|:---:|
-| FR-AI-010 | **Marketing site assistant** (`cowos.in`): tenant sign-up (FR-MW-005: name, work email, mobile, business name, city, slug) and "Book a demo" (FR-MW-008). The password and the email and mobile OTP checks stay on the sign-up form (FR-AI-014). | C | P2 |
+| FR-AI-010 | **Marketing site assistant** (`cowos.scrimpifysoftware.com`): tenant sign-up (FR-MW-005: name, work email, mobile, business name, city, slug) and "Book a demo" (FR-MW-008). The password and the email and mobile OTP checks stay on the sign-up form (FR-AI-014). | C | P2 |
 | FR-AI-011 | **Booking app assistant** (each tenant's booking app): Instant Book, Request to Book, and Enquire / Book a Tour (FR-BA §5.2). It collects location, product, date, start time or duration and number of people. The seat is chosen on the seat map on the form (FR-BA-013); the prefill uses "Any available seat" unless the person named one. Sign-in, the hold and payment happen on the form as today. The assistant carries the tenant's name and theme and never shows Cowos branding (white label, 00 Q9, Q16). | C | P2 |
-| FR-AI-012 | **Tenant Admin assistant** (`app.cowosadmin.in`): the onboarding wizard steps (FR-TA-001), adding a product and its prices (§3.5), creating a promo code (FR-TA-150), recording an offline payment (§3.9) and making a staff booking (§3.7). It offers only the forms the signed-in user's role may use (02). | C | P2 |
+| FR-AI-012 | **Tenant Admin assistant** (`admin.cowos.scrimpifysoftware.com`): the onboarding wizard steps (FR-TA-001), adding a product and its prices (§3.5), creating a promo code (FR-TA-150), recording an offline payment (§3.9) and making a staff booking (§3.7). It offers only the forms the signed-in user's role may use (02). | C | P2 |
 | FR-AI-013 | The tenant website and the Super Admin Portal have no assistant of their own. The tenant website's "Book now" and "Book a tour" buttons already lead to the booking app; the Super Admin Portal is for SSPL staff only. | C | P2 |
 | FR-AI-019 | A tenant Owner shall be able to turn the booking app assistant on or off for their space (proposed; depends on who pays for it, 13 OQ38). | C | P2 |
 

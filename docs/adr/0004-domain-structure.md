@@ -1,6 +1,6 @@
 # ADR-0004: Tenant sites live on `<slug>.cowos.in` with the booking app at `/book`; the admin portals move to `cowosadmin.in`
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0025](0025-urls-on-scrimpifysoftware-com.md)
 - **Date:** 2026-12-08 (proposed in pack v0.1 on 2026-10-30 with a different recommendation)
 - **Decided by:** product owner (SSPL)
 - **Decision log:** D4 in [pack 13 §3](../requirements/13-risks-open-questions-decisions.md)
@@ -72,3 +72,4 @@ Option 4, chosen by the product owner on 2026-12-08.
 - 2026-10-30: pack v0.1 recommends option 2 (`<slug>.cowos.site` with `/book`, admin on `cowos.in`) (00 §C5).
 - 2026-12-08: the product owner asks for `abc.cowos.in` and `abc.cowos.in/book` with two radio buttons, and chooses option 4: tenant sites on `cowos.in`, admin portals on a separate admin domain. Accepted.
 - 2026-12-08: the product owner names the admin domain `cowosadmin.in` (OQ7 answered).
+- 2026-12-08: superseded by [ADR-0025](0025-urls-on-scrimpifysoftware-com.md): every Cowos URL moves to `scrimpifysoftware.com`; `cowos.in` and `cowosadmin.in` are not used.

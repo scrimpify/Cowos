@@ -5,7 +5,7 @@ Each feature area of Cowos has one document here, holding its functional require
 ## Rules
 
 - **Every requirement and story lives in exactly one feature document.** IDs never change when a requirement moves: FR-TA-051 stays FR-TA-051.
-- **A new requirement** starts as a change record in [../changes/](../changes/README.md) (C31 onwards). Its FRs and stories are then added to the feature documents it affects, in the same commit. A new feature area gets the next F number and a row below.
+- **A new requirement** starts as a change record in [../changes/](../changes/README.md) (C32 onwards). Its FRs and stories are then added to the feature documents it affects, in the same commit. A new feature area gets the next F number and a row below.
 - **Approval** of a story is recorded in two places in the same commit: remove the **Draft, not approved** tag in its feature document and mark it Approved in [BACKLOG.md](../../BACKLOG.md).
 - **Shared rules stay in the numbered pack files:** conventions and priority codes in [04 §1](../04-software-requirements-specification.md), the epic index in [05](../05-user-stories.md), non-functional requirements in [07](../07-non-functional-requirements.md), architecture, data model and API in 08 to 10. 04, 05 and 06 now list where each requirement, story and flow went.
 
@@ -13,7 +13,7 @@ Each feature area of Cowos has one document here, holding its functional require
 
 | F | Feature area | Covers | FRs | Stories | Flows |
 |---|--------------|--------|:---:|:---:|:---:|
-| [F01](F01-marketing-website.md) | Marketing website (cowos.in) | The Cowos marketing site: pages, pricing, sign-up entry, demo requests and help. | 13 | 2 | – |
+| [F01](F01-marketing-website.md) | Marketing website (cowos.scrimpifysoftware.com) | The Cowos marketing site: pages, pricing, sign-up entry, demo requests and help. | 13 | 2 | – |
 | [F02](F02-sign-up-onboarding-and-verification.md) | Sign-up, onboarding and verification | Tenant sign-up, the onboarding wizard, business details, and SSPL's review of a new tenant (with the manual verification flag). | 11 | 8 | 1, 1a |
 | [F03](F03-website-themes-and-builder.md) | Website themes, branding and builder | The five website themes, branding, sections, pages, media and the public tenant website. | 34 | 12 | – |
 | [F04](F04-publishing-and-domains.md) | Publishing and domains | Pre-publish checks, publish, versions and rollback, the Cowos address or the tenant's own domain, and the site build service. | 19 | 5 | 1b |

@@ -7,7 +7,7 @@
 
 ## Context
 
-- Until v0.6 the cowos.in pricing page showed the rate card in force: the Fixed plan fee and allowances, and one slab table per meter (server request units, server storage units, OTP SMS, other SMS, WhatsApp, email) ([SRS](../requirements/04-software-requirements-specification.md) FR-MW-013; Pricing Rule #4; design decision 28A).
+- Until v0.6 the Cowos pricing page showed the rate card in force: the Fixed plan fee and allowances, and one slab table per meter (server request units, server storage units, OTP SMS, other SMS, WhatsApp, email) ([SRS](../requirements/04-software-requirements-specification.md) FR-MW-013; Pricing Rule #4; design decision 28A).
 - The product owner does not want the marketing site or other public sites to show how the usage price is worked out ([00 §C24](../requirements/00-start-here.md)).
 - The brief asked for a transparent cost breakdown for the tenant, so a tenant must still be able to check its own bill ([original brief](../original-brief.md)).
 

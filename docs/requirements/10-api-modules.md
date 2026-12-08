@@ -6,14 +6,16 @@
 
 | Area | Prefix | Tenant from | Auth |
 |------|--------|-------------|------|
-| Public (website + booking app) | `/api/v1/public/...` | Host (`X-Cowos-Host` set by CloudFront) | Anonymous or customer token |
-| Customer account | `/api/v1/me/...` | Host | Customer token |
-| Tenant admin | `/api/v1/admin/...` | Token claim (`tid`) | Tenant user session (BFF cookie) |
-| Platform (Super Admin) | `/api/v1/platform/...` | Explicit `{tenantId}` in path | SSPL SSO session |
-| Marketing site (`cowos.in`) | `/api/v1/marketing/...` | n/a (platform data, no tenant) | Anonymous, rate-limited |
-| Webhooks | `/webhooks/{provider}/...` | Resolved from provider account | Provider signature |
+| Public (website + booking app) | `/api/v1/public/...` on the tenant's website or booking host | Host (`X-Cowos-Host` set by CloudFront) | Anonymous or customer token |
+| Customer account | `/api/v1/me/...` on the booking host | Host | Customer token |
+| Tenant admin | `/api/v1/admin/...` on `admin.cowos.scrimpifysoftware.com` | Token claim (`tid`) | Tenant user session (BFF cookie) |
+| Platform (Super Admin) | `/api/v1/platform/...` on `ops.cowos.scrimpifysoftware.com` | Explicit `{tenantId}` in path | SSPL SSO session |
+| Marketing site (`cowos.scrimpifysoftware.com`) | `/api/v1/marketing/...` | n/a (platform data, no tenant) | Anonymous, rate-limited |
+| Public API (mobile apps, partners) | `api.cowos.scrimpifysoftware.com/v1/...` | Token claim | Bearer token only; no cookies (00 §C31) |
+| Webhooks | `hooks.cowos.scrimpifysoftware.com/{provider}/...` | Resolved from provider account | Provider signature |
 | Internal (renderer) | `/internal/...` | n/a | IAM / private network only |
 
+- Web apps call `/api` on their own host (same origin: no CORS, host-only `__Host-` cookies). Test hosts take a `test.` prefix (`test.api.cowos…`, `test.hooks.cowos…`) (00 §C31, 08 §6).
 - JSON, camelCase; errors as RFC 9457 problem details; cursor pagination (`?cursor=&limit=`).
 - `Idempotency-Key` header required on POSTs that create holds, bookings, payments, refunds, invoices, sign-ups and wallet top-ups, including the SSPL billing operations in Super Admin (FR-SA-060).
 - Commercial values (plans, prices, trial and billing settings, flags) are read from configuration at run time; no endpoint hard-codes one (NFR-CFG-01). Feature flags are evaluated on the server (FR-PL-061).
@@ -73,8 +75,8 @@
 
 | Method | Endpoint | Purpose |
 |--------|----------|---------|
-| GET | `/api/v1/admin/domains` | List incl. platform domain |
-| POST | `/api/v1/admin/domains` | Add custom domain (+ booking placement) |
+| GET | `/api/v1/admin/domains` | List, including the Cowos addresses (`<slug>.sites…`, `<slug>.booking…`) |
+| POST | `/api/v1/admin/domains` | Add own domain: the website host `www.<domain>` and the booking host `booking.<domain>`, or `booking.<domain>` alone for a booking-only tenant (00 §C31) |
 | GET | `/api/v1/admin/domains/{id}/instructions` | Provider-specific DNS records |
 | POST | `/api/v1/admin/domains/{id}/check` | Check DNS now |
 | DELETE | `/api/v1/admin/domains/{id}` | Remove |
@@ -155,8 +157,8 @@
 | GET | `/api/v1/admin/payments` | Payments list |
 | POST | `/api/v1/admin/payments/offline` | Record offline payment |
 | POST | `/api/v1/admin/refunds` · GET `/admin/refunds` | Refunds |
-| POST | `/webhooks/razorpay/tenant` | Tenant-account events (payment, refund, order) |
-| POST | `/webhooks/razorpay/platform` | SSPL account events: server invoice payment links, UPI Autopay / e-mandate debits and wallet top-ups, including top-up links SSPL sends from Super Admin, which credit the wallet when paid [proposed] (Pricing Rules #5, #6, FR-SA-060) |
+| POST | `hooks.cowos…/razorpay/tenant` | Tenant-account events (payment, refund, order) |
+| POST | `hooks.cowos…/razorpay/platform` | SSPL account events: server invoice payment links, UPI Autopay / e-mandate debits and wallet top-ups, including top-up links SSPL sends from Super Admin, which credit the wallet when paid [proposed] (Pricing Rules #5, #6, FR-SA-060) |
 
 ### 2.9 Invoicing
 
@@ -204,7 +206,7 @@
 | GET/PUT | `/api/v1/admin/notification-settings` | Channel toggles per event |
 | GET/PUT | `/api/v1/admin/notification-templates/{event}/{channel}` | Email customisation |
 | GET | `/api/v1/admin/messages?bookingId=` | Delivery log |
-| POST | `/webhooks/sms/{provider}` · `/webhooks/whatsapp/{provider}` · `/webhooks/ses` | Delivery receipts, inbound STOP |
+| POST | `hooks.cowos…/sms/{provider}` · `/whatsapp/{provider}` · `/ses` | Delivery receipts, inbound STOP |
 
 ### 2.13 Staff, audit, support, reports
 
@@ -285,7 +287,7 @@ At launch SSPL operates billing from Super Admin (§2.15, FR-SA-060), and the Ow
 | POST | `/internal/renderer/jobs/{id}/complete` | Renderer callback; the API then runs the pointer switch with the state check and the `data_seq` rule (08 §8, CEO-A1, CEO-A3, R18) |
 | GET | `/healthz` · `/readyz` | Health checks |
 
-### 2.17 Marketing site (`cowos.in`)
+### 2.17 Marketing site (`cowos.scrimpifysoftware.com`)
 
 | Method | Endpoint | Purpose |
 |--------|----------|---------|

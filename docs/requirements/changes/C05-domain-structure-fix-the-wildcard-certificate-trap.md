@@ -10,6 +10,8 @@
 
 > **Amended 2026-12-08 (C29, D4 decided):** tenant sites moved to `<slug>.cowos.in` with the booking app at `/book`, and Tenant Admin and Super Admin moved to a separate admin domain, `cowosadmin.in`. The table below is the v0.1 recommendation, kept for the record.
 
+> **Amended by C31 (2026-12-08, D25):** every Cowos URL is on `scrimpifysoftware.com`: SSPL apps under `cowos.scrimpifysoftware.com`, tenant sites at `<slug>.sites.scrimpifysoftware.com` and booking at `<slug>.booking.scrimpifysoftware.com`. `cowos.in`, `cowosadmin.in` and `cowos.site` are not used. The apex-domain guidance below still applies.
+
 **Better:**
 
 | Surface | Platform domain (no custom domain) | Tenant's own domain |

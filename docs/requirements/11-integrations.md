@@ -46,7 +46,7 @@
 
 ### 2.3 Requirements and risks
 - Start the Razorpay Partner application in sprint 0; OAuth access and webhook setup per connected account need partner approval and can take weeks. Razorpay Partner live is part of the production entry gate (Pricing Rule #1).
-- Staging runs Razorpay in test mode only; the E2E suite runs on staging in test mode (R6).
+- Test runs Razorpay in test mode only; the E2E suite runs on test in test mode (R6).
 - For server invoices, confirm at build time which Razorpay API carries UPI Autopay and e-mandate debits on the SSPL account, and how the pre-debit notice is sent (Pricing Rule #5).
 - Webhooks for connected accounts: confirm in the spike whether partner-level webhooks cover connected accounts or each tenant account needs a webhook registered via API. Reconciliation jobs must cover gaps either way.
 - Tenant KYC and activation happen at Razorpay. Tenants without an activated account can publish with Enquire / Request / offline-payment modes only.
@@ -74,7 +74,7 @@
 
 ## 5. Email: Amazon SES
 
-- Sending domain `notify.cowos.in` (tenant-facing, with its own DKIM so its reputation is kept apart, 00 §C29) and `cowos.in` (platform mail), SPF, DKIM, DMARC (`p=quarantine` then `reject`), custom MAIL FROM.
+- Sending domains `notify.cowos.scrimpifysoftware.com` (email to customers on a tenant's behalf: display name is the tenant, Reply-To the tenant's email) and `mail.cowos.scrimpifysoftware.com` (email to tenants from SSPL: sign-up, invoices, alerts), each with its own SPF, DKIM, DMARC (`p=quarantine` then `reject`) and custom MAIL FROM, so neither affects the other's reputation or the company mail on `scrimpifysoftware.com` (00 §C31). Test sends from `test.mail.cowos…` and `test.notify.cowos…` and never messages real customers.
 - Configuration sets for bounce/complaint events → suppress addresses, show "email bouncing" on customer profiles.
 - Request SES production access early (sandbox by default). SES production access is part of the production entry gate (Pricing Rule #1).
 - Every email is a notification unit on the email meter, debited from the wallet at the email slab price; emails and OTPs continue down to the wallet floor (−₹500 by default, FR-SA-042) (Pricing Rules #3, #6). SES cost per message is recorded for the cost view (Pricing Rule #10).
