@@ -49,6 +49,6 @@ Why: it is the cheapest per tenant and the lightest to operate (00 §C2 table). 
 
 ## History
 
-- 2026-10-30: pack v0.1 recommends (b), hybrid-ready, over the brief's one EC2 per tenant ([HANDOFF §2](../HANDOFF.md)). D2 is still Proposed at handoff.
+- 2026-10-30: pack v0.1 recommends (b), hybrid-ready, over the brief's one EC2 per tenant ([HANDOFF §2](../archive/HANDOFF-2026-10-30.md)). D2 is still Proposed at handoff.
 - v0.2 (date not recorded): services designed as containers on ECS Fargate.
 - 2026-11-04: product owner decides (b) on one app server plus managed PostgreSQL, with tenant websites on S3 + CloudFront (Rule #11).

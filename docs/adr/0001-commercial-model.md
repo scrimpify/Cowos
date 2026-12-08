@@ -43,11 +43,11 @@ Why: SSPL sets every price, so prices may include a margin, which removes the fu
 - [00 §C1, §C2, §C19, §4](../requirements/00-start-here.md); [pack 13](../requirements/13-risks-open-questions-decisions.md) D1, R1, R29, R30, OQ1, OQ2, OQ35, OQ21
 - [Design doc](../designs/cowos-platform-v1.md): revision notes, Premises 2 and 5, Pricing and Billing Rules #2 to #7, #10, #12, "What revision 2 replaces", CEO Review 3 (R3-C1, R3-C2)
 - [BRD §7](../requirements/03-business-requirements.md); [SRS](../requirements/04-software-requirements-specification.md) FR-MW-002 to FR-MW-004, FR-PL-060 to FR-PL-062, FR-TA-175, FR-TA-176, FR-TA-182, FR-SA-020, FR-SA-021
-- [Original brief §6](../original-brief.md); [HANDOFF §2, §3](../HANDOFF.md)
+- [Original brief §6](../original-brief.md); [HANDOFF §2, §3](../archive/HANDOFF-2026-10-30.md)
 
 ## History
 
-- 2026-10-30: pack v0.1 recommends (b) flat plans + 0% commission ([HANDOFF §2](../HANDOFF.md)).
+- 2026-10-30: pack v0.1 recommends (b) flat plans + 0% commission ([HANDOFF §2](../archive/HANDOFF-2026-10-30.md)).
 - 2026-11-02: product owner chooses (a), an equal share of the production AWS bill plus messaging at cost, with a free pilot programme for the first 20 owners (Premise 5 as first written).
 - 2026-11-04: product owner revises to metered slab pricing with prices set by SSPL; the pilot programme is removed.
 - 2026-11-04: product owner revises again (revision 2): Fixed or Usage plan, switching from the next 1st.

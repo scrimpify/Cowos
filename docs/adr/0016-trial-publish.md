@@ -43,6 +43,6 @@ Option 1.
 
 ## History
 
-- 2026-10-30: recommended in pack v0.1 as the OQ5 default; D16 Proposed ([HANDOFF §3](../HANDOFF.md)).
+- 2026-10-30: recommended in pack v0.1 as the OQ5 default; D16 Proposed ([HANDOFF §3](../archive/HANDOFF-2026-10-30.md)).
 - 2026-11-04: Pricing Rule #7, approved by the product owner, includes trial publish on a platform subdomain only. D16 stays Proposed in the decision log.
 - 2026-12-08: accepted by the product owner.

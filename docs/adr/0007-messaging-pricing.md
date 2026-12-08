@@ -46,7 +46,7 @@ Still to set: the prices themselves (slab prices, OQ21; Fixed plan allowances, O
 
 ## History
 
-- 2026-10-30: D7 is in the decision log as Proposed ([HANDOFF §3](../HANDOFF.md)); the pack prices messages at cost from a prepaid wallet.
+- 2026-10-30: D7 is in the decision log as Proposed ([HANDOFF §3](../archive/HANDOFF-2026-10-30.md)); the pack prices messages at cost from a prepaid wallet.
 - 2026-11-02: the owner's first D1 decision keeps messaging at cost (Premise 5 as first written).
 - 2026-11-04: D1 revised and Pricing Rules #4 and #6 approved; the D7 recommendation is updated to slab prices with OTPs charged. Still Proposed.
 - 2026-12-08: accepted by the product owner.

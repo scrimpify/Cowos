@@ -47,5 +47,5 @@ Still needed: the product owner's approval. The recommendation does not cover:
 
 ## History
 
-- 2026-10-30: D8 and OQ3 are in the pack as Proposed and open ([HANDOFF §3](../HANDOFF.md)); the v0.1 options include a pro-rata refund of annual plans.
+- 2026-10-30: D8 and OQ3 are in the pack as Proposed and open ([HANDOFF §3](../archive/HANDOFF-2026-10-30.md)); the v0.1 options include a pro-rata refund of annual plans.
 - After 2026-11-04 (exact date not recorded): OQ3 updated for D1; the default becomes "monthly server invoices: non-refundable". Still Proposed.

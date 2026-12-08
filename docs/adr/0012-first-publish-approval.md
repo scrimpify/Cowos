@@ -44,5 +44,5 @@ Still needed: the product owner's approval. v0.6 already assumes this rule: only
 
 ## History
 
-- 2026-10-30: recommended in pack v0.1 as change C8 ([HANDOFF §2](../HANDOFF.md)); D12 Proposed.
+- 2026-10-30: recommended in pack v0.1 as change C8 ([HANDOFF §2](../archive/HANDOFF-2026-10-30.md)); D12 Proposed.
 - 2026-12-07: pack v0.6 (00 §C20) builds on the rule. Still Proposed.

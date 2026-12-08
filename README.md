@@ -3,12 +3,12 @@
 Website + booking app platform for coworking spaces, by SSPL.
 
 - Requirements: [docs/requirements](docs/requirements/README.md)
-- Picking this up? Start with the [handoff notes](docs/HANDOFF.md)
+- Picking this up? Start with the project status below and the [sprint calendar](docs/sprints/README.md)
 
 <!-- status:start -->
 ## Project status
 
-> Generated from `main` by `scripts/readme-status.mjs` on every push. Last change: 2026-12-08 (60e93a8). Don't edit this section: change [BACKLOG.md](docs/BACKLOG.md), the [sprints](docs/sprints/README.md), the [ADRs](docs/adr/README.md) or the [requirements pack](docs/requirements/README.md) instead.
+> Generated from `main` by `scripts/readme-status.mjs` on every push. Last change: 2026-12-08 (776981f). Don't edit this section: change [BACKLOG.md](docs/BACKLOG.md), the [sprints](docs/sprints/README.md), the [ADRs](docs/adr/README.md) or the [requirements pack](docs/requirements/README.md) instead.
 
 ### Where we are
 
@@ -58,6 +58,7 @@ Website + booking app platform for coworking spaces, by SSPL.
 
 **Recent changes on `main`:**
 
+- 2026-12-08 `776981f` Add the plan for every sprint, 2 to 15
 - 2026-12-08 `60e93a8` Give each sprint its own folder
 - 2026-12-08 `4106fc7` Plan the work in 2-week sprints
 - 2026-12-08 `f4d11a5` Point the sprint plan at the feature documents
@@ -67,7 +68,6 @@ Website + booking app platform for coworking spaces, by SSPL.
 - 2026-12-08 `a695a6d` Approve US-8.14 and US-8.15
 - 2026-12-08 `f1c0ab1` Approve US-1.10 and US-9.12
 - 2026-12-08 `468cf6c` Say where tenants are asked about a domain and dedicated hosting (pack v0.7, C30)
-- 2026-12-08 `3a84e4c` Dedicated hosting as a priced add-on; tenants buy their own domains (pack v0.7, C30)
 
 ### What comes next
 
