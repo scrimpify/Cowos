@@ -40,7 +40,7 @@ Every developer uses Claude Code. QA is part of every story (tests written first
 
 ## 4. Sprint plan
 
-Stories are in `05-user-stories.md`; the FRs they cite are in `04`. "New" marks stories still to write (§7) before their sprint starts.
+Stories and the FRs they cite are in the [feature documents](features/README.md); `05-user-stories.md` lists which document holds each story. "New" marks stories still to write (§7) before their sprint starts.
 
 | Week | Sprint goal (Friday demo) | User stories | Who does what |
 |------|---------------------------|--------------|---------------|
