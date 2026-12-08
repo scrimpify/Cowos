@@ -373,3 +373,26 @@ flowchart LR
     G -- Won --> H[Customer + company created<br/>monthly booking / membership<br/>deposit recorded<br/>first invoice + payment link]
     G -- Lost --> I[Lost reason captured<br/>price, location, size, competitor]
 ```
+
+## Flow 8 · Self check-in at the door (v0.7, C28)
+
+Off by default; the Owner turns it on per location and chooses a printed poster or a door screen (FR-TA-083, FR-TA-096b). The checks are the same as at the desk (FR-TA-096a).
+
+```mermaid
+flowchart TD
+    A[Customer arrives] --> B{How do they scan?}
+    B -- Opens the desk pass --> C[Check in at the door<br/>camera inside the pass]
+    B -- Phone camera --> D[Booking app check-in page<br/>for this location]
+    D --> E{Signed in?}
+    E -- No --> F[Sign in with OTP<br/>or open the pass]
+    E -- Yes --> G
+    F --> G
+    C --> G[Door code current?<br/>poster token not replaced<br/>screen code under 60 s]
+    G -- No --> R1[Refused: ask at the desk]
+    G -- Yes --> H{Booking here, confirmed,<br/>not checked in, inside window?}
+    H -- No --> R2[Red result with the reason<br/>e.g. Check-in opens at 9:50]
+    H -- Several --> I[Choose one or Check in all]
+    I --> J
+    H -- Yes --> J[Checked in<br/>method Self poster or Self door screen]
+    J --> K[Today view shows it<br/>Manager can undo with a reason]
+```

@@ -125,21 +125,23 @@
 | 61 | US-8.11 | Book for a customer | Draft | Not started |
 | 62 | US-8.2 | Front desk check-in | Approved | Not started |
 | 63 | US-8.7 | Validate a booking inside the check-in window | Approved | Not started |
-| 64 | US-8.12 | Manage customers and companies | Draft | Not started |
-| 65 | US-4.5 | Create my own promo code | Approved | Not started |
-| 66 | US-4.16 | Give a promo code to a particular customer | Draft | Not started |
-| 67 | US-6.3 | Apply a coupon | Approved | Not started |
-| 68 | US-4.12 | List my amenities | Approved | Not started |
-| 69 | US-8.9 | See my day on the dashboard | Draft | Not started |
-| 70 | US-12.1 | Customer data request | Approved | Not started |
-| 71 | US-12.2 | Tenant exports everything | Approved | Not started |
+| 64 | US-8.14 | Let customers check themselves in at the door | Draft | Not started |
+| 65 | US-8.15 | Check myself in at the door | Draft | Not started |
+| 66 | US-8.12 | Manage customers and companies | Draft | Not started |
+| 67 | US-4.5 | Create my own promo code | Approved | Not started |
+| 68 | US-4.16 | Give a promo code to a particular customer | Draft | Not started |
+| 69 | US-6.3 | Apply a coupon | Approved | Not started |
+| 70 | US-4.12 | List my amenities | Approved | Not started |
+| 71 | US-8.9 | See my day on the dashboard | Draft | Not started |
+| 72 | US-12.1 | Customer data request | Approved | Not started |
+| 73 | US-12.2 | Tenant exports everything | Approved | Not started |
 
 ## 10. Renewals (week 12)
 
 | Order | Story | Title | Approval | Status |
 |:-:|-------|-------|----------|--------|
-| 72 | US-8.5 | Renew my booking | Approved | Not started |
-| 73 | US-8.6 | Be told my booking is ending | Approved | Not started |
+| 74 | US-8.5 | Renew my booking | Approved | Not started |
+| 75 | US-8.6 | Be told my booking is ending | Approved | Not started |
 
 ## 11. SSPL billing (weeks 13–15)
 
@@ -147,30 +149,30 @@ At launch SSPL operates plans, activation, payment links and wallet top-ups from
 
 | Order | Story | Title | Approval | Status |
 |:-:|-------|-------|----------|--------|
-| 74 | US-10.7 | Edit the rate card | Approved | Not started |
-| 75 | US-10.15 | Manage the plan catalogue and the Usage plan flag | Draft | Not started |
-| 76 | US-10.16 | Edit trial and billing settings | Draft | Not started |
-| 77 | US-10.18 | Operate a tenant's plan and payments from Super Admin | Draft | Not started |
-| 78 | US-9.6 | Slab-priced server invoice | Approved | Not started |
-| 79 | US-9.3 | Restricted after non-payment | Approved | Not started |
-| 80 | US-9.4 | Suspension and data retention | Approved | Not started |
-| 81 | US-9.11 | See what needs action on my account | Draft | Not started |
-| 82 | US-10.9 | Give an early tenant a free period | Approved | Not started |
+| 76 | US-10.7 | Edit the rate card | Approved | Not started |
+| 77 | US-10.15 | Manage the plan catalogue and the Usage plan flag | Draft | Not started |
+| 78 | US-10.16 | Edit trial and billing settings | Draft | Not started |
+| 79 | US-10.18 | Operate a tenant's plan and payments from Super Admin | Draft | Not started |
+| 80 | US-9.6 | Slab-priced server invoice | Approved | Not started |
+| 81 | US-9.3 | Restricted after non-payment | Approved | Not started |
+| 82 | US-9.4 | Suspension and data retention | Approved | Not started |
+| 83 | US-9.11 | See what needs action on my account | Draft | Not started |
+| 84 | US-10.9 | Give an early tenant a free period | Approved | Not started |
 
 ## 12. Super Admin and the Cowos site (week 16)
 
 | Order | Story | Title | Approval | Status |
 |:-:|-------|-------|----------|--------|
-| 83 | US-10.11 | Find a tenant and see everything about it | Draft | Not started |
-| 84 | US-10.2 | Support access with consent | Approved | Not started |
-| 85 | US-10.3 | Suspend a fraudulent tenant | Approved | Not started |
-| 86 | US-10.12 | Run billing follow-up | Draft | Not started |
-| 87 | US-10.13 | Run the platform | Draft | Not started |
-| 88 | US-10.14 | Handle support tickets | Draft | Not started |
-| 89 | US-1.8 | Learn about Cowos before signing up | Draft | Not started |
-| 90 | US-1.9 | Try a demo site and read help | Draft | Not started |
-| 91 | US-10.5 | Triage demo requests | Approved | Not started |
-| 92 | US-10.6 | Track tenant success | Approved | Not started |
+| 85 | US-10.11 | Find a tenant and see everything about it | Draft | Not started |
+| 86 | US-10.2 | Support access with consent | Approved | Not started |
+| 87 | US-10.3 | Suspend a fraudulent tenant | Approved | Not started |
+| 88 | US-10.12 | Run billing follow-up | Draft | Not started |
+| 89 | US-10.13 | Run the platform | Draft | Not started |
+| 90 | US-10.14 | Handle support tickets | Draft | Not started |
+| 91 | US-1.8 | Learn about Cowos before signing up | Draft | Not started |
+| 92 | US-1.9 | Try a demo site and read help | Draft | Not started |
+| 93 | US-10.5 | Triage demo requests | Approved | Not started |
+| 94 | US-10.6 | Track tenant success | Approved | Not started |
 
 ## 13. Three more themes and seat photos (weeks 17–18)
 
@@ -178,9 +180,9 @@ Added in pack v0.6 (00 §C21, §C22). Themes Loft and Metro are built in week 6 
 
 | Order | Story | Title | Approval | Status |
 |:-:|-------|-------|----------|--------|
-| 93 | US-2.10 | Choose a theme made for my kind of space | Draft | Not started |
-| 94 | US-4.15 | Show each seat, cabin and room in photos | Draft | Not started |
-| 95 | US-6.9 | See the seat or cabin before I pick it | Draft | Not started |
+| 95 | US-2.10 | Choose a theme made for my kind of space | Draft | Not started |
+| 96 | US-4.15 | Show each seat, cabin and room in photos | Draft | Not started |
+| 97 | US-6.9 | See the seat or cabin before I pick it | Draft | Not started |
 
 ## After launch
 

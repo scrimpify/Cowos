@@ -33,7 +33,7 @@
 | 1 | Is the optional convenience fee (FR-TA-071) approved? The handoff note says it was never explicitly approved. | US-4.13 |
 | 2 | These stories were not in the build plan's story list, so their effort may not be in the week 23 estimate. Re-estimate, or accept the risk to the date? | All |
 | 3 | Several cover "Should" requirements (marked S). Keep them in launch scope? | US-1.9, 2.7, 4.13, 5.7, 10.14 |
-| 4 | The v0.7 drafts are not in the build plan yet, and the stories moved to Phase 2 leave it. Does v0.7 move the launch week (13 OQ59)? | US-4.16, 7.4, 9.11, 10.15 to 10.18 |
+| 4 | The v0.7 drafts are not in the build plan yet, and the stories moved to Phase 2 leave it. Does v0.7 move the launch week (13 OQ59)? | US-4.16, 7.4, 8.14, 8.15, 9.11, 10.15 to 10.18 |
 | 5 | Is a read-only Enquiries list, with email and WhatsApp to the Owner, enough without the leads pipeline at launch (13 OQ58)? | US-7.4 |
 
 ---
@@ -507,6 +507,22 @@ As an owner, I want my customers and companies in one place so that I can serve 
 As an owner, I want a change history so that I can trace a mistake.
 - **Given** a Manager changes a price, **when** I open the audit log, **then** I see who, when, the old value and the new value.
 - **Given** anyone, including SSPL support, **when** they try to edit or delete an entry, **then** they can't.
+
+**US-8.14 Let customers check themselves in at the door** (FR-TA-083, FR-TA-096b) · Added v0.7 · **Draft, not approved**
+As an owner, I want customers to check themselves in by scanning a QR at the door so that my front desk isn't a queue.
+- **Given** self check-in is off for a location, **when** a customer scans an old door QR there, **then** they see "Self check-in isn't available here · Ask at the desk" and nothing is checked in.
+- **Given** I turn self check-in on with Printed poster, **when** I download the poster, **then** it shows my logo, the location name, "Scan to check in" and a QR that opens only this location's check-in page.
+- **Given** a poster is printed, **when** I choose "Make a new poster", **then** a scan of the old poster is refused and the change is in the audit log.
+- **Given** I choose Door screen and link a tablet, **when** the screen has been open for a minute, **then** its QR has changed at least once and a photo of the first code is refused.
+- **Given** a customer checked themselves in, **when** I open Today, **then** I see "Self (poster)" or "Self (door screen)" and the time, and as a Manager I can undo it with a reason.
+
+**US-8.15 Check myself in at the door** (FR-BA-048, FR-BA-037, FR-TA-096a) · Added v0.7 · **Draft, not approved**
+As a customer, I want to scan the QR at the door so that I can go straight to my seat.
+- **Given** my booking starts at 10:00, check-in opens 10 minutes before and it is 9:55, **when** I open my pass, tap "Check in at the door" and scan the door QR, **then** I see my seat and time in green and I am checked in, without signing in.
+- **Given** it is 9:40, **when** I scan the door QR, **then** I see "Check-in opens at 9:50" and I am not checked in.
+- **Given** I scan the door QR with my phone's camera and I'm not signed in, **when** I sign in with the OTP, **then** I see my bookings at this location for today and can check in.
+- **Given** I have a desk and a meeting room here inside the window, **when** I scan, **then** I choose which to check in, or check in both.
+- **Given** I scan another space's door QR, **when** the page opens, **then** none of my bookings is checked in and I'm told the booking isn't at this location.
 
 ---
 

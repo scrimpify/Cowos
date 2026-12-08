@@ -135,6 +135,11 @@
 | POST | `/api/v1/admin/bookings/{id}/reschedule` | |
 | POST | `/api/v1/admin/bookings/{id}/check-in` · `/no-show` | Front desk |
 | POST | `/api/v1/admin/check-ins/scan` | Validate the pass QR check-in code against the scanning tenant only (R10) |
+| GET/PUT | `/api/v1/admin/locations/{id}/self-check-in` | Self check-in on or off and the door QR type; poster download; "Make a new poster" replaces the token (v0.7, FR-TA-096b) |
+| POST | `/api/v1/admin/locations/{id}/door-screens` · DELETE `/door-screens/{id}` | Link or revoke a door screen device (FR-TA-096b) |
+| GET | `/api/v1/door-screen/code` | Door screen only (device link): the current 30-second QR code for its location; no customer data (FR-TA-096b) |
+| POST | `/api/v1/admin/check-ins/{id}/undo` | Undo a self check-in with a reason; Owner or Manager; audited [proposed] |
+| POST | `/api/v1/public/self-check-in` | Body: door code, and either the pass token or the signed-in session. Runs the FR-TA-096a checks against the door code's tenant and location; returns the result or the bookings to choose from; rate-limited (v0.7, FR-BA-048) |
 | GET | `/api/v1/admin/bookings/{id}/timeline` | Event history |
 
 ### 2.8 Payments

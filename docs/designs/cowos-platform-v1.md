@@ -5933,7 +5933,7 @@ OQ50 (launch week 25), OQ51 (photo limit and storage), OQ52 (font pairs for Cour
 
 ## Revision 4: configurable plans, public pricing without units, customer promo codes, verification flag, SSPL-operated billing at launch (pack v0.7, 2026-12-08)
 
-**Status:** requested and decided by the product owner on 2026-12-08. **Not yet reviewed** (CEO, eng and design review recommended, together with Revision 3, pack 13 OQ54). The requirements are in the pack: 00 §C23 to C27, 04 (FR-SA-010a, FR-SA-020a, FR-SA-041a, FR-SA-042, FR-SA-060, FR-TA-150a, FR-TA-184, FR-MW-013), 07 (NFR-CFG-01), 12 §2, 14 §4c.
+**Status:** requested and decided by the product owner on 2026-12-08. **Not yet reviewed** (CEO, eng and design review recommended, together with Revision 3, pack 13 OQ54). The requirements are in the pack: 00 §C23 to C28, 04 (FR-SA-010a, FR-SA-020a, FR-SA-041a, FR-SA-042, FR-SA-060, FR-TA-150a, FR-TA-184, FR-MW-013), 07 (NFR-CFG-01), 12 §2, 14 §4c.
 
 **Requests (2026-12-08):**
 1. Subscriptions and plans are configurable, like the free trial and offer percentages. The Usage plan is shown only when a feature flag is on. Once the platform is built, no commercial change needs a code change.
@@ -5977,6 +5977,12 @@ The Owner, or a Manager for assigned locations, can limit a promo code to one or
 - **The Owner still gets every bill and pays online:** invoices, payment links, wallet low-balance notices and dunning reminders go by email and WhatsApp, each with a Razorpay payment link. A paid top-up link credits the wallet automatically [proposed]. Tenant Admin shows a status banner when something needs action (trial ending, wallet low, invoice past due), with the payment link and "Contact Cowos" (FR-TA-184).
 - **Enquiries at launch [proposed]:** a website contact form, an Enquire product or a tour request is sent to the Owner by email and WhatsApp (platform message, not charged) and kept as a read-only "Enquiries" list in Tenant Admin. Phase 2 turns these into leads (13 OQ58).
 - Tenant states don't change (FR-PL-062). Phase 2 returns plan, activation and payment actions to the Owner with the same rules. Risk: 13 R42.
+
+### RV4-6 Self check-in at the door (00 §C28)
+
+- Off by default, per location. The Owner chooses a **printed poster** (default; a static QR, so each check-in is marked "Self (poster)") or a **door screen** (a linked tablet or TV showing a QR that changes every 30 seconds, each code accepted for 60 seconds [proposed]) (FR-TA-083, FR-TA-096b).
+- The customer scans from the desk pass ("Check in at the door", no sign-in) or with the phone camera (check-in page, OTP sign-in if needed) (FR-BA-048). The checks are those at the desk (FR-TA-096a); customers can't override the window.
+- Today view shows the method; a Manager can undo a self check-in with a reason [proposed]. Risk: 13 R43. Hardware (turnstiles, door locks, desk scanners) is not in scope (13 OQ61).
 
 ### Revision 4: Pricing and Billing Rules amended
 

@@ -251,7 +251,9 @@ ALTER TABLE booking_allocation
 
 **BookingEvent**: booking_id, type (Created, Held, PaymentStarted, Paid, Confirmed, Rescheduled, Cancelled, RefundIssued, CheckedIn, NoShow, NotificationSent), actor (customer/staff/system/support), data (jsonb), at.
 
-**CheckIn**: booking_id, checked_in_at, method (QR, Manual, Self), by_user_id.
+**CheckIn**: booking_id, checked_in_at, method (QR, Code, Manual, SelfPoster, SelfDoorScreen; v0.7 C28), by_user_id (empty for a self check-in), check_in_point_id (for a self check-in), undone_at, undone_by, undo_reason [proposed].
+
+**CheckInPoint** (v0.7, C28) [proposed]: id, tenant_id, location_id, kind (Poster, DoorScreen), token_hash (poster) or secret for the 30-second codes (door screen), device_link_id (door screen), status (Active, Replaced, Revoked), created_by, created_at. Tenant-owned with RLS. A door token or screen code resolves to one tenant and location only; a Replaced or Revoked point is refused.
 
 **BookingPass** (desk pass link, 17A, R10): id, tenant_id, booking_id, token_hash, purpose (`pass`), expires_at (booking end), revoked_at null (set on cancel or reschedule). The link token is opaque, carries no personal data and is HMAC-bound to booking id + purpose. The pass page shows only first name + last initial, date/time, room and tenant logo.
 
