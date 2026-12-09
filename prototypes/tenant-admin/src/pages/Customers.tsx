@@ -80,7 +80,7 @@ function List() {
               <Link to={`/customers/${x.id}`} className="lrow click" key={x.id} style={{ color: 'inherit', textDecoration: 'none' }}>
                 <div className="grow"><div className="t">{x.name}</div><div className="s">{x.company ? `${x.company} · ` : ''}{x.phone}{lastVisit(x.id) ? ` · last visit ${niceDate(lastVisit(x.id)!)}` : ''}</div></div>
                 {hasActive(x.id) && <Tag kind="info">Booked</Tag>}
-                <span className="small muted">{db.bookings.filter((b) => b.customerId === x.id).length} bookings</span>
+                <span className="small muted">{db.bookings.filter((b) => b.customerId === x.id).length} {db.bookings.filter((b) => b.customerId === x.id).length === 1 ? 'booking' : 'bookings'}</span>
                 <span className="money">{inr(spent(x.id))}</span>
               </Link>
             ))}

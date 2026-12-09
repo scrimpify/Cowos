@@ -41,7 +41,7 @@ function Landing() {
           <div className="landcards">
             {products.map((p, i) => { const Ic = typeIcon(p.type); return (
               <Link key={p.id} to={`/p/${p.id}`} className="landcard">
-                <div className="lcimg"><Scene kind={sceneFor(p.type)} variant={i} /></div>
+                <div className="lcimg"><Scene kind={sceneFor(p.type)} variant={i + 1} /></div>
                 <div className="lcbody"><div className="t"><Ic size={16} /> {p.name}</div><div className="s">{fromPrice(p)}</div></div>
               </Link>
             ); })}

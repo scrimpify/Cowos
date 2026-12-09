@@ -24,7 +24,7 @@ export function Profile() {
     <>
       <Header />
       <main className="page">
-        <h1 className="big" style={{ fontSize: '2rem' }}>Profile</h1>
+        <h1 className="big">Profile</h1>
         <div className="card" style={{ padding: 16 }}><p style={{ marginTop: 0 }}>Sign in with your mobile number to see your profile, bookings and invoices at {brand.name}.</p><Link className="btn primary block" to="/signin?next=%2Fprofile">Sign in with mobile</Link></div>
         <ResetBox />
         <SupportLine />

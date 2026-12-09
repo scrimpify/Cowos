@@ -42,12 +42,13 @@ export function seatsOf(db: Db, productId: string): SeatRef[] {
 }
 
 /** Rooms or cabins (one block per label) of a product. */
-export function unitsOf(db: Db, productId: string): { label: string; floorId: string; floorName: string; cells: number }[] {
-  const seen = new Map<string, { label: string; floorId: string; floorName: string; cells: number }>();
+export interface Unit { label: string; floorId: string; floorName: string; cells: number; capacity?: number; tags: string[]; kind: 'room' | 'cabin' }
+export function unitsOf(db: Db, productId: string): Unit[] {
+  const seen = new Map<string, Unit>();
   for (const { map, cells, floor } of publishedMaps(db)) {
     for (const c of cells) {
       if ((c.kind === 'room' || c.kind === 'cabin') && c.productId === productId && c.blockId) {
-        const u = seen.get(c.blockId) ?? { label: c.blockId, floorId: map.floorId, floorName: floor?.name ?? '', cells: 0 };
+        const u = seen.get(c.blockId) ?? { label: c.blockId, floorId: map.floorId, floorName: floor?.name ?? '', cells: 0, capacity: c.capacity, tags: c.tags ?? [], kind: c.kind as 'room' | 'cabin' };
         u.cells++;
         seen.set(c.blockId, u);
       }

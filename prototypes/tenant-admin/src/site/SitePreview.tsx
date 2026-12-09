@@ -88,7 +88,8 @@ export function SitePreview({ brand, site, dark, device, products, amenities, lo
             {brand.logoImage ? <img src={brand.logoImage} alt={brand.name} style={{ height: 36 }} /> : <span style={{ width: 36, height: 36, borderRadius: radius ? Math.min(radius, 8) : 0, background: r.primary, color: r.onPrimary, display: 'grid', placeItems: 'center', fontFamily: `'${f.display}'`, fontWeight: 700, fontSize: 14 }}>{brand.logoText}</span>}
             <b style={{ fontFamily: `'${f.display}'`, fontSize: '1.1em' }}>{brand.name}</b>
             <span style={{ flex: 1 }} />
-            {!mobile && <nav style={{ display: 'flex', gap: 20, fontSize: '0.9em' }}>{sections.filter((x) => ['spaces', 'about', 'gallery', 'faq', 'contact'].includes(x.type)).map((x) => <span key={x.id}>{x.type === 'spaces' ? 'Spaces' : x.type === 'about' ? 'About' : x.type === 'gallery' ? 'Gallery' : x.type === 'faq' ? 'FAQ' : 'Contact'}</span>)}</nav>}
+            {!mobile && <nav style={{ display: 'flex', gap: 20, fontSize: '0.9em' }}>{sections.filter((x) => x.enabled !== false && ['spaces', 'about', 'gallery', 'faq', 'contact'].includes(x.type) && !c.menuHide?.[x.type]).map((x) => <span key={x.id}>{c.menuLabels?.[x.type] || ({ spaces: 'Spaces', about: 'About', gallery: 'Gallery', faq: 'FAQ', contact: 'Contact' } as Record<string, string>)[x.type]}</span>)}</nav>}
+            {!mobile && c.showPhone && c.phone && <span style={{ fontSize: '0.9em', fontWeight: 600 }}>{c.phone}</span>}
             <span style={btn('primary')}>{c.ctaLabel || theme.primaryAction}</span>
           </header>
         );

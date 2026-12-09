@@ -83,11 +83,11 @@ export function CheckoutSummary() {
         {note && <Banner kind={note.kind === 'error' ? 'bad' : 'info'}>{note.msg}</Banner>}
         <div className="cgrid"><div>
         <div className="list" style={{ marginBottom: 14 }}>
-          <div className="lrow"><span className="thumb" style={{ width: 40, height: 40 }}><CalendarDays size={20} /></span>
+          <div className="lrow">
             <div className="grow"><div className="t">{product.name}{seatText ? ` · ${seatText}` : ''}</div><div className="s">{[typeName, floorName].filter(Boolean).join(' · ') || (draft.qty > 1 ? `${draft.qty} seats` : product.type)}{draft.renewOf ? ' · renewal' : ''}</div></div></div>
-          <div className="lrow"><span className="thumb" style={{ width: 40, height: 40 }}><CalendarDays size={20} /></span>
+          <div className="lrow">
             <div className="grow"><div className="t">{longDay(draft.date)}{span.endDate ? ` to ${longDay(span.endDate)}` : ''}, {new Date((span.endDate ?? draft.date) + 'T00:00:00').getFullYear()}</div><div className="s">{span.endDate ? 'Full access' : `${span.start} – ${span.end}`}</div></div></div>
-          <div className="lrow"><span className="thumb" style={{ width: 40, height: 40 }}><Building2 size={20} /></span>
+          <div className="lrow">
             <div className="grow"><div className="t">Pay to {db.tenant.profile.legalName}</div><div className="s">GSTIN {db.tenant.gstin.value}</div></div></div>
         </div>
 

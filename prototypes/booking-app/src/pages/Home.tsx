@@ -51,56 +51,55 @@ export function Spaces() {
   return (
     <>
       <Header />
-      <main className="page flush">
-        <div className="hero photo" role="img" aria-label={`${b.name}, ${location.name}`}>
-          <Scene kind="hall" className="herobg" />
-          <p>{b.tagline}</p>
-          <button className="locpill" onClick={() => db.locations.length > 1 && setLoc(true)} aria-haspopup={db.locations.length > 1 ? 'dialog' : undefined}>
-            <MapPin size={16} /> {location.name}, {location.city} {db.locations.length > 1 && <ChevronDown size={16} />}
-          </button>
+      <main className="page wide">
+        <div className="spaceshead">
+          <div>
+            <button className="eyebrow locbtn" onClick={() => db.locations.length > 1 && setLoc(true)} aria-haspopup={db.locations.length > 1 ? 'dialog' : undefined}>
+              <MapPin size={14} /> {location.name}, {location.city} {db.locations.length > 1 && <ChevronDown size={14} />}
+            </button>
+            <h1 className="pagetitle">Book a space</h1>
+          </div>
         </div>
         {loc && <Sheet title="Choose a location" onClose={() => setLoc(false)}>{db.locations.map((l) => <button key={l.id} className="lrow" onClick={() => setLoc(false)}>{l.name}, {l.city}</button>)}</Sheet>}
+        {f && <Banner kind={f.kind === 'error' ? 'bad' : 'info'}>{f.msg}</Banner>}
 
-        <div className="inner"><div className="homegrid"><div>
-          {f && <div style={{ margin: '40px 0 0' }}><Banner kind={f.kind === 'error' ? 'bad' : 'info'}>{f.msg}</Banner></div>}
+        <div className="homegrid"><div>
           {hot && !allEnquire && (
-            <div className="today" style={f ? { marginTop: 12 } : undefined}>
-              <div className="top"><span>Today · {longDay(today)}</span><span className="tag ok">{closed ? closed : left ? `${left} seats left` : 'Sold out today'}</span></div>
-              <div className="go">
+            <div className="today">
+              <div>
+                <div className="eyebrow">Today · {longDay(today)}</div>
                 <div className="price">{inr(unitPrice(hot, hot.prices.day != null ? 'day' : 'hour'))} <small>{hot.prices.day != null ? 'day pass' : 'per hour'}{hot.gstIncluded ? '' : ' + GST'}</small></div>
-                <button className="btn primary" disabled={!!closed || left === 0} onClick={() => nav(`/p/${hot.id}`)}>Book <ChevronRight size={18} /></button>
+                <span className={`tag ${closed || left === 0 ? 'bad' : 'ok'}`}>{closed ? closed : left ? `${left} seats left` : 'Sold out today'}</span>
               </div>
+              <button className="btn primary" disabled={!!closed || left === 0} onClick={() => nav(`/p/${hot.id}`)}>Book today <ChevronRight size={18} /></button>
             </div>
           )}
-          <div>
-            <h2 className="sec">Spaces <small>{products.length} options</small></h2>
-            <div className="list">
-              {allEnquire && <Link className="lrow" to="/tour"><span className="thumb"><CalendarCheck size={26} /></span><div className="grow"><div className="t">Book a tour</div><div className="s">See the space and meet the team</div></div><ChevronRight size={20} /></Link>}
-              {[...(hot && !allEnquire ? [hot] : []), ...others].map((p, i) => {
-                return (
-                  <Link key={p.id} className="lrow" to={`/p/${p.id}`}>
-                    <span className="thumb photo"><Scene kind={sceneFor(p.type)} variant={i} /></span>
-                    <div className="grow"><div className="t">{p.name}</div><div className="s"><b style={{ color: 'var(--text)' }}>{fromPrice(p)}</b></div><div className="s" style={{ color: 'var(--ok)' }}>{sub(p)}</div></div>
-                    <ChevronRight size={20} />
-                  </Link>
-                );
-              })}
-              {!allEnquire && <Link className="lrow" to="/tour"><span className="thumb"><CalendarCheck size={26} /></span><div className="grow"><div className="t">Book a tour</div><div className="s">Not sure yet? Visit us first</div></div><ChevronRight size={20} /></Link>}
-            </div>
-
-          </div></div>
-          <aside>
-            <h2 className="sec" style={{ marginTop: 0 }}>What's here <small>{amenities.length} amenities</small></h2>
-            <div className="amen">
-              {(see ? amenities : shown).map((a) => { const Ic = ICONS[a.icon] ?? Check; return <div key={a.id}><Ic size={24} /><span>{a.name}{a.paid ? ' (paid)' : ''}</span>{a.note && see && <span className="muted">{a.note}</span>}</div>; })}
-            </div>
-            {amenities.length > shown.length && <button className="linkbtn" onClick={() => setSee(!see)}>{see ? 'Show fewer' : 'See all'}</button>}
-            <p className="small muted" style={{ marginTop: 12 }}>{location.address}, {location.city} · {location.hours}</p>
-            <a className="small" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location.address + ' ' + location.city)}`} target="_blank" rel="noreferrer">Directions</a>
-            <p className="small" style={{ marginTop: 8 }}><a href={`https://${db.tenant.domain.slug}.sites.scrimpifysoftware.com`} target="_blank" rel="noreferrer">Back to {b.name} website</a></p>
-            <SupportLine />
-          </aside>
-        </div></div>
+          <h2 className="sec">Spaces <small>{products.length} options</small></h2>
+          <div className="pcards">
+            {allEnquire && <Link className="pcard" to="/tour"><div className="pimg"><Scene kind="hall" variant={1} /></div><div className="pbody"><div className="t">Book a tour</div><div className="s">See the space and meet the team</div></div></Link>}
+            {[...(hot && !allEnquire ? [hot] : []), ...others].map((p, i) => (
+              <Link key={p.id} className="pcard" to={`/p/${p.id}`}>
+                <div className="pimg"><Scene kind={sceneFor(p.type)} variant={i} /></div>
+                <div className="pbody">
+                  <div className="t">{p.name}</div>
+                  <div className="price">{fromPrice(p)}</div>
+                  <div className="s avail">{sub(p)}</div>
+                </div>
+              </Link>
+            ))}
+            {!allEnquire && <Link className="pcard" to="/tour"><div className="pimg"><Scene kind="lounge" variant={0} /></div><div className="pbody"><div className="t">Book a tour</div><div className="s">Not sure yet? Visit us first.</div></div></Link>}
+          </div>
+        </div>
+        <aside>
+          <h2 className="sec" style={{ marginTop: 0 }}>What's here</h2>
+          <ul className="amenlist">
+            {(see ? amenities : shown).map((a) => { const Ic = ICONS[a.icon] ?? Check; return <li key={a.id}><Ic size={18} /><span>{a.name}{a.paid ? ' (paid)' : ''}{a.note && see ? <em> · {a.note}</em> : null}</span></li>; })}
+          </ul>
+          {amenities.length > shown.length && <button className="linkbtn" onClick={() => setSee(!see)}>{see ? 'Show fewer' : `All ${amenities.length} amenities`}</button>}
+          <p className="small muted" style={{ marginTop: 20 }}>{location.address}, {location.city}<br />{location.hours}</p>
+          <p className="small"><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location.address + ' ' + location.city)}`} target="_blank" rel="noreferrer">Directions</a> · <a href={`https://${db.tenant.domain.slug}.sites.scrimpifysoftware.com`} target="_blank" rel="noreferrer">{b.name} website</a></p>
+          <SupportLine />
+        </aside></div>
       </main>
       <Tabbar active="book" />
     </>

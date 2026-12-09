@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { CalendarPlus, Check, Download, MapPin, QrCode } from 'lucide-react';
 import { inr, longDay, seatsOf, useDb, type Booking, type Db } from '@cowos/proto-shared';
+import { Scene, sceneFor } from '../Scene';
 import { Bar, Header, Sheet, SupportLine, download, useBrand, useCustomer } from '../lib';
 import { groupOf, groupTotal } from '../flow';
 
@@ -49,8 +50,9 @@ export function Confirmed() {
     <>
       <Header />
       <main className="page">
-        <div className="check"><Check size={40} /></div>
-        <h1 className="big">You're booked, {customer.name.split(' ')[0]}</h1>
+        <div className="confimg"><Scene kind={sceneFor(p.type)} variant={0} /></div>
+        <div className="eyebrow okline"><Check size={14} /> Booking confirmed</div>
+        <h1 className="pagetitle">You're booked, {customer.name.split(' ')[0]}</h1>
         <p className="muted">We sent the pass to WhatsApp{customer.email ? ` and ${customer.email}` : ''}.</p>
         <div className="list" style={{ margin: '16px 0' }}>
           <div className="kv"><span>Booking</span><span className="mono">{b.ref}{bs.length > 1 ? ` +${bs.length - 1}` : ''}</span></div>
@@ -60,7 +62,7 @@ export function Confirmed() {
         </div>
         <button className="btn primary block" onClick={() => nav(`/pass/${b.ref}`)}><QrCode size={18} /> Show desk pass</button>
         <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-          <button className="btn" style={{ flex: 1 }} onClick={() => setCal(true)}><CalendarPlus size={18} /> Add to calendar</button>
+          <button className="btn" style={{ flex: 1 }} onClick={() => setCal(true)}><CalendarPlus size={18} /> Calendar</button>
           <a className="btn" style={{ flex: 1 }} href={maps} target="_blank" rel="noreferrer"><MapPin size={18} /> Directions</a>
         </div>
         {cal && <Sheet title="Add to calendar" onClose={() => setCal(false)}>

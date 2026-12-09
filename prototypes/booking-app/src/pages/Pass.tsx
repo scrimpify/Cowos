@@ -78,9 +78,9 @@ export function PassPage() {
         <h2 style={{ fontSize: '1.625rem', margin: '16px 0 4px' }}>{fn} {rest.map((x) => x[0] + '.').join(' ')}</h2>
         <div className="muted">{longDay(b.date)}{b.endDate ? ` to ${longDay(b.endDate)}` : ` · ${b.start}–${b.end}`}</div>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'center', margin: '12px 0', flexWrap: 'wrap' }}>
-          {b.seatLabel && <span className="tag" style={{ background: 'var(--dim)', color: 'var(--text)' }}>{p.type === 'Meeting room' ? 'Room' : 'Seat'} {b.seatLabel}</span>}
-          {seat && <span className="tag" style={{ background: 'var(--dim)', color: 'var(--text)' }}>{seat.floorName}</span>}
-          <span className="tag" style={{ background: 'var(--dim)', color: 'var(--text)' }}>{p.type === 'Hot desk' ? 'Day pass' : p.name}</span>
+          {b.seatLabel && <span className="metaitem">{p.type === 'Meeting room' ? 'Room' : 'Seat'} {b.seatLabel}</span>}
+          {seat && <span className="metaitem">{seat.floorName}</span>}
+          <span className="metaitem">{p.type === 'Hot desk' ? 'Day pass' : p.name}</span>
         </div>
         <p className="muted small">Show this at the front desk. Check-in opens {db.locations[0].checkInWindowMins} minutes before your start time.</p>
         {door && !done && <button className="btn primary block" onClick={() => setScan(true)}><ScanLine size={18} /> Check in at the door</button>}

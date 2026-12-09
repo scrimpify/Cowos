@@ -1,3 +1,4 @@
+import { RoomPicker } from './RoomPicker';
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Minus, Plus } from 'lucide-react';
@@ -124,13 +125,7 @@ export function PickTime() {
             <div className="chips" role="group" aria-label="Duration">
               {DURATIONS.map(([l, h]) => <button key={l} className="chip" aria-pressed={hours === h} disabled={h < (p.minHours ?? 1)} onClick={() => setHours(h)}>{l}</button>)}
             </div>
-            {units.length > 1 && (
-              <div className="card" style={{ padding: 14, margin: '16px 0', display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div style={{ flex: 1 }}><b>Any free room</b><div className="small muted">{units.map((u) => u.label).join(' or ')}, whichever is free</div></div>
-                <button className="toggle" role="switch" aria-checked={anyRoom} aria-label="Any free room" onClick={() => setAnyRoom(!anyRoom)} />
-              </div>
-            )}
-            {!anyRoom && <div className="chips" role="group" aria-label="Room" style={{ margin: '12px 0' }}>{units.map((u) => <button key={u.label} className="chip" aria-pressed={unit === u.label} onClick={() => setUnit(u.label)}>{u.label} · {u.floorName}</button>)}</div>}
+            {units.length > 1 && <RoomPicker productId={p.id} value={anyRoom ? null : unit} onChange={(u) => { if (u === null) setAnyRoom(true); else { setAnyRoom(false); setUnit(u); } }} />}
             <span className="label">Start time · {longDay(date)}</span>
             {fail ? (
               <Banner kind="bad"><b>{brand.name} couldn't load times.</b> <button className="linkbtn" onClick={() => { setFail(false); setTick(tick + 1); }}>Try again</button></Banner>

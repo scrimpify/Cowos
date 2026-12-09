@@ -53,13 +53,15 @@ function groundMap(): SeatMap {
   // pods of 3 + 3 + 2 seats with aisles between, a cabin and a meeting room on the right
   const nc = 13;
   cells = podify(cells, rows, cols, [0, 1, 2, 4, 5, 6, 8, 9], nc);
-  const place = (r: number, c: number, h: number, w: number, kind: 'cabin' | 'room', label: string, productId: string) => {
+  const place = (r: number, c: number, h: number, w: number, kind: 'cabin' | 'room', label: string, productId: string, capacity: number, tags: string[] = []) => {
     for (let dr = 0; dr < h; dr++)
       for (let dc = 0; dc < w; dc++)
-        cells[(r + dr) * nc + c + dc] = { kind, label: dr === 0 && dc === 0 ? label : undefined, productId, blockId: label, tags: [] };
+        cells[(r + dr) * nc + c + dc] = { kind, label: dr === 0 && dc === 0 ? label : undefined, productId, blockId: label, capacity, tags };
   };
-  place(0, 11, 2, 2, 'cabin', 'Cabin 1', 'p-cabin');
-  place(4, 11, 2, 2, 'room', 'Boardroom', 'p-room');
+  place(0, 11, 2, 2, 'cabin', 'Cabin 1', 'p-cabin', 4, ['window']);
+  place(2, 11, 2, 2, 'cabin', 'Cabin 2', 'p-cabin', 6, ['window', 'whiteboard']);
+  place(4, 11, 2, 2, 'room', 'Boardroom', 'p-room', 10, ['screen', 'whiteboard']);
+  place(6, 11, 2, 2, 'room', 'Huddle', 'p-room', 4, ['screen']);
   cells[7 * nc + 10] = { kind: 'entrance' };
   return {
     id: 'map-ground', floorId: 'fl-0', name: 'Ground floor · Main hall', rows, cols: nc, cells,
@@ -82,13 +84,14 @@ function firstFloorMap(): SeatMap {
   cells[0 * cols + 5].outOfService = true;
   const nc = 12;
   cells = podify(cells, rows, cols, [0, 1, 2, 3, 5, 6, 7, 8], nc);
-  const room = (r: number, c: number, label: string) => { for (let dr = 0; dr < 2; dr++) for (let dc = 0; dc < 2; dc++) cells[(r + dr) * nc + c + dc] = { kind: 'room', label: dr === 0 && dc === 0 ? label : undefined, productId: 'p-room', blockId: label, tags: [] }; };
+  const room = (r: number, c: number, label: string) => { for (let dr = 0; dr < 2; dr++) for (let dc = 0; dc < 2; dc++) cells[(r + dr) * nc + c + dc] = { kind: 'room', label: dr === 0 && dc === 0 ? label : undefined, productId: 'p-room', blockId: label, capacity: 6, tags: ['screen'] }; };
   room(0, 10, 'Neem');
+  for (let dr = 0; dr < 2; dr++) for (let dc = 0; dc < 2; dc++) cells[(2 + dr) * nc + 10 + dc] = { kind: 'cabin', label: dr === 0 && dc === 0 ? 'Cabin 3' : undefined, productId: 'p-cabin', blockId: 'Cabin 3', capacity: 4, tags: ['quiet'] };
   cells[6 * nc + 10] = { kind: 'entrance' };
   return { id: 'map-first', floorId: 'fl-1', name: '1st floor · Quiet zone', rows, cols: nc, cells, publishedAt: addDays(todayIso(), -20) + 'T10:00', publishedCells: structuredClone(cells) };
 }
 
-const BRAND0 = { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#B4472A', secondary: '#1F3A5F', accent: '#E9C46A', background: '#F5EFE6', backgroundDark: '#1E1613', fontPair: 'suite-b', logoText: 'LC', buttonShape: 'rounded' as const, mode: 'light' as const, baseFontPx: 16, headingScale: 100 };
+const BRAND0 = { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#2457D6', secondary: '#0B1B3A', accent: '#F2B134', background: '#FFFFFF', backgroundDark: '#0B1220', fontPair: 'pro-a', logoText: 'LC', buttonShape: 'rounded' as const, mode: 'light' as const, baseFontPx: 16, headingScale: 100 };
 
 export function makeSeed(): Db {
   const today = todayIso();
@@ -114,9 +117,9 @@ export function makeSeed(): Db {
 
   return {
     tenant: {
-      brand: { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#B4472A', secondary: '#1F3A5F', accent: '#E9C46A', background: '#F5EFE6', backgroundDark: '#1E1613', fontPair: 'suite-b', logoText: 'LC', buttonShape: 'rounded', mode: 'light', baseFontPx: 16, headingScale: 100 },
+      brand: { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#2457D6', secondary: '#0B1B3A', accent: '#F2B134', background: '#FFFFFF', backgroundDark: '#0B1220', fontPair: 'pro-a', logoText: 'LC', buttonShape: 'rounded', mode: 'light', baseFontPx: 16, headingScale: 100 },
       domain: { choice: 'cowos', slug: 'lakeside', ownDomain: '', status: 'Live' },
-      publishedBrand: { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#B4472A', secondary: '#1F3A5F', accent: '#E9C46A', background: '#F5EFE6', backgroundDark: '#1E1613', fontPair: 'suite-b', logoText: 'LC', buttonShape: 'rounded', mode: 'light', baseFontPx: 16, headingScale: 100 },
+      publishedBrand: { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#2457D6', secondary: '#0B1B3A', accent: '#F2B134', background: '#FFFFFF', backgroundDark: '#0B1220', fontPair: 'pro-a', logoText: 'LC', buttonShape: 'rounded', mode: 'light', baseFontPx: 16, headingScale: 100 },
       site: defaultSite(), publishedSite: defaultSite(),
       versions: [
         { id: 'v12', label: 'v12', at: addDays(today, -11) + 'T10:30', by: 'Suresh Kumar', note: 'Updated prices and hero photo', snapshot: { brand: structuredClone(BRAND0), site: defaultSite() } },

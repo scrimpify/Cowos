@@ -1,9 +1,40 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowUp, Eye, EyeOff, Laptop, Link2, Lock, Maximize2, Moon, Palette, Smartphone, Sun, Tablet, Trash2, Upload } from 'lucide-react';
 import { applyTheme, contrast, FONT_PAIRS, readImageFile, rolesFor, SECTION_META, THEMES, update, useDb, words, type Brand, type Section, type SectionStyle, type ThemeKey } from '@cowos/proto-shared';
 import { Field, Switch, Tag, useToast } from '../ui';
 import { DEVICE_W, SitePreview, type Device } from './SitePreview';
 import { BookingPreview } from './BookingPreview';
+
+/** Renders children at the device's real width and scales them down to fit the frame, so a desktop preview looks like a desktop page. */
+function Fit({ width, children }: { width: number; children: ReactNode }) {
+  const outer = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const [k, setK] = useState({ scale: 1, h: 0 });
+  useEffect(() => {
+    const calc = () => { const w = outer.current?.clientWidth ?? width; setK({ scale: Math.min(1, w / width), h: inner.current?.offsetHeight ?? 0 }); };
+    calc();
+    const ro = new ResizeObserver(calc);
+    if (outer.current) ro.observe(outer.current);
+    if (inner.current) ro.observe(inner.current);
+    return () => ro.disconnect();
+  }, [width]);
+  return <div ref={outer} style={{ width: '100%', height: k.h ? k.h * k.scale : undefined, overflow: 'hidden' }}><div ref={inner} style={{ width, transform: `scale(${k.scale})`, transformOrigin: 'top left' }}>{children}</div></div>;
+}
+
+/** Is this section filled in enough to publish? Used for the checklist. */
+function filled(s: Section): boolean {
+  const c = s.content;
+  switch (s.type) {
+    case 'hero': return !!c.h1?.trim() && !!c.sub?.trim() && !!c.image;
+    case 'about': return words(c.body ?? '') >= 10;
+    case 'gallery': return (c.images ?? []).length >= 3;
+    case 'testimonials': return (c.items ?? []).some((t: { quote: string }) => t.quote?.trim());
+    case 'faq': return (c.items ?? []).filter((q: { q: string; a: string }) => q.q?.trim() && q.a?.trim()).length >= 2;
+    case 'footer': return !!c.phone?.trim() && !!c.email?.trim();
+    case 'location': return !!c.directions?.trim();
+    default: return true;
+  }
+}
 
 export function SiteBuilder() {
   const db = useDb();
@@ -29,12 +60,15 @@ export function SiteBuilder() {
     <div className="sb">
       <aside className="sb-left" aria-label="Sections">
         <button className={`sb-row ${sel === 'design' ? 'on' : ''}`} onClick={() => setSel('design')}><Palette size={18} /><span>Design: theme, colours, fonts</span></button>
+        {(() => { const todo = site.sections.filter((x) => x.enabled && !filled(x)); const total = site.sections.filter((x) => x.enabled).length; return (
+          <div className="sb-progress"><div className="row between"><b>{total - todo.length} of {total} ready</b>{todo[0] && <button className="linkbtn" onClick={() => setSel(todo[0].id)}>Next: {SECTION_META[todo[0].type].label}</button>}</div><div className="bar"><i style={{ width: `${((total - todo.length) / Math.max(1, total)) * 100}%` }} /></div></div>
+        ); })()}
         <div className="sb-h">Sections</div>
         {site.sections.map((s, i) => {
           const m = SECTION_META[s.type];
           return (
             <div key={s.id} className={`sb-row ${sel === s.id ? 'on' : ''} ${s.enabled ? '' : 'off'}`}>
-              <button className="sb-pick" onClick={() => setSel(s.id)} onKeyDown={(e) => { if (e.altKey && e.key === 'ArrowUp') { e.preventDefault(); move(s.id, -1); } if (e.altKey && e.key === 'ArrowDown') { e.preventDefault(); move(s.id, 1); } }}>{m.locked && <Lock size={14} aria-label="Locked position" />}{m.label}</button>
+              <button className="sb-pick" onClick={() => setSel(s.id)} data-state={s.enabled ? (filled(s) ? 'done' : 'todo') : 'off'} onKeyDown={(e) => { if (e.altKey && e.key === 'ArrowUp') { e.preventDefault(); move(s.id, -1); } if (e.altKey && e.key === 'ArrowDown') { e.preventDefault(); move(s.id, 1); } }}>{m.locked && <Lock size={14} aria-label="Locked position" />}{m.label}</button>
               {!m.locked && <>
                 <button className="iconbtn sm" aria-label={`Move ${m.label} up`} disabled={i <= 1} onClick={() => move(s.id, -1)}><ArrowUp size={16} /></button>
                 <button className="iconbtn sm" aria-label={`Move ${m.label} down`} disabled={i >= site.sections.length - 2} onClick={() => move(s.id, 1)}><ArrowDown size={16} /></button>
@@ -69,7 +103,7 @@ export function SiteBuilder() {
         <div className="sb-stage">
           {view === 'Website' ? (
             <div className="sb-frame" style={{ width: DEVICE_W[device] }}>
-              <SitePreview {...previewProps} site={site} device={device} amenities={db.amenities} selectedId={sel} onSelect={setSel} />
+              <Fit width={typeof DEVICE_W[device] === 'number' ? (DEVICE_W[device] as number) : 1200}><SitePreview {...previewProps} site={site} device={device} amenities={db.amenities} selectedId={sel} onSelect={setSel} /></Fit>
             </div>
           ) : (
             <BookingPreview brand={brand} dark={dark} products={db.products} seatTypes={db.seatTypes} />
@@ -193,6 +227,9 @@ function DesignPanel() {
 
 /* ---------- right panel: one section ---------- */
 
+const sample = (id: string) => `${import.meta.env.BASE_URL}images/${id}.jpg`;
+const SAMPLES = [{ id: 'hall', alt: 'Open desks by tall windows' }, { id: 'hot-1', alt: 'Shared desks in the main hall' }, { id: 'hot-3', alt: 'Coworking floor with plants' }, { id: 'desk-1', alt: 'A dedicated desk by the window' }, { id: 'room-1', alt: 'Meeting room with a long table' }, { id: 'lounge-1', alt: 'Quiet corner with a plant' }];
+
 const Counter = ({ text, max }: { text: string; max: number }) => { const n = words(text); return <span className={`hint ${n > max ? 'err' : ''}`}>{n}/{max} words</span>; };
 
 function SectionForm({ s, setSection }: { s: Section; setSection: (id: string, fn: (s: Section) => void) => void }) {
@@ -230,7 +267,17 @@ function SectionForm({ s, setSection }: { s: Section; setSection: (id: string, f
       {s.type === 'header' && <Group title="Content">
         {text('Button label', 'ctaLabel')}
         <Field label="Button goes to"><select value={c.ctaTarget} onChange={(e) => setC({ ctaTarget: e.target.value })}>{['Book', 'Tour', 'WhatsApp', 'Call'].map((t) => <option key={t}>{t}</option>)}</select></Field>
-        <p className="hint">The menu builds itself from the sections you show.</p>
+        <div className="field"><label>Menu</label>
+          {s.type === 'header' && (['spaces', 'about', 'gallery', 'faq', 'contact'] as const).map((t) => (
+            <div key={t} className="menurow">
+              <input type="checkbox" aria-label={`Show ${SECTION_META[t].label} in the menu`} checked={!c.menuHide?.[t]} onChange={(e) => setC({ menuHide: { ...(c.menuHide ?? {}), [t]: !e.target.checked } })} />
+              <input type="text" aria-label={`Menu label for ${SECTION_META[t].label}`} value={c.menuLabels?.[t] ?? ''} placeholder={SECTION_META[t].label} onChange={(e) => setC({ menuLabels: { ...(c.menuLabels ?? {}), [t]: e.target.value } })} />
+            </div>
+          ))}
+        </div>
+        <div className="row between"><span>Show phone number</span><Switch on={!!c.showPhone} onChange={(v) => setC({ showPhone: v, phone: c.phone || db.locations[0]?.phone || '98480 10101' })} label="Show phone number" /></div>
+        {c.showPhone && text('Phone shown', 'phone')}
+        <p className="hint">The logo and name come from Design. Menu items only appear for sections you show.</p>
       </Group>}
 
       {s.type === 'hero' && <Group title="Content">
@@ -240,7 +287,7 @@ function SectionForm({ s, setSection }: { s: Section; setSection: (id: string, f
         {text('Proof line', 'proof', { hint: 'A starting price or a rating' })}
         <div className="field"><label>Photo</label>
           {c.image && <img src={c.image} alt="" style={{ width: '100%', borderRadius: 6, maxHeight: 140, objectFit: 'cover' }} />}
-          <div className="row"><button className="btn sm" onClick={() => imgRef.current?.click()}><Upload size={16} />{c.image ? 'Replace photo' : 'Upload photo'}</button>{c.image && <button className="btn sm ghost" onClick={() => setC({ image: '', imageAlt: '' })}>Remove</button>}</div>
+          <div className="row"><button className="btn sm" onClick={() => imgRef.current?.click()}><Upload size={16} />{c.image ? 'Replace photo' : 'Upload photo'}</button><button className="btn sm" onClick={() => setC({ image: sample('hall'), imageAlt: 'Open desks by tall windows' })}>Use a sample</button>{c.image && <button className="btn sm ghost" onClick={() => setC({ image: '', imageAlt: '' })}>Remove</button>}</div>
           <input ref={imgRef} type="file" accept="image/*" hidden onChange={(e) => addImages(e.target.files, 'hero')} />
         </div>
         {c.image && <Field label="Alt text (required)" error={c.imageAlt?.trim() ? undefined : 'Describe the photo'}><input type="text" value={c.imageAlt ?? ''} onChange={(e) => setC({ imageAlt: e.target.value })} /></Field>}
@@ -263,7 +310,7 @@ function SectionForm({ s, setSection }: { s: Section; setSection: (id: string, f
 
       {s.type === 'gallery' && <Group title="Content">
         {text('Heading', 'heading')}
-        <div className="row"><button className="btn sm" onClick={() => imgRef.current?.click()} disabled={(c.images ?? []).length >= 40}><Upload size={16} />Add photos</button><span className="hint">{(c.images ?? []).length}/40. The site shows the first 9.</span></div>
+        <div className="row"><button className="btn sm" onClick={() => imgRef.current?.click()} disabled={(c.images ?? []).length >= 40}><Upload size={16} />Add photos</button><button className="btn sm" onClick={() => setSection(s.id, (x) => { x.content.images = [...(x.content.images ?? []), ...SAMPLES.filter((m) => !(x.content.images ?? []).some((i: { src: string }) => i.src === sample(m.id))).map((m) => ({ src: sample(m.id), alt: m.alt }))].slice(0, 40); })}>Add samples</button><span className="hint">{(c.images ?? []).length}/40. The site shows the first 9.</span></div>
         <input ref={imgRef} type="file" accept="image/*" multiple hidden onChange={(e) => addImages(e.target.files, 'gallery')} />
         {(c.images ?? []).map((im: { src: string; alt: string }, i: number) => (
           <div key={i} className="row" style={{ marginTop: 8, alignItems: 'flex-start' }}>

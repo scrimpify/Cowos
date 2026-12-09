@@ -5,17 +5,15 @@ export const CELL_PX = 38;
 
 /** A drawn sample plan, used for PDFs (a real build converts page 1 of the PDF on the server). */
 export function samplePlan(): { image: string; aspect: number } {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700">
-<rect width="1000" height="700" fill="#fff"/>
-<rect x="40" y="40" width="920" height="620" fill="none" stroke="#111" stroke-width="16"/>
-<path d="M700 40 V250 H960" fill="none" stroke="#111" stroke-width="12"/>
-<path d="M700 420 V660 M700 420 H960" fill="none" stroke="#111" stroke-width="12"/>
-<path d="M420 660 H520" stroke="#fff" stroke-width="20"/>
-<text x="780" y="150" font-family="sans-serif" font-size="28" fill="#bbb">CABIN</text>
-<text x="770" y="550" font-family="sans-serif" font-size="28" fill="#bbb">BOARDROOM</text>
-<text x="300" y="360" font-family="sans-serif" font-size="30" fill="#aaa">OPEN WORK AREA</text>
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 494 304" width="494" height="304">
+<rect width="494" height="304" fill="#fff"/>
+<rect x="3" y="3" width="488" height="298" fill="none" stroke="#111" stroke-width="6"/>
+<path d="M414 3 V301" stroke="#111" stroke-width="5"/>
+<path d="M414 76 H491 M414 152 H491 M414 228 H491" stroke="#111" stroke-width="4"/>
+<path d="M380 301 H410" stroke="#fff" stroke-width="8"/>
+<text x="130" y="135" font-family="sans-serif" font-size="14" fill="#aaa">OPEN WORK AREA</text>
 </svg>`;
-  return { image: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), aspect: 0.7 };
+  return { image: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), aspect: 304 / 494 };
 }
 
 function loadImage(src: string): Promise<HTMLImageElement> {

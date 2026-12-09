@@ -45,6 +45,7 @@ export const FONT_PAIRS: Record<string, { label: string; display: string; body: 
   'loft-a': { label: 'Loft A · Big Shoulders + Barlow', display: 'Big Shoulders Display', body: 'Barlow' },
   'loft-b': { label: 'Loft B · Anek Latin', display: 'Anek Latin', body: 'Anek Latin' },
   'metro-a': { label: 'Metro A · Schibsted Grotesk + Hind', display: 'Schibsted Grotesk', body: 'Hind' },
+  'pro-a': { label: 'Pro · Inter', display: 'Inter', body: 'Inter' },
   'metro-b': { label: 'Metro B · Red Hat Display + Text', display: 'Red Hat Display', body: 'Red Hat Text' },
   'courtyard-a': { label: 'Courtyard A · Alegreya Sans', display: 'Alegreya Sans', body: 'Alegreya Sans' },
   'courtyard-b': { label: 'Courtyard B · Mukta', display: 'Mukta', body: 'Mukta' },

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, FileText } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { inr, shortDate, useDb } from '@cowos/proto-shared';
 import { Header, SupportLine, Tabbar, download, useCustomer } from '../lib';
 import { invoiceHtml } from './Confirmed';
@@ -18,7 +18,7 @@ export function Invoices() {
     <>
       <Header />
       <main className="page">
-        <h1 className="big" style={{ fontSize: '2rem' }}>Invoices</h1>
+        <h1 className="big">Invoices</h1>
         {!me ? <div className="card" style={{ padding: 16 }}><p style={{ marginTop: 0 }}>Sign in to see your invoices.</p><Link className="btn primary block" to="/signin?next=%2Finvoices">Sign in with mobile</Link></div> : (
           <>
             <div className="seg" role="group" aria-label="Filter" style={{ marginBottom: 14 }}>
@@ -28,7 +28,7 @@ export function Invoices() {
               <div className="list">
                 {rows.map((i) => (
                   <div key={i.id} className="lrow">
-                    <FileText size={22} style={{ flex: 'none' }} />
+                    
                     <div className="grow"><div className="mono" style={{ fontSize: '.875rem' }}>{i.number}</div><div className="s">{what(i)}</div></div>
                     <div style={{ textAlign: 'right' }}><b>{i.kind === 'Credit note' ? '−' : ''}{inr(i.amount + i.gst)}</b><div className="small muted">{i.kind}</div></div>
                     <button className="iconbtn" aria-label={`Download ${i.number}`} onClick={() => download(`${i.number.replace(/\//g, '-')}.html`, invoiceHtml(db, i, company?.name ?? me.name, company?.gstin ?? me.gstin), 'text/html')}><Download size={20} /></button>

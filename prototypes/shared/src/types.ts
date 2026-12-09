@@ -89,6 +89,7 @@ export interface Cell {
   seatTypeId?: string;
   blockId?: string; // cabins and rooms span several cells
   outOfService?: boolean;
+  capacity?: number; // rooms and cabins: people it holds
   tags?: string[];
   photos?: { name: string; alt: string }[];
 }

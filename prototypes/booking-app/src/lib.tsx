@@ -85,7 +85,7 @@ export function BrandStyle() {
   const dark = b.mode === 'dark' || (b.mode === 'auto' && sysDark);
   const r = rolesFor(b, dark);
   const fp = FONT_PAIRS[b.fontPair] ?? FONT_PAIRS['metro-a'];
-  const radius = b.buttonShape === 'pill' ? '999px' : b.buttonShape === 'square' ? '4px' : '10px';
+  const radius = b.buttonShape === 'pill' ? '999px' : b.buttonShape === 'square' ? '4px' : '12px';
   useEffect(() => {
     const fam = [...new Set([fp.display, fp.body])].map((f) => `family=${f.replace(/ /g, '+')}:wght@400;500;600;700`).join('&');
     let l = document.getElementById('brand-font') as HTMLLinkElement | null;

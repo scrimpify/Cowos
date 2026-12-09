@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Check } from 'lucide-react';
-import { addDays, closedReason, dayName, inr, longDay, todayIso, uid, update, useDb, validIndianPhone, periodsOf, quote, unitPrice } from '@cowos/proto-shared';
+import { addDays, closedReason, dayName, inr, longDay, todayIso, uid, update, useDb, validIndianPhone, periodsOf, quote, unitPrice, unitsOf } from '@cowos/proto-shared';
 import { Bar, Banner, Header, SupportLine, useBrand, useCustomer } from '../lib';
+import { RoomPicker } from './RoomPicker';
 import { fromPrice } from './Home';
 
 const TEAM = ['Just me', '2 people', '3 to 5 people', '6 to 10 people', 'More than 10'];
@@ -91,6 +92,7 @@ export function RequestToBook() {
   const [date, setDate] = useState(addDays(todayIso(), 7));
   const [months, setMonths] = useState(3);
   const [note, setNote] = useState('');
+  const [cabin, setCabin] = useState<string | null>(null);
   if (!p) return <Navigate to="/" replace />;
   if (!me) return <Navigate to={`/signin?next=${encodeURIComponent(`/p/${p.id}/request`)}`} replace />;
   const per = periodsOf(p).includes('month') ? 'month' : periodsOf(p)[0];
@@ -100,9 +102,9 @@ export function RequestToBook() {
   function send() {
     update((d) => {
       const n = d.bookings.length + 1 + 1000;
-      d.bookings.push({ id: uid('b'), ref: `CW${4200 + n}`, customerId: me!.id, productId: p!.id, date, start: '00:00', end: '23:59', endDate: addDays(date, 29 * months), period: per, amount: q.taxable * months, gst: q.gst * months, status: 'Pending', source: 'Booking app',
+      d.bookings.push({ id: uid('b'), ref: `CW${4200 + n}`, customerId: me!.id, productId: p!.id, seatLabel: cabin ?? undefined, date, start: '00:00', end: '23:59', endDate: addDays(date, 29 * months), period: per, amount: q.taxable * months, gst: q.gst * months, status: 'Pending', source: 'Booking app',
         events: [{ at: new Date().toISOString().slice(0, 16), text: `Request to book for ${months} month${months > 1 ? 's' : ''} from ${date}${note ? '. ' + note : ''}` }] });
-      d.enquiries.unshift({ id: uid('e'), kind: 'Request to book', name: me!.name, phone: me!.phone, productId: p!.id, message: `${p!.name} for ${months} month${months > 1 ? 's' : ''} from ${date}. ${note}`.trim(), status: 'New', createdAt: new Date().toISOString().slice(0, 16) });
+      d.enquiries.unshift({ id: uid('e'), kind: 'Request to book', name: me!.name, phone: me!.phone, productId: p!.id, message: `${p!.name}${cabin ? ` (${cabin})` : ''} for ${months} month${months > 1 ? 's' : ''} from ${date}. ${note}`.trim(), status: 'New', createdAt: new Date().toISOString().slice(0, 16) });
     });
     nav('/bookings');
   }
@@ -112,6 +114,7 @@ export function RequestToBook() {
       <main className="page">
         <Banner>This one needs {db.tenant.brand.name}'s approval. Nothing is charged now. After approval you get a payment link here and on WhatsApp.</Banner>
         <div className="small muted">{fromPrice(p)} · {inr(unitPrice(p, per))} a month</div>
+        {unitsOf(db, p.id).length > 0 && <RoomPicker productId={p.id} value={cabin} onChange={setCabin} anyLabel="Any cabin" noun={p.type === 'Private cabin' ? 'cabin' : 'room'} />}
         <label className="label" htmlFor="rd">Start date</label><input id="rd" type="date" min={todayIso()} value={date} onChange={(e) => setDate(e.target.value)} />
         {closed && <div className="err">{closed}. Pick another day.</div>}
         <label className="label" htmlFor="rm">For how many months?</label><select id="rm" value={months} onChange={(e) => setMonths(Number(e.target.value))}>{[1, 2, 3, 6, 12].map((m) => <option key={m} value={m}>{m} month{m > 1 ? 's' : ''}</option>)}</select>
