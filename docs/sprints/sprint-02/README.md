@@ -6,6 +6,15 @@
 
 Prototypes: tenant website themes, marketing site and Super Admin; owner signs off all prototypes.
 
+## How the prototypes are made [assumed; owner to confirm at planning]
+
+Same as [Sprint 1](../sprint-01/README.md): working sites, not screens (product owner, 2026-12-09). Each prototype behaves like the real site, with every launch feature working against mock data.
+
+- React + TypeScript web apps with no real backend, one folder per app under `prototypes/`, following [DESIGN.md](../../../DESIGN.md).
+- They use the same mock data layer as the Sprint 1 prototypes, so the tenant website shows the space, products, seat photos and branding set in Tenant Admin, and "Book now" opens the working booking app. A rebrand in Tenant Admin changes the website in all five themes.
+- The marketing site's sign-up start leads into the working onboarding wizard. Super Admin shows the tenants, plans and billing created by the mock data, and its actions (verify a tenant, issue an offer code, raise an invoice) change what Tenant Admin shows.
+- Payment, OTP, email, SMS and QR scanning stay simulated.
+
 ## Committed
 
 | Item | What | Features | Who | Status |
