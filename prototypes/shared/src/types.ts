@@ -123,6 +123,7 @@ export interface Product {
   gstRate: number;
   policyId: string;
   minHours?: number;
+  addOns?: { id: string; name: string; price: number; per: string }[]; // FR-BA-011
 }
 
 export interface CancellationPolicy {
@@ -157,6 +158,17 @@ export interface Booking {
   source: 'Booking app' | 'Walk-in' | 'Phone';
   promo?: string;
   events: { at: string; text: string }[];
+  // Added for the booking app prototype
+  endDate?: string; // week and month bookings run from `date` to here
+  period?: 'hour' | 'halfDay' | 'day' | 'week' | 'month';
+  holdUntil?: number; // epoch ms; while in the future an 'Awaiting payment' booking holds its slot (FR-BA-017)
+  payState?: 'processing' | 'slow';
+  renewOf?: string;
+  payMethod?: string;
+  billTo?: string; // company id when billed to a company (FR-BA-023)
+  addOns?: { name: string; price: number }[];
+  checkedInAt?: string;
+  group?: string; // bookings paid together (several seats)
 }
 
 export interface Customer {
@@ -169,6 +181,7 @@ export interface Customer {
   notes: string;
   companyId?: string; // FR-TA-111: bookings by members can bill to the company
   consent: { marketing: boolean; whatsapp: boolean; at: string; via: string }; // FR-TA-110 consent record
+  gstin?: string; billingAddress?: string; emailReceipts?: boolean; // FR-BA-004 profile
   erased?: boolean; // DPDP erase: personal details removed, tax invoices kept (FR-TA-116)
 }
 
@@ -219,6 +232,10 @@ export interface PromoCode {
   usedCount: number;
   maxUses?: number;
   active: boolean;
+  public?: boolean; // shown on the product page (FR-BA-016)
+  productIds?: string[]; // blank = every product
+  minHours?: number;
+  note?: string;
 }
 
 export interface Enquiry {

@@ -1,14 +1,14 @@
 :root {
   color-scheme: light;
-  --ground:#F1F3F1; --surface:#FFFFFF; --sunken:#E8EBE8; --text:#1A1D1F; --muted:#586068;
-  --border:#D5DAD6; --border-strong:#8E9692; --ink:#1A1D1F;
-  --accent:#F2C230; --on-accent:#1A1D1F;
-  --success:#17703F; --success-tint:#E3F2E8; --warning:#8F5600; --warning-tint:#FFF1D6;
-  --error:#B3261E; --error-tint:#FBE6E4; --info:#1F5A99; --info-tint:#E4EEF9; --link:#1F5A99;
-  --seat-free:#4A545E; --seat-picked:#1A1D1F; --seat-booked:#858C93; --partition:#1A1D1F;
-  --primary:#1A1D1F; --on-primary:#FFFFFF; --primary-tint:#E8EBE8;
-  --font-ui:'Public Sans',system-ui,sans-serif; --font-display:'Archivo',system-ui,sans-serif; --font-mono:'JetBrains Mono',ui-monospace,monospace;
-  --shadow:0 8px 24px rgba(26,29,31,.14);
+  --ground:#F5EFE6; --surface:#FFFDF9; --sunken:#EDE4D7; --text:#2A1F1A; --muted:#6E6058;
+  --border:#E3D8CB; --border-strong:#B8A99B; --ink:#2A1F1A;
+  --accent:#E9C46A; --on-accent:#2A1F1A;
+  --success:#2F6B3A; --success-tint:#E3EDDF; --warning:#8A5A0B; --warning-tint:#FBEFC9;
+  --error:#A8261B; --error-tint:#F7DDD9; --info:#2B5C8A; --info-tint:#DCE8F3; --link:#9A3A20;
+  --seat-free:#2A1F1A; --seat-picked:#2A1F1A; --seat-booked:#B8A99B; --partition:#2A1F1A;
+  --primary:#B4472A; --on-primary:#FFFFFF; --primary-tint:#F3DCD3;
+  --font-ui:'Instrument Sans',system-ui,sans-serif; --font-display:'Fraunces','Georgia',serif; --font-mono:'IBM Plex Mono',ui-monospace,monospace;
+  --shadow:0 8px 24px rgba(42,31,26,.14);
 }
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
@@ -279,9 +279,14 @@ a.ev:hover { filter:brightness(1.25); }
 .btn.block { width:100%; justify-content:center; } .or { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:.8125rem; margin:16px 0; } .or::before, .or::after { content:''; flex:1; height:1px; background:var(--border); }
 .demo { margin-top:20px; border-top:1px solid var(--border); padding-top:12px; } .demo summary { cursor:pointer; color:var(--muted); font-size:.8125rem; }
 
-/* Plaster and Ink: DESIGN.md direction A. Archivo headings, square-ish controls, ink sidebar on plaster */
-h1, h2, h3, .pagehead h1, .stat .v, .signin h1, .brandmark { font-family:var(--font-display); font-weight:700; letter-spacing:-.01em; }
-.signin { background:var(--ground); }
-.nav a.active { background:var(--primary); color:var(--on-primary); }
+/* Terracotta Editorial: serif display, paper ground, soft cards, tinted sidebar */
+h1, h2, h3, .pagehead h1, .stat .v, .signin h1 { font-family:var(--font-display); font-weight:600; letter-spacing:-.01em; font-variation-settings:'opsz' 72; }
+.signin { background:radial-gradient(900px 500px at 70% -10%, #F3DCD3 0%, transparent 60%), var(--ground); }
+.nav { background:var(--sunken); border-right:1px solid var(--border); }
+.card, .panel, .stat, .list, .signin-card { box-shadow:0 1px 0 rgba(42,31,26,.03); }
+.btn.primary:hover { filter:brightness(.92); }
+.nav a.active { background:var(--surface); color:var(--primary); box-shadow:0 1px 2px rgba(42,31,26,.08); }
+.nav a.active::before { display:none; }
 .nav .count { background:var(--accent); color:var(--on-accent); }
 .bottomnav a.active { color:var(--primary); }
+.tag, .ev, .btn { font-weight:600; }

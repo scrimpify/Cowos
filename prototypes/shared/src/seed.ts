@@ -27,9 +27,19 @@ export function blankCells(rows: number, cols: number): Cell[] {
   return Array.from({ length: rows * cols }, empty);
 }
 
+/** Spread a plain grid into pods: map[c] is the new column of old column c; the other columns become aisle. */
+function podify(cells: Cell[], rows: number, cols: number, map: number[], newCols: number): Cell[] {
+  const out: Cell[] = Array.from({ length: rows * newCols }, empty);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) out[r * newCols + map[c]] = cells[r * cols + c];
+    for (let c = 0; c < newCols; c++) if (out[r * newCols + c].kind === 'empty' && cells[r * cols].kind === 'aisle') out[r * newCols + c] = { kind: 'aisle' };
+  }
+  return out;
+}
+
 function groundMap(): SeatMap {
-  const rows = 8, cols = 10;
-  const cells = rowsOfDesks(rows, cols, 'p-hot');
+  const rows = 8, cols = 8;
+  let cells = rowsOfDesks(rows, cols, 'p-hot');
   // a few cubicles and partition desks in the last desk row
   for (let c = 0; c < 4; c++) {
     const i = 7 * cols + c; // row index 7
@@ -39,23 +49,46 @@ function groundMap(): SeatMap {
     const i = 7 * cols + c;
     if (cells[i].kind === 'desk') cells[i].seatTypeId = 'st-partition';
   }
-  // cabin 2x2 at the right edge of rows 0-1, meeting room 2x2 at rows 4-5
+  cells[0].tags = ['window', 'power'];
+  // pods of 3 + 3 + 2 seats with aisles between, a cabin and a meeting room on the right
+  const nc = 13;
+  cells = podify(cells, rows, cols, [0, 1, 2, 4, 5, 6, 8, 9], nc);
   const place = (r: number, c: number, h: number, w: number, kind: 'cabin' | 'room', label: string, productId: string) => {
     for (let dr = 0; dr < h; dr++)
       for (let dc = 0; dc < w; dc++)
-        cells[(r + dr) * cols + c + dc] = { kind, label: dr === 0 && dc === 0 ? label : undefined, productId, blockId: label, tags: [] };
+        cells[(r + dr) * nc + c + dc] = { kind, label: dr === 0 && dc === 0 ? label : undefined, productId, blockId: label, tags: [] };
   };
-  place(0, 8, 2, 2, 'cabin', 'Cabin 1', 'p-cabin');
-  place(4, 8, 2, 2, 'room', 'Boardroom', 'p-room');
-  cells[7 * cols + 9] = { kind: 'entrance' };
-  cells[0 * cols + 0].tags = ['window', 'power'];
+  place(0, 11, 2, 2, 'cabin', 'Cabin 1', 'p-cabin');
+  place(4, 11, 2, 2, 'room', 'Boardroom', 'p-room');
+  cells[7 * nc + 10] = { kind: 'entrance' };
   return {
-    id: 'map-ground', floorId: 'fl-0', name: 'Ground floor · Main hall', rows, cols, cells,
+    id: 'map-ground', floorId: 'fl-0', name: 'Ground floor · Main hall', rows, cols: nc, cells,
     publishedAt: addDays(todayIso(), -20) + 'T10:00', publishedCells: structuredClone(cells),
   };
 }
 
-const BRAND0 = { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#0F6E5A', secondary: '#1F3A5F', accent: '#F2C230', background: '#F7F5EF', backgroundDark: '#121A18', fontPair: 'metro-a', logoText: 'LC', buttonShape: 'rounded' as const, mode: 'light' as const, baseFontPx: 16, headingScale: 100 };
+function firstFloorMap(): SeatMap {
+  const rows = 8, cols = 8;
+  let cells: Cell[] = Array.from({ length: rows * cols }, empty);
+  const types = ['st-open', 'st-partition', 'st-cubicle'];
+  // rows M..O: hot desks, one seat type per row; row 3: aisle; rows P..Q: dedicated desks
+  const put = (r: number, letter: string, productId: string, typeFor: (r: number) => string, cols2: number) => {
+    for (let c = 0; c < cols2; c++) cells[r * cols + c] = { kind: 'desk', label: letter + (c + 1), productId, seatTypeId: typeFor(r), tags: [] };
+  };
+  put(0, 'M', 'p-hot', () => types[0], 8); put(1, 'N', 'p-hot', () => types[1], 8); put(2, 'O', 'p-hot', () => types[2], 8);
+  for (let c = 0; c < cols; c++) cells[3 * cols + c] = { kind: 'aisle' };
+  put(4, 'P', 'p-ded', () => types[1], 8); put(5, 'Q', 'p-ded', () => types[1], 8);
+  cells[0].tags = ['window', 'power'];
+  cells[0 * cols + 5].outOfService = true;
+  const nc = 12;
+  cells = podify(cells, rows, cols, [0, 1, 2, 3, 5, 6, 7, 8], nc);
+  const room = (r: number, c: number, label: string) => { for (let dr = 0; dr < 2; dr++) for (let dc = 0; dc < 2; dc++) cells[(r + dr) * nc + c + dc] = { kind: 'room', label: dr === 0 && dc === 0 ? label : undefined, productId: 'p-room', blockId: label, tags: [] }; };
+  room(0, 10, 'Neem');
+  cells[6 * nc + 10] = { kind: 'entrance' };
+  return { id: 'map-first', floorId: 'fl-1', name: '1st floor · Quiet zone', rows, cols: nc, cells, publishedAt: addDays(todayIso(), -20) + 'T10:00', publishedCells: structuredClone(cells) };
+}
+
+const BRAND0 = { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#B4472A', secondary: '#1F3A5F', accent: '#E9C46A', background: '#F5EFE6', backgroundDark: '#1E1613', fontPair: 'suite-b', logoText: 'LC', buttonShape: 'rounded' as const, mode: 'light' as const, baseFontPx: 16, headingScale: 100 };
 
 export function makeSeed(): Db {
   const today = todayIso();
@@ -68,7 +101,7 @@ export function makeSeed(): Db {
     ['c6', 'Imran Shaikh', '99080 66120', 'imran@shaikh.dev', ''],
   ].map(([id, name, phone, email, company], i) => ({
     id, name, phone, email, company: company || undefined, joined: addDays(today, -90 + i * 11), notes: '',
-    companyId: company ? 'co-' + id : undefined,
+    companyId: company ? 'co-' + id : undefined, emailReceipts: true,
     consent: { marketing: i % 2 === 0, whatsapp: true, at: addDays(today, -90 + i * 11), via: 'Booking app' },
   }));
 
@@ -81,9 +114,9 @@ export function makeSeed(): Db {
 
   return {
     tenant: {
-      brand: { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#0F6E5A', secondary: '#1F3A5F', accent: '#F2C230', background: '#F7F5EF', backgroundDark: '#121A18', fontPair: 'metro-a', logoText: 'LC', buttonShape: 'rounded', mode: 'light', baseFontPx: 16, headingScale: 100 },
+      brand: { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#B4472A', secondary: '#1F3A5F', accent: '#E9C46A', background: '#F5EFE6', backgroundDark: '#1E1613', fontPair: 'suite-b', logoText: 'LC', buttonShape: 'rounded', mode: 'light', baseFontPx: 16, headingScale: 100 },
       domain: { choice: 'cowos', slug: 'lakeside', ownDomain: '', status: 'Live' },
-      publishedBrand: { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#0F6E5A', secondary: '#1F3A5F', accent: '#F2C230', background: '#F7F5EF', backgroundDark: '#121A18', fontPair: 'metro-a', logoText: 'LC', buttonShape: 'rounded', mode: 'light', baseFontPx: 16, headingScale: 100 },
+      publishedBrand: { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#B4472A', secondary: '#1F3A5F', accent: '#E9C46A', background: '#F5EFE6', backgroundDark: '#1E1613', fontPair: 'suite-b', logoText: 'LC', buttonShape: 'rounded', mode: 'light', baseFontPx: 16, headingScale: 100 },
       site: defaultSite(), publishedSite: defaultSite(),
       versions: [
         { id: 'v12', label: 'v12', at: addDays(today, -11) + 'T10:30', by: 'Suresh Kumar', note: 'Updated prices and hero photo', snapshot: { brand: structuredClone(BRAND0), site: defaultSite() } },
@@ -110,14 +143,17 @@ export function makeSeed(): Db {
       { id: 'st-partition', name: 'Partition desk', colour: '#C9892B', partition: 2, description: 'Panels on two sides' },
       { id: 'st-cubicle', name: 'Cubicle', colour: '#8A5CC9', partition: 3, description: 'Three-sided, most privacy' },
     ],
-    maps: [groundMap()],
+    maps: [groundMap(), firstFloorMap()],
     products: [
       { id: 'p-hot', locationId: 'loc-1', name: 'Hot desk day pass', type: 'Hot desk', description: 'Any free desk, by the day', mode: 'Instant', visibility: 'Public', seatChoice: 'Optional', capacity: 0,
         prices: { day: 400, week: 1800, month: 6000 }, typePrices: { 'st-partition': { day: 500, month: 7500 }, 'st-cubicle': { day: 650, month: 9500 } }, gstIncluded: false, gstRate: 18, policyId: 'pol-1' },
+      { id: 'p-ded', locationId: 'loc-1', name: 'Dedicated desk', type: 'Dedicated desk', description: 'Your own desk, lockable drawer, 24x7 access on the 1st floor', mode: 'Instant', visibility: 'Public', seatChoice: 'Required', capacity: 0,
+        prices: { month: 7500 }, typePrices: { 'st-partition': { month: 7500 } }, gstIncluded: false, gstRate: 18, policyId: 'pol-2' },
       { id: 'p-cabin', locationId: 'loc-1', name: 'Private cabins', type: 'Private cabin', description: '4-seat lockable cabins, monthly', mode: 'Request', visibility: 'Public', seatChoice: 'Off', capacity: 1,
         prices: { month: 38000 }, typePrices: {}, gstIncluded: false, gstRate: 18, policyId: 'pol-2' },
       { id: 'p-room', locationId: 'loc-1', name: 'Meeting rooms', type: 'Meeting room', description: 'Boardroom for 10, huddle for 4', mode: 'Instant', visibility: 'Public', seatChoice: 'Off', capacity: 1,
-        prices: { hour: 600 }, typePrices: {}, gstIncluded: false, gstRate: 18, policyId: 'pol-1', minHours: 1 },
+        prices: { hour: 600 }, typePrices: {}, gstIncluded: false, gstRate: 18, policyId: 'pol-1', minHours: 1,
+        addOns: [{ id: 'ao-lunch', name: 'Lunch for the room', price: 180, per: 'per person' }, { id: 'ao-proj', name: 'Projector', price: 200, per: 'per booking' }] },
       { id: 'p-virtual', locationId: 'loc-1', name: 'Virtual office', type: 'Virtual office', description: 'Registered address and mail handling', mode: 'Enquire', visibility: 'Public', seatChoice: 'Off', capacity: 50,
         prices: { month: 1500 }, typePrices: {}, gstIncluded: false, gstRate: 18, policyId: 'pol-2' },
     ],
@@ -142,9 +178,14 @@ export function makeSeed(): Db {
       mk(7, 'c6', 'p-hot', 'C5', -1, '09:00', '18:00', 400, 'Completed'),
       mk(8, 'c2', 'p-hot', 'A4', -3, '09:00', '18:00', 400, 'Cancelled'),
       mk(9, 'c3', 'p-cabin', 'Cabin 1', 0, '00:00', '23:59', 38000, 'Pending'),
+      { ...mk(10, 'c1', 'p-ded', 'P2', -27, '00:00', '23:59', 7500, 'Confirmed'), endDate: addDays(today, 2), period: 'month' as const },
+      mk(11, 'c1', 'p-room', 'Neem', 4, '10:00', '12:00', 1200, 'Confirmed'),
+      mk(12, 'c1', 'p-room', 'Boardroom', -9, '10:00', '12:00', 1200, 'Completed'),
+      mk(13, 'c1', 'p-room', 'Neem', -6, '15:00', '16:00', 600, 'Cancelled'),
     ],
     promos: [
-      { id: 'pr1', code: 'WELCOME10', kind: 'percent', value: 10, validTill: addDays(today, 60), usedCount: 7, active: true },
+      { id: 'pr1', code: 'WELCOME10', kind: 'percent', value: 10, validTill: addDays(today, 60), usedCount: 7, active: true, public: true, productIds: ['p-hot', 'p-ded'], note: '10% off your first day pass or desk' },
+      { id: 'pr3', code: 'MONSOON10', kind: 'percent', value: 10, validTill: addDays(today, 22), usedCount: 3, active: true, public: true, productIds: ['p-room'], minHours: 3, note: '10% off rooms booked for 3 hours or more' },
       { id: 'pr2', code: 'ANANYA500', kind: 'flat', value: 500, forCustomerId: 'c1', validTill: addDays(today, 30), usedCount: 0, maxUses: 1, active: true },
     ],
     enquiries: [
@@ -155,6 +196,10 @@ export function makeSeed(): Db {
     invoices: [
       { id: 'i1', number: 'LC/26-27/0101', bookingId: 'b7', customerId: 'c6', date: addDays(today, -1), amount: 400, gst: 72, paid: true, kind: 'Invoice' },
       { id: 'i2', number: 'LC/26-27/0102', bookingId: 'b1', customerId: 'c1', date: today, amount: 400, gst: 72, paid: true, kind: 'Invoice' },
+      { id: 'i4', number: 'LC/26-27/0071', bookingId: 'b10', customerId: 'c1', date: addDays(today, -27), amount: 7500, gst: 1350, paid: true, kind: 'Invoice' },
+      { id: 'i5', number: 'LC/26-27/0088', bookingId: 'b12', customerId: 'c1', date: addDays(today, -9), amount: 1200, gst: 216, paid: true, kind: 'Invoice' },
+      { id: 'i6', number: 'LC/26-27/0092', bookingId: 'b13', customerId: 'c1', date: addDays(today, -7), amount: 600, gst: 108, paid: true, kind: 'Invoice' },
+      { id: 'i7', number: 'LC/26-27/CN-0009', bookingId: 'b13', customerId: 'c1', date: addDays(today, -6), amount: 600, gst: 108, paid: true, kind: 'Credit note' },
       { id: 'i3', number: 'LC/26-27/CN-0007', bookingId: 'b8', customerId: 'c2', date: addDays(today, -3), amount: 400, gst: 72, paid: true, kind: 'Credit note' },
     ],
     staff: [

@@ -7,3 +7,4 @@ export * from './plan';
 export * from './site';
 export * from './billing';
 export * from './gstin';
+export * from './booking';

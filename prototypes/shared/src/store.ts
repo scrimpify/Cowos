@@ -5,7 +5,7 @@ import { makeSeed } from './seed';
 // One mock database shared by every prototype app on the same browser origin.
 // Apps run on different ports in development, so each keeps its own copy until
 // they are served together; the key is the same so a combined host shares it.
-const KEY = 'cowos-proto-db-v7';
+const KEY = 'cowos-proto-db-v10';
 
 let db: Db = load();
 const listeners = new Set<() => void>();
