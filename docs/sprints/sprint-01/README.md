@@ -8,7 +8,10 @@ The product owner can click through a prototype of the Tenant Admin and of the c
 
 ## How the prototypes are made [assumed; owner to confirm at planning]
 
-- Clickable HTML prototypes with sample data, no backend, one folder per app under `prototypes/` in this repo, following [DESIGN.md](../../../DESIGN.md).
+- **Working sites, not screens (product owner, 2026-12-09):** each prototype behaves like the real site, with every launch feature working against mock data. Nothing is a picture or a dead link: forms validate, lists filter and sort, wizards complete, and what you do in one place shows up where it should.
+- Built as React + TypeScript web apps (the fixed stack) with no real backend. A mock data layer sits where the API will be, seeded with one realistic coworking space and kept in the browser (localStorage), with a "Reset demo data" button. Payment, OTP, email, SMS and QR scanning are simulated.
+- The Tenant Admin and booking app prototypes share the same mock data, so a seat map built in Tenant Admin is the one customers pick from, and a booking made in the booking app appears in Today and the bookings calendar.
+- One folder per app under `prototypes/` in this repo, following [DESIGN.md](../../../DESIGN.md).
 - The screens are designed from scratch from the feature documents and DESIGN.md: the `docs/design-samples/` folders are empty and have no screens to start from.
 - Each screen names the feature document it shows, so review comments can be traced to requirements.
 
