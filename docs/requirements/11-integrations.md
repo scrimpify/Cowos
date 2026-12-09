@@ -1,6 +1,6 @@
 # 11 · Integrations
 
-> Cowos requirements pack · v0.5 draft · Every external provider sits behind an internal interface (`IPaymentGateway`, `ISmsSender`, `IWhatsAppSender`, `IEmailSender`, `IGstVerifier`, `IGeoService`) so it can be swapped without touching domain code.
+> Cowos requirements pack · v0.7 draft · Every external provider sits behind an internal interface (`IPaymentGateway`, `ISmsSender`, `IWhatsAppSender`, `IEmailSender`, `IGstVerifier`, `IGeoService`) so it can be swapped without touching domain code.
 
 ## 1. Summary
 
@@ -18,6 +18,7 @@
 | GSTIN verification | Validate tenant/customer GSTIN | Local format + checksum (P1); online legal-name lookup via a GST Suvidha Provider (GSP) or KYC API vendor (onboarding lookup, CEO-S2) | Manual check by reviewer | P1 |
 | Calendar | Add booking to customer calendar | `.ics` + Google Calendar link | Google/Outlook API push (P3) | P1 / P3 |
 | Analytics (tenant) | Tenant's own tracking | GA4, GTM, Meta Pixel by ID | — | P1 |
+| Application logs | Structured logs from the API, worker and renderer | Seq (Datalust), self-hosted on the app server (D17) | CloudWatch Logs Insights over the archive | P1 |
 | Error monitoring | Frontend + backend errors | Sentry | CloudWatch RUM | P1 |
 | Help desk | Tenant support tickets | Freshdesk or Zoho Desk | Built-in simple tickets | P1 |
 | Malware scan | Uploaded files | ClamAV in worker, or a managed S3 malware scanning service | — | P1 |
@@ -31,7 +32,7 @@
 ### 2.1 Model (see 00 §C4)
 - **Tenant bookings:** Cowos registers as a Razorpay Technology Partner. Tenants connect their own Razorpay account through OAuth. Cowos creates orders and refunds on the tenant's account with a scoped access token. Settlement goes to the tenant's bank. SSPL never holds funds and takes no commission.
 - **Fallback:** tenant enters key ID + secret; encrypted with a dedicated KMS key.
-- **Server invoices and wallet top-ups:** SSPL's own Razorpay account. SSPL charges no subscription, plan fee or commission, so Razorpay Subscriptions are not used for platform billing (D1). Each monthly ServerInvoice (issued on the 1st for the previous month, due in 10 days) is paid by a Razorpay payment link, or by an optional UPI Autopay or e-mandate (eNACH) the tenant sets up, with a ₹5,000 per-tenant maximum and the RBI pre-debit notice before each debit (Pricing Rule #5). Wallet top-ups are paid through Razorpay on the same account (Pricing Rule #6). A tenant becomes Active when it adds a payment method (Pricing Rule #7).
+- **Server invoices and wallet top-ups:** SSPL's own Razorpay account. SSPL charges no subscription, plan fee or commission, so Razorpay Subscriptions are not used for platform billing (D1). Each monthly ServerInvoice (issued on the 1st for the previous month, due in 10 days) is paid by a Razorpay payment link, or by an optional UPI Autopay or e-mandate (eNACH) the tenant sets up, with a ₹5,000 per-tenant maximum and the RBI pre-debit notice before each debit (Pricing Rule #5). Wallet top-ups are paid through Razorpay on the same account (Pricing Rule #6). At launch SSPL operates billing from Super Admin (D22, FR-SA-060): it activates the tenant once a plan is agreed and records how it pays. Every server invoice, wallet low-balance notice and dunning reminder goes to the Owner by email and WhatsApp with a Razorpay payment link, and SSPL can send a wallet top-up payment link from Super Admin. A paid top-up link credits the wallet automatically through the platform webhook [proposed]. From Phase 2 the Owner adds a payment method and tops up in Tenant Admin (Pricing Rule #7).
 
 ### 2.2 Flows used
 | Flow | Razorpay feature |
@@ -40,12 +41,12 @@
 | Request-to-Book payment, staff "send payment link", membership renewals | Payment Links API (on tenant account) |
 | Refunds | Refunds API (normal speed; instant refunds optional, at tenant's cost) |
 | Reconciliation | Payments/Settlements fetch APIs |
-| Server invoice payment and wallet top-up (SSPL account) | Payment Links API; UPI Autopay / e-mandate debits against a mandate the tenant set up (not Subscriptions) |
+| Server invoice payment and wallet top-up (SSPL account) | Payment Links API, including top-up links SSPL sends from Super Admin (FR-SA-060); UPI Autopay / e-mandate debits against a mandate the tenant set up (not Subscriptions) |
 | Events | Webhooks: `payment.captured`, `payment.failed`, `order.paid`, `refund.processed`, `refund.failed`, `payment_link.paid`, plus payment link and mandate events on the SSPL account |
 
 ### 2.3 Requirements and risks
 - Start the Razorpay Partner application in sprint 0; OAuth access and webhook setup per connected account need partner approval and can take weeks. Razorpay Partner live is part of the production entry gate (Pricing Rule #1).
-- Staging runs Razorpay in test mode only; the E2E suite runs on staging in test mode (R6).
+- Test runs Razorpay in test mode only; the E2E suite runs on test in test mode (R6).
 - For server invoices, confirm at build time which Razorpay API carries UPI Autopay and e-mandate debits on the SSPL account, and how the pre-debit notice is sent (Pricing Rule #5).
 - Webhooks for connected accounts: confirm in the spike whether partner-level webhooks cover connected accounts or each tenant account needs a webhook registered via API. Reconciliation jobs must cover gaps either way.
 - Tenant KYC and activation happen at Razorpay. Tenants without an activated account can publish with Enquire / Request / offline-payment modes only.
@@ -57,7 +58,7 @@
 - **TRAI DLT** registration is mandatory: SSPL registers as the principal entity, registers headers (sender IDs, e.g. `COWOSB`) and every template with variables (`{#var#}`). Unregistered content is blocked by operators.
 - Templates (v1): OTP, booking confirmation, booking reminder, cancellation, refund, payment link, request approved/declined, tour confirmation. Tenant name is a variable.
 - Use transactional/service-implicit category for booking messages; promotional SMS only with consent (P2 broadcasts).
-- Delivery reports via webhook; the provider's cost per message is recorded and feeds the SSPL cost view only (Pricing Rule #10). The tenant pays the slab price: every SMS is debited from the tenant's wallet before sending at the slab price for its meter (OTP SMS or other SMS) and the tenant's month-to-date count. SMS notifications need the balance to stay at or above 0, otherwise they go by email; OTPs may take it down to −₹500 (Pricing Rules #3, #6, R4).
+- Delivery reports via webhook; the provider's cost per message is recorded and feeds the SSPL cost view only (Pricing Rule #10). The tenant pays the slab price: every SMS is debited from the tenant's wallet before sending at the slab price for its meter (OTP SMS or other SMS) and the tenant's month-to-date count. SMS notifications need the balance to stay at or above 0, otherwise they go by email; OTPs may take it down to the wallet floor (−₹500 by default, FR-SA-042) (Pricing Rules #3, #6, R4).
 - DLT entity, header and template approvals are part of the production entry gate (Pricing Rule #1).
 - Lead time: DLT entity + header + template approval typically takes days to a few weeks; do it in sprint 0.
 
@@ -73,10 +74,10 @@
 
 ## 5. Email: Amazon SES
 
-- Sending domain `notify.cowos.site` (tenant-facing) and `cowos.in` (platform mail), SPF, DKIM, DMARC (`p=quarantine` then `reject`), custom MAIL FROM.
+- Sending domains `notify.cowos.scrimpifysoftware.com` (email to customers on a tenant's behalf: display name is the tenant, Reply-To the tenant's email) and `mail.cowos.scrimpifysoftware.com` (email to tenants from SSPL: sign-up, invoices, alerts), each with its own SPF, DKIM, DMARC (`p=quarantine` then `reject`) and custom MAIL FROM, so neither affects the other's reputation or the company mail on `scrimpifysoftware.com` (00 §C31). Test sends from `test.mail.cowos…` and `test.notify.cowos…` and never messages real customers.
 - Configuration sets for bounce/complaint events → suppress addresses, show "email bouncing" on customer profiles.
 - Request SES production access early (sandbox by default). SES production access is part of the production entry gate (Pricing Rule #1).
-- Every email is a notification unit on the email meter, debited from the wallet at the email slab price; emails and OTPs continue down to the −₹500 floor (Pricing Rules #3, #6). SES cost per message is recorded for the cost view (Pricing Rule #10).
+- Every email is a notification unit on the email meter, debited from the wallet at the email slab price; emails and OTPs continue down to the wallet floor (−₹500 by default, FR-SA-042) (Pricing Rules #3, #6). SES cost per message is recorded for the cost view (Pricing Rule #10).
 - Templates rendered by the Notifications module (MJML or React Email compiled to HTML) with tenant branding; plain-text alternative always included.
 - Phase 2: tenant custom sending domain (DKIM CNAMEs added during domain setup).
 
@@ -104,8 +105,8 @@
 ## 8. GSTIN verification
 
 - Format + checksum validation locally (free, instant).
-- Online verification (legal name, status Active/Cancelled, state, registration type) through a GSP or KYC API vendor, called during onboarding (legal-name lookup, CEO-S2) and before first-publish approval; customer GSTINs verified on entry for B2B invoices (cached 30 days).
-- Fallback if the API is down: accept with "Unverified" flag; reviewer checks manually on the public GST portal.
+- Online verification (legal name, status Active/Cancelled, state, registration type) through a GSP or KYC API vendor, called during onboarding (legal-name lookup, CEO-S2) and before the first publish; customer GSTINs verified on entry for B2B invoices (cached 30 days). With `manual_verification_required` off, a passed GSTIN or PAN check is one of the automated checks that let the first publish go live without an SSPL step (FR-SA-010a, D23).
+- Fallback if the API is down: accept with "Unverified" flag; reviewer checks manually on the public GST portal. An Unverified result counts as a check that couldn't run, so the tenant goes to the manual review queue whatever the flag says (D23).
 
 ## 9. Analytics and marketing tags (tenant-owned)
 
@@ -116,6 +117,7 @@
 
 | Integration | Notes |
 |-------------|-------|
+| Seq | Events in compact JSON (CLEF) over HTTP inside the app server's private network; personal data masked before sending; 30-day retention; UI through an AWS Systems Manager port forward only. Server setting `Cowos:Seq:ServerUrl` (renderer: `SEQ_URL`) |
 | Sentry | Separate projects per app; tenant tag; PII scrubbing on |
 | Help desk | Tenant identity passed via signed widget token; ticket links to tenant ID in Super Admin |
 | Malware scanning | Scan before media becomes public; quarantine bucket for flagged files |

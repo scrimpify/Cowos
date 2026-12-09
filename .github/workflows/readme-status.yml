@@ -1,0 +1,45 @@
+name: README status
+
+# Rebuilds the "Project status" section of README.md after every push to main,
+# from docs/BACKLOG.md, docs/adr/README.md, the requirements pack and git log.
+# Commits made with GITHUB_TOKEN don't start new workflow runs, so this can't loop.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: readme-status
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Rebuild the status section
+        run: node scripts/readme-status.mjs
+
+      - name: Commit if it changed
+        run: |
+          if git diff --quiet -- README.md; then
+            echo "README status unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "Update README status [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main

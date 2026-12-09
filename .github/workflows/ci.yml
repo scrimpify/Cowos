@@ -1,0 +1,153 @@
+name: CI
+
+# Runs on every pull request, so every commit pushed to a PR re-runs it.
+# The three job names are the required checks in the `protect-main` ruleset.
+# The application code was archived on 2026-12-08 (git tag archive/sprint-0-code),
+# so while api/, web/ and infra/ are absent each job passes after saying so. When
+# the code comes back the same jobs run the real build, test and validate steps
+# below, with no change to the ruleset.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  api:
+    name: API build and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Is there API code?
+        id: code
+        run: |
+          if [ -f api/global.json ]; then echo "present=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::No api/ code yet (prototype and requirements phase); nothing to build."; fi
+      - uses: actions/setup-dotnet@v5
+        if: steps.code.outputs.present == 'true'
+        with:
+          global-json-file: api/global.json
+      - name: Build (warnings are errors)
+        if: steps.code.outputs.present == 'true'
+        working-directory: api
+        run: dotnet build Cowos.slnx -c Release
+      - name: OpenAPI document is committed and current
+        if: steps.code.outputs.present == 'true'
+        working-directory: api
+        run: git diff --exit-code -- openapi/
+      - name: Architecture and integration tests (Testcontainers PostgreSQL 17)
+        if: steps.code.outputs.present == 'true'
+        working-directory: api
+        run: dotnet test --solution Cowos.slnx -c Release --no-build
+
+  web:
+    name: Web lint, types, tests, build and Playwright
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Is there web code?
+        id: code
+        run: |
+          if [ -f web/package.json ]; then echo "present=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::No web/ code yet (prototype and requirements phase); nothing to build."; fi
+      - uses: pnpm/action-setup@v4
+        if: steps.code.outputs.present == 'true'
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v5
+        if: steps.code.outputs.present == 'true'
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - name: Install
+        if: steps.code.outputs.present == 'true'
+        working-directory: web
+        run: pnpm install --frozen-lockfile
+      - name: Generated files match their sources (DESIGN.md tokens, OpenAPI client)
+        if: steps.code.outputs.present == 'true'
+        working-directory: web
+        run: |
+          pnpm --filter @cowos/ui tokens
+          pnpm api-client:generate
+          git diff --exit-code -- packages/ui/src/styles packages/api-client/src
+      - name: Lint, types, tests, build
+        if: steps.code.outputs.present == 'true'
+        working-directory: web
+        run: |
+          pnpm lint
+          pnpm typecheck
+          pnpm test
+          pnpm build
+      - name: Install Chromium for Playwright
+        if: steps.code.outputs.present == 'true'
+        working-directory: web
+        run: pnpm --filter @cowos/e2e exec playwright install --with-deps chromium
+      - name: Playwright smoke test per app
+        if: steps.code.outputs.present == 'true'
+        working-directory: web
+        run: pnpm e2e
+      - uses: actions/upload-artifact@v4
+        if: failure() && steps.code.outputs.present == 'true'
+        with:
+          name: playwright-report
+          path: web/e2e/playwright-report
+          retention-days: 7
+
+  infra:
+    name: Terraform format and validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Is there infrastructure code?
+        id: code
+        run: |
+          if [ -d infra ]; then echo "present=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::No infra/ code yet (prototype and requirements phase); no Terraform to check."; fi
+      - uses: hashicorp/setup-terraform@v3
+        if: steps.code.outputs.present == 'true'
+        with:
+          terraform_version: 1.13.x
+      - name: Format
+        if: steps.code.outputs.present == 'true'
+        run: terraform fmt -check -recursive infra
+      - name: Validate bootstrap
+        if: steps.code.outputs.present == 'true'
+        working-directory: infra/bootstrap
+        run: terraform init -backend=false -input=false && terraform validate
+      - name: Validate staging
+        if: steps.code.outputs.present == 'true'
+        working-directory: infra/envs/staging
+        run: terraform init -backend=false -input=false && terraform validate
+      - name: Plan staging from an empty account (mocked providers)
+        if: steps.code.outputs.present == 'true'
+        working-directory: infra/envs/staging
+        run: terraform test
+      - name: Check the deploy script, edge functions and status script
+        if: steps.code.outputs.present == 'true'
+        run: |
+          shellcheck infra/app-server/deploy.sh infra/app-server/deploy.test.sh
+          bash infra/app-server/deploy.test.sh
+          node --test infra/modules/edge/functions.test.mjs scripts/status-auto.test.mjs
+      # GitHub only reports a broken workflow file after the push, so lint them here.
+      # This runs always, so the job checks something real before the code returns.
+      - name: Check the workflow files
+        run: docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.12 -no-color
+
+  readme-status:
+    name: README status generator runs on the sources
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 50
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/readme-status.mjs
