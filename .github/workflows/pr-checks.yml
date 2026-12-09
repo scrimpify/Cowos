@@ -1,9 +1,11 @@
 name: PR checks
 
 # Runs on every pull request to main. There is no application code yet, so the
-# only check is that the generated README "Project status" section matches its
-# sources (docs/BACKLOG.md, docs/adr/README.md, the requirements pack, git log).
-# If it fails, run `node scripts/readme-status.mjs` and commit README.md.
+# only check is that the README "Project status" generator still runs on its
+# sources (docs/BACKLOG.md, docs/adr/README.md, the requirements pack, git log),
+# so a malformed backlog row or ADR index fails the PR. It does not compare the
+# output: the section lists recent commits, so it is stale after any commit, and
+# the README status workflow rebuilds it on every push to main.
 
 on:
   pull_request:
@@ -29,5 +31,5 @@ jobs:
         with:
           node-version: 22
 
-      - name: README status is up to date
-        run: node scripts/readme-status.mjs --check
+      - name: README status generator runs on the sources
+        run: node scripts/readme-status.mjs
