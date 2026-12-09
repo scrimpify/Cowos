@@ -44,3 +44,4 @@ Option 3, chosen by the product owner on 2026-12-08.
 ## History
 
 - 2026-12-08: accepted by the product owner; supersedes ADR-0016.
+- 2026-12-08: CEO review 5 (R5-D1, owner answer Q9) refined the booking count in the Decision section: each customer booking counts once, at its first Confirmed; a booking cancelled or no-show later still counts; requested-not-accepted, held, awaiting payment, expired, declined and staff-entered bookings never count. Eng review 8 (D3, same day) added the override rule: lowering a trial limit below what the tenant has used ends the trial at once; raising it during TrialEnded returns the tenant to Trial; the edit shows a confirm screen and is audit-logged. Both are recorded in pack 13 (D26, OQ54) and 00; the decision itself (a milestone trial, then grace) stands.

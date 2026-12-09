@@ -19,7 +19,7 @@ Priority (MoSCoW) and phase codes are defined in [04 §1](../04-software-require
 
 | ID | Requirement | Pri | Phase |
 |----|-------------|:---:|:---:|
-| FR-PL-040 | Notification service: templated email (SES), SMS (DLT-compliant CPaaS), WhatsApp (BSP/Cloud API); per-message status tracking, retries, fallback channel (WhatsApp fails → SMS); every message sent is counted on its channel's meter and debited from the wallet at its slab price (FR-PL-042). A WhatsApp message followed by its SMS fallback counts once on each meter (Pricing Rules #3, #6). | M | P1 |
+| FR-PL-040 | Notification service: templated email (SES), SMS (DLT-compliant CPaaS), WhatsApp (BSP/Cloud API); per-message status tracking, retries, fallback channel (WhatsApp fails → SMS); every message sent is counted on its channel's meter and per tenant per day, and charged as an invoice line at its slab price in arrears (FR-PL-042; D27, ADR-0027: no prepaid wallet at launch). A WhatsApp message followed by its SMS fallback counts once on each meter (Pricing Rules #3, #6). **Trial message cap (CEO review 5, R5-S1, 2026-12-08):** while a tenant is in Trial or TrialEnded, SMS and WhatsApp are free to it and capped per IST day by the setting `trial_message_cap_per_day` (FR-SA-042, per-tenant override). Past the cap, non-OTP SMS and WhatsApp go by email for the rest of the day; SSPL is alerted at 80% and at 100% of the cap, once per tenant per day. Sign-in OTPs keep their own limits (NFR-SEC-03, NFR-MT-07) and are never moved to email by the cap. The cap, the heavy-sender alert (FR-SA-042) and message billing read one shared atomic per-tenant per-day counter (09 DailyMessageCount). | M | P1 |
 | FR-PL-041 | Quiet hours for non-urgent messages (no promotional/reminder messages 9 PM–8 AM IST except booking within that window). | S | P1 |
 
 ## User stories
@@ -33,6 +33,14 @@ As an owner, I want to choose channels per event so that customers hear what mat
 - **Given** a customer opted out of SMS, **when** an event would send them one, **then** no SMS is sent. Email always goes.
 - **Given** I edit the confirmation email's subject and intro, **when** the next booking is confirmed, **then** the email uses my text inside the platform layout. SMS and WhatsApp use the approved templates.
 - **Given** a reminder falls between 9 PM and 8 AM IST and the booking isn't inside that window, **when** it is due, **then** it waits until 8 AM.
+
+<!-- E8 · Booking management and front desk -->
+**US-8.8a Cap free messages in a trial** (FR-PL-040, FR-SA-042, FR-PL-042) · Added 2026-12-08 (CEO review 5, R5-S1) · **Draft, not approved**
+As SSPL, I want a daily limit on the SMS and WhatsApp a trial tenant can send at my cost so that a fake or faulty trial cannot run up an unbounded bill.
+- **Given** a tenant in Trial has `trial_message_cap_per_day` set to 100 and has sent 100 SMS and WhatsApp messages today (IST), **when** the next booking confirmation is due by WhatsApp, **then** it goes by email, the customer still gets it, and WhatsApp resumes the next IST day. *(Test 1: cap reached, email fallback.)*
+- **Given** the same tenant, **when** its count reaches 80 and then 100 in a day, **then** SSPL gets exactly one alert at 80% and one at 100% for that tenant that day, however many more messages follow. *(Test 2: alert once per level per day.)*
+- **Given** the cap is reached, **when** a customer asks for a sign-in OTP by SMS, **then** the OTP is sent and counts against the OTP limits only. *(Test 3: OTP unaffected.)*
+- **Given** SSPL sets a cap of 200 for one tenant, **when** that tenant sends its 150th message, **then** it is sent by its channel, and other tenants keep the default cap.
 ## Related
 
 - Changes: [C27](../changes/C27-leads-plans-and-billing-in-tenant-admin.md)

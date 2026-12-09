@@ -26,6 +26,56 @@
 **Priority:** P1
 **Depends on:** before launch (rate card in force is a launch checklist item)
 
+### Server-meter rating before the Usage plan is switched on
+
+**What:** Build per-meter slab rating of server units (requests, storage) and the Usage-plan invoice lines with the slab breakdown (Rules #4 and #5), then allow `usage_plan_enabled` to be turned on.
+
+**Why:** Deferred from launch by CEO review 5 (R5-C1, 2026-12-08). With the Usage plan behind a flag that is off at launch and SSPL operating billing (D20, D22), rating would run for no tenant. Daily metering still runs from launch, so slab prices can be set from real usage.
+
+**Context:** Design doc "CEO Review 5", ledger row R5-C1. Until this ships, `usage_plan_enabled` stays off and cannot be turned on. Message slab pricing (D7) is not affected.
+
+**Effort:** M (about 1 to 1.5 developer-weeks [estimated])
+**Priority:** P2
+**Depends on:** the owner's decision to offer a Usage plan
+
+### Prepaid message wallet (decide with OQ67)
+
+**What:** Decide whether paying tenants prepay for SMS and WhatsApp (OQ67). If yes, build the wallet as designed: atomic debit with the month-to-date count, the floor, minimum top-up, paid top-up link, zero-balance email fallback, the SSPL top-up in Super Admin and, in Phase 2, the wallet page.
+
+**Why:** Deferred from launch by CEO review 5 (R5-C2, 2026-12-08). At launch, messages are charged in arrears on the monthly invoice at the D7 slab prices, so the wallet isn't needed to bill them.
+
+**Context:** Design doc "CEO Review 5", ledger row R5-C2; ADR-0007 is amended by D27 / ADR-0027. Watch message bad debt and the heavy-sender alert during the first months; they are the evidence for OQ67.
+
+**Effort:** M (about 1.5 developer-weeks [estimated])
+**Priority:** P2
+**Depends on:** OQ67; 3 months of message billing
+
+### Door screen for self check-in
+
+**What:** Build the door screen option of FR-TA-096b: an Owner or Manager links a tablet or TV, which shows a QR that changes every 30 seconds (each accepted for 60 seconds), keeps the screen awake, shows "Ask at the desk to check in" when offline, and can be revoked. Today shows "Self (door screen)".
+
+**Why:** Deferred from launch by CEO review 5 (R5-C3, 2026-12-08). Launch ships self check-in with the printed poster only. A photo of the poster allows a remote check-in; the door screen closes that gap.
+
+**Context:** Design doc "CEO Review 5", ledger row R5-C3; risk 13 R43. Build it when a tenant asks for it or remote check-ins show up in the undo log.
+
+**Effort:** S (about 0.5 to 1 developer-week [estimated])
+**Priority:** P3
+**Depends on:** launch; a tenant request
+
+## Validation
+
+### Show the Sprint 1 and 2 prototypes to 3 to 5 real space owners
+
+**What:** Before the owner signs off the prototypes in Sprint 2, show them to 3 to 5 independent coworking owners (the owner picks who and when). Watch where they get stuck in the seat map builder, the pricing page and the booking flow, and note what they would pay for.
+
+**Why:** Demand is still unverified (design doc "Demand Evidence": 1 to 3 conversations). The prototypes are the cheapest moment to learn this, before any code is written; the first real owners would otherwise see the product in weeks 22 to 23.
+
+**Context:** Added by CEO review 5 (R5-T1, 2026-12-08). Brings forward the "Test the seat map builder with 3 early tenant owners" idea below, which stays for the built version. Sprint 2 plan: `docs/sprints/sprint-02/README.md`.
+
+**Effort:** S (a few days of the owner's time)
+**Priority:** P1
+**Depends on:** Sprint 1 prototypes ready; the owner choosing the owners to ask
+
 ## Seat maps
 
 ### Test the seat map builder with 3 early tenant owners in M3b

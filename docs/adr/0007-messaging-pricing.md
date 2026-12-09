@@ -5,6 +5,7 @@
 - **Decided by:** product owner (SSPL)
 - **Decision log:** D7 in [pack 13 §3](../requirements/13-risks-open-questions-decisions.md)
 - **Needed by:** Done
+- **Amends / Amended by:** amended by [ADR-0027](0027-messages-billed-on-the-invoice.md) (messages are billed on the invoice at launch; the wallet waits for OQ67)
 
 ## Context
 

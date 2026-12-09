@@ -5,7 +5,7 @@ Each significant decision about Cowos (product model, architecture, technology, 
 ## Rules
 
 - **One decision per file**, named `NNNN-short-title.md`, using [template.md](template.md).
-- **Numbers match the decision log.** ADR-0001 to ADR-0026 are decisions D1 to D26 in [pack 13 §3](../requirements/13-risks-open-questions-decisions.md). A new decision takes the next number for both: D20 is ADR-0020.
+- **Numbers match the decision log.** ADR-0001 to ADR-0027 are decisions D1 to D27 in [pack 13 §3](../requirements/13-risks-open-questions-decisions.md). A new decision takes the next number for both: D20 is ADR-0020.
 - **Status:** Proposed (recommended, not approved), Accepted (approved by the product owner), Superseded by ADR-NNNN, or Deprecated. An Accepted ADR that a later one changes in part stays Accepted and gets an "Amended by ADR-NNNN" line; the new ADR says "Amends ADR-NNNN". Only the product owner moves an ADR from Proposed to Accepted.
 - **An Accepted ADR is not rewritten.** To change a decision, write a new ADR that supersedes it, and set the old one to "Superseded by ADR-NNNN". Typos and broken links may be fixed in place.
 - **Record the decision when it is made**, in the same commit as the pack change it causes. Update the row in pack 13 §3 and the index below in that commit.
@@ -22,7 +22,7 @@ Each significant decision about Cowos (product model, architecture, technology, 
 | [0004](0004-domain-structure.md) | Domains: `<slug>.cowos.in` with `/book`; admin on a separate domain | Superseded by 0025 | 2026-12-08 |
 | [0005](0005-badge-text.md) | Badge text: "Powered by Cowos" | Proposed | 2026-10-30 |
 | [0006](0006-multi-tenancy-database.md) | Multi-tenancy: shared schema with row-level security | Proposed | 2026-10-30 |
-| [0007](0007-messaging-pricing.md) | Messaging pricing: slab prices per channel from the wallet | Accepted | 2026-12-08 |
+| [0007](0007-messaging-pricing.md) | Messaging pricing: slab prices per channel from the wallet (amended by 0027) | Accepted | 2026-12-08 |
 | [0008](0008-refunds-of-sspl-charges.md) | Refunds of SSPL charges | Proposed | 2026-10-30 |
 | [0009](0009-builder-approach.md) | Website builder: themes and sections | Proposed | 2026-10-30 |
 | [0010](0010-website-rendering.md) | Website rendering: pre-render at publish | Proposed | 2026-10-30 |
@@ -42,3 +42,4 @@ Each significant decision about Cowos (product model, architecture, technology, 
 | [0024](0024-dedicated-hosting-add-on.md) | Dedicated hosting as a priced add-on; tenants buy their own domains | Accepted | 2026-12-08 |
 | [0025](0025-urls-on-scrimpifysoftware-com.md) | All URLs on `scrimpifysoftware.com`: apps under `cowos.`, tenants under `sites.` and `booking.`, an `api.` host, test and prod (supersedes 0004) | Accepted | 2026-12-08 |
 | [0026](0026-trial-milestone-and-grace-period.md) | A trial is the full product until a booking or day milestone, then a grace period (supersedes 0016) | Accepted | 2026-12-08 |
+| [0027](0027-messages-billed-on-the-invoice.md) | Messages are billed on the monthly invoice at launch; the prepaid wallet waits for OQ67 (amends 0007) | Accepted | 2026-12-08 |

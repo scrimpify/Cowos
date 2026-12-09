@@ -7,7 +7,7 @@
 
 **Approval:** Approved means the product owner approved the story. Draft means its feature document tags it "Draft, not approved" and must be approved before it is built; its place here is proposed.
 
-**Pack v0.7 (2026-12-08):** the v0.7 Draft stories (US-4.16, US-7.4, US-9.11, US-10.15 to US-10.18) are placed below; their places are proposed. The leads pipeline and the Owner's self-serve plan and billing stories moved to Phase 2 (00 §C27, D22) and are listed at the end. Whether v0.7 moves the launch week is not yet estimated (13 OQ59).
+**Pack v0.7 (2026-12-08):** the v0.7 Draft stories (US-4.16, US-7.4, US-9.11, US-10.15 to US-10.18, and from 2026-12-08 US-10.20, US-10.21 and US-8.8a) are placed below; their places are proposed. The leads pipeline and the Owner's self-serve plan and billing stories moved to Phase 2 (00 §C27, D22) and are listed at the end. Whether v0.7 moves the launch week is not yet estimated (13 OQ59).
 
 ## Setup (not a user story)
 
@@ -184,6 +184,9 @@ Added in pack v0.6 (00 §C21, §C22). Themes Loft and Metro are built in week 6 
 | 96 | US-2.10 | Choose a theme made for my kind of space | Draft | Not started |
 | 97 | US-4.15 | Show each seat, cabin and room in photos | Draft | Not started |
 | 98 | US-6.9 | See the seat or cabin before I pick it | Draft | Not started |
+| 99 | US-10.20 | Trial ends at a booking or day milestone | Draft | Not started |
+| 100 | US-10.21 | Usage plan flag matrix and heavy-sender alert | Draft | Not started |
+| 101 | US-8.8a | Trial message cap | Draft | Not started |
 
 ## After launch
 

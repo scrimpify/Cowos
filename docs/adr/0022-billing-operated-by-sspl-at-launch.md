@@ -42,4 +42,4 @@ Option 2, chosen by the product owner on 2026-12-08.
 
 ## History
 
-- 2026-12-08: decided by the product owner (pack v0.7). Not yet reviewed (OQ54).
+- 2026-12-08: decided by the product owner (pack v0.7). CEO-reviewed (CEO review 5) and eng-reviewed (eng review 8) on 2026-12-08; design review still open (OQ54).
