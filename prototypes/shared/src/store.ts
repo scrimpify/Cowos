@@ -1,0 +1,55 @@
+import { useSyncExternalStore } from 'react';
+import type { Db } from './types';
+import { makeSeed } from './seed';
+
+// One mock database shared by every prototype app on the same browser origin.
+// Apps run on different ports in development, so each keeps its own copy until
+// they are served together; the key is the same so a combined host shares it.
+const KEY = 'cowos-proto-db-v15';
+
+let db: Db = load();
+const listeners = new Set<() => void>();
+
+function load(): Db {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return JSON.parse(raw) as Db;
+  } catch { /* fall through to seed */ }
+  return makeSeed();
+}
+
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* storage full or blocked */ }
+  listeners.forEach((l) => l());
+}
+
+export function getDb(): Db { return db; }
+
+/** Change the database. The recipe may mutate the draft it is given. */
+export function update(recipe: (draft: Db) => void): void {
+  const next = structuredClone(db);
+  recipe(next);
+  db = next;
+  persist();
+}
+
+export function resetDemoData(): void {
+  db = makeSeed();
+  persist();
+}
+
+export function useDb(): Db {
+  return useSyncExternalStore(
+    (cb) => { listeners.add(cb); return () => listeners.delete(cb); },
+    () => db,
+  );
+}
+
+export function uid(prefix: string): string {
+  return `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+/** Append an audit entry inside an update() recipe (FR-TA-178). */
+export function audit(d: Db, area: Db['audit'][number]['area'], text: string, before?: string, after?: string) {
+  d.audit.unshift({ id: uid('a'), at: new Date().toISOString().slice(0, 16), actor: d.staff[0]?.name ?? 'Owner', area, text, before, after });
+}

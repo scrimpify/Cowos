@@ -1,0 +1,16 @@
+{
+  "name": "cowos-prototypes",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "tenant-admin",
+    "booking-app"
+  ],
+  "scripts": {
+    "admin": "npm run dev -w tenant-admin",
+    "booking": "npm run dev -w booking-app",
+    "typecheck": "npm run typecheck -w tenant-admin && npm run typecheck -w booking-app",
+    "build:demo": "npm run build -w tenant-admin -- --base=/admin/ && npm run build -w booking-app -- --base=/booking/",
+    "demo": "npm run build:demo && node serve.mjs"
+  }
+}
