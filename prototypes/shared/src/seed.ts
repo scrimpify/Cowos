@@ -1,0 +1,157 @@
+import type { Cell, Db, SeatMap } from './types';
+import { addDays, rowLetter, todayIso } from './format';
+
+const empty = (): Cell => ({ kind: 'empty' });
+
+/** "Rows of desks" template: desk rows separated by an aisle row (US-4.6). */
+export function rowsOfDesks(rows: number, cols: number, productId?: string, seatTypeId = 'st-open'): Cell[] {
+  const cells: Cell[] = Array.from({ length: rows * cols }, empty);
+  let seatRow = 0;
+  for (let r = 0; r < rows; r++) {
+    if (r > 0 && r % 3 === 0) {
+      for (let c = 0; c < cols; c++) cells[r * cols + c] = { kind: 'aisle' };
+      continue;
+    }
+    let n = 1;
+    for (let c = 0; c < cols; c++) {
+      cells[r * cols + c] = { kind: 'desk', label: `${rowLetter(seatRow)}${n++}`, productId, seatTypeId, tags: [] };
+    }
+    seatRow++;
+  }
+  return cells;
+}
+
+export function blankCells(rows: number, cols: number): Cell[] {
+  return Array.from({ length: rows * cols }, empty);
+}
+
+function groundMap(): SeatMap {
+  const rows = 8, cols = 10;
+  const cells = rowsOfDesks(rows, cols, 'p-hot');
+  // a few cubicles and partition desks in the last desk row
+  for (let c = 0; c < 4; c++) {
+    const i = 7 * cols + c; // row index 7
+    if (cells[i].kind === 'desk') cells[i].seatTypeId = 'st-cubicle';
+  }
+  for (let c = 4; c < 8; c++) {
+    const i = 7 * cols + c;
+    if (cells[i].kind === 'desk') cells[i].seatTypeId = 'st-partition';
+  }
+  // cabin 2x2 at the right edge of rows 0-1, meeting room 2x2 at rows 4-5
+  const place = (r: number, c: number, h: number, w: number, kind: 'cabin' | 'room', label: string, productId: string) => {
+    for (let dr = 0; dr < h; dr++)
+      for (let dc = 0; dc < w; dc++)
+        cells[(r + dr) * cols + c + dc] = { kind, label: dr === 0 && dc === 0 ? label : undefined, productId, blockId: label, tags: [] };
+  };
+  place(0, 8, 2, 2, 'cabin', 'Cabin 1', 'p-cabin');
+  place(4, 8, 2, 2, 'room', 'Boardroom', 'p-room');
+  cells[7 * cols + 9] = { kind: 'entrance' };
+  cells[0 * cols + 0].tags = ['window', 'power'];
+  return {
+    id: 'map-ground', floorId: 'fl-0', name: 'Ground floor · Main hall', rows, cols, cells,
+    publishedAt: addDays(todayIso(), -20) + 'T10:00', publishedCells: structuredClone(cells),
+  };
+}
+
+export function makeSeed(): Db {
+  const today = todayIso();
+  const customers = [
+    ['c1', 'Ananya Rao', '98480 11223', 'ananya@pixelforge.in', 'Pixelforge Studio'],
+    ['c2', 'Karthik Reddy', '99890 44556', 'karthik.r@gmail.com', ''],
+    ['c3', 'Meera Iyer', '90300 77881', 'meera@lumen.co', 'Lumen Labs'],
+    ['c4', 'Rohit Sharma', '98765 43210', 'rohit.s@outlook.com', ''],
+    ['c5', 'Divya Nair', '91000 22334', 'divya@northwind.in', 'Northwind Analytics'],
+    ['c6', 'Imran Shaikh', '99080 66120', 'imran@shaikh.dev', ''],
+  ].map(([id, name, phone, email, company], i) => ({
+    id, name, phone, email, company, joined: addDays(today, -90 + i * 11), notes: '',
+  }));
+
+  const mk = (n: number, customerId: string, productId: string, seatLabel: string | undefined, dayOffset: number,
+    start: string, end: string, amount: number, status: Db['bookings'][number]['status'], source: Db['bookings'][number]['source'] = 'Booking app') => ({
+    id: `b${n}`, ref: `CW${String(4200 + n)}`, customerId, productId, seatLabel, date: addDays(today, dayOffset),
+    start, end, amount, gst: Math.round(amount * 0.18), status, source,
+    events: [{ at: addDays(today, dayOffset - 1) + 'T18:20', text: `Booked by ${source === 'Booking app' ? 'customer' : 'front desk'}` }],
+  });
+
+  return {
+    tenant: {
+      brand: { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#0F6E5A', background: '#F7F5EF', fontPair: 'metro-a', logoText: 'LC' },
+      domain: { choice: 'cowos', slug: 'lakeside', ownDomain: '', status: 'Live' },
+      publishedBrand: { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#0F6E5A', background: '#F7F5EF', fontPair: 'metro-a', logoText: 'LC' },
+      planName: 'Fixed · Growth', status: 'Trial',
+      trial: { bookingsSoFar: 14, milestone: 25, dayOf: 9, days: 30 },
+      dedicatedHosting: 'Off', onboardingDone: true,
+    },
+    locations: [{
+      id: 'loc-1', name: 'Madhapur', address: '3rd Floor, Lakeview Plaza, Madhapur', city: 'Hyderabad', hours: 'Mon–Sat 8:00–21:00',
+      phone: '98480 10101', holidays: [{ date: addDays(today, 24), name: 'Diwali' }], checkInWindowMins: 30, selfCheckIn: true,
+    }],
+    floors: [
+      { id: 'fl-0', locationId: 'loc-1', name: 'Ground floor', planFileName: 'ground-floor-plan.pdf', planOpacity: 0.4 },
+      { id: 'fl-1', locationId: 'loc-1', name: '1st floor', planOpacity: 0.4 },
+    ],
+    seatTypes: [
+      { id: 'st-open', name: 'Open desk', colour: '#4A8FD6', partition: 0, description: 'Shared bench, no partition' },
+      { id: 'st-partition', name: 'Partition desk', colour: '#C9892B', partition: 2, description: 'Panels on two sides' },
+      { id: 'st-cubicle', name: 'Cubicle', colour: '#8A5CC9', partition: 3, description: 'Three-sided, most privacy' },
+    ],
+    maps: [groundMap()],
+    products: [
+      { id: 'p-hot', locationId: 'loc-1', name: 'Hot desk day pass', type: 'Hot desk', description: 'Any free desk, by the day', mode: 'Instant', visibility: 'Public', seatChoice: 'Optional', capacity: 0,
+        prices: { day: 400, week: 1800, month: 6000 }, typePrices: { 'st-partition': { day: 500, month: 7500 }, 'st-cubicle': { day: 650, month: 9500 } }, gstIncluded: false, gstRate: 18, policyId: 'pol-1' },
+      { id: 'p-cabin', locationId: 'loc-1', name: 'Private cabins', type: 'Private cabin', description: '4-seat lockable cabins, monthly', mode: 'Request', visibility: 'Public', seatChoice: 'Off', capacity: 1,
+        prices: { month: 38000 }, typePrices: {}, gstIncluded: false, gstRate: 18, policyId: 'pol-2' },
+      { id: 'p-room', locationId: 'loc-1', name: 'Meeting rooms', type: 'Meeting room', description: 'Boardroom for 10, huddle for 4', mode: 'Instant', visibility: 'Public', seatChoice: 'Off', capacity: 1,
+        prices: { hour: 600 }, typePrices: {}, gstIncluded: false, gstRate: 18, policyId: 'pol-1', minHours: 1 },
+      { id: 'p-virtual', locationId: 'loc-1', name: 'Virtual office', type: 'Virtual office', description: 'Registered address and mail handling', mode: 'Enquire', visibility: 'Public', seatChoice: 'Off', capacity: 50,
+        prices: { month: 1500 }, typePrices: {}, gstIncluded: false, gstRate: 18, policyId: 'pol-2' },
+    ],
+    policies: [
+      { id: 'pol-1', name: 'Flexible', tiers: [{ hoursBefore: 24, refundPct: 100 }, { hoursBefore: 2, refundPct: 50 }, { hoursBefore: 0, refundPct: 0 }] },
+      { id: 'pol-2', name: 'Monthly', tiers: [{ hoursBefore: 168, refundPct: 100 }, { hoursBefore: 0, refundPct: 0 }] },
+    ],
+    amenities: [
+      ['Wi-Fi', 'wifi', true, false, 'Fibre, 500 Mbps'], ['Pantry', 'utensils', true, false, ''], ['Coffee and tea', 'coffee', true, false, 'Free till 6 PM'],
+      ['Fridge', 'snowflake', true, false, ''], ['Microwave or oven', 'microwave', false, false, ''], ['Printer', 'printer', true, true, '₹3 a page'],
+      ['Parking', 'car', true, true, '₹50/day'], ['Power backup', 'zap', true, false, ''], ['AC', 'wind', true, false, ''],
+      ['Lockers', 'lock', false, false, ''], ['Phone booth', 'phone', true, false, ''], ['Reception', 'bell', true, false, ''],
+    ].map(([name, icon, on, paid, note], i) => ({ id: `am-${i}`, name: name as string, icon: icon as string, on: on as boolean, paid: paid as boolean, note: note as string })),
+    customers,
+    bookings: [
+      mk(1, 'c1', 'p-hot', 'A3', 0, '09:00', '18:00', 400, 'Checked in'),
+      mk(2, 'c2', 'p-hot', 'A4', 0, '09:00', '18:00', 400, 'Confirmed'),
+      mk(3, 'c3', 'p-room', 'Boardroom', 0, '14:00', '16:00', 1200, 'Confirmed'),
+      mk(4, 'c4', 'p-hot', 'B2', 0, '09:00', '18:00', 400, 'Confirmed', 'Walk-in'),
+      mk(5, 'c5', 'p-hot', 'D2', 1, '09:00', '18:00', 650, 'Confirmed'),
+      mk(6, 'c1', 'p-room', 'Boardroom', 2, '11:00', '12:00', 600, 'Confirmed'),
+      mk(7, 'c6', 'p-hot', 'C5', -1, '09:00', '18:00', 400, 'Completed'),
+      mk(8, 'c2', 'p-hot', 'A4', -3, '09:00', '18:00', 400, 'Cancelled'),
+      mk(9, 'c3', 'p-cabin', 'Cabin 1', 0, '00:00', '23:59', 38000, 'Pending'),
+    ],
+    promos: [
+      { id: 'pr1', code: 'WELCOME10', kind: 'percent', value: 10, validTill: addDays(today, 60), usedCount: 7, active: true },
+      { id: 'pr2', code: 'ANANYA500', kind: 'flat', value: 500, forCustomerId: 'c1', validTill: addDays(today, 30), usedCount: 0, maxUses: 1, active: true },
+    ],
+    enquiries: [
+      { id: 'e1', kind: 'Tour', name: 'Sandeep Varma', phone: '98490 55012', when: addDays(today, 1) + ' 11:00', message: 'Team of 6, looking for a cabin from next month.', status: 'New', createdAt: addDays(today, 0) + 'T08:40' },
+      { id: 'e2', kind: 'Request to book', name: 'Pooja Menon', phone: '90001 23456', productId: 'p-cabin', message: 'Cabin 1 for 3 months starting the 1st.', status: 'Contacted', createdAt: addDays(today, -2) + 'T16:05' },
+      { id: 'e3', kind: 'Enquiry', name: 'Vikram Singh', phone: '99999 11111', productId: 'p-virtual', message: 'Do you provide GST registration address?', status: 'New', createdAt: addDays(today, -1) + 'T12:30' },
+    ],
+    invoices: [
+      { id: 'i1', number: 'LC/26-27/0101', bookingId: 'b7', customerId: 'c6', date: addDays(today, -1), amount: 400, gst: 72, paid: true, kind: 'Invoice' },
+      { id: 'i2', number: 'LC/26-27/0102', bookingId: 'b1', customerId: 'c1', date: today, amount: 400, gst: 72, paid: true, kind: 'Invoice' },
+      { id: 'i3', number: 'LC/26-27/CN-0007', bookingId: 'b8', customerId: 'c2', date: addDays(today, -3), amount: 400, gst: 72, paid: true, kind: 'Credit note' },
+    ],
+    staff: [
+      { id: 's1', name: 'Suresh Kumar', email: 'suresh@lakeside.example', role: 'Owner', locationIds: ['loc-1'], invited: false },
+      { id: 's2', name: 'Lakshmi P', email: 'lakshmi@lakeside.example', role: 'Front desk', locationIds: ['loc-1'], invited: false },
+    ],
+    notifications: [
+      { id: 'n1', event: 'Booking confirmed', email: true, whatsapp: true, sms: false },
+      { id: 'n2', event: 'Booking ending soon', email: true, whatsapp: true, sms: false },
+      { id: 'n3', event: 'Seat changed', email: true, whatsapp: true, sms: false },
+      { id: 'n4', event: 'Payment receipt', email: true, whatsapp: false, sms: false },
+      { id: 'n5', event: 'New enquiry (to staff)', email: true, whatsapp: false, sms: true },
+    ],
+  };
+}

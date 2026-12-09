@@ -1,0 +1,55 @@
+// Owner colour -> CSS roles. A simplified stand-in for the 23A OKLCH derivation:
+// it picks readable text on the primary and a tint, and falls back to ink when
+// the colour is near error red or success green (DESIGN.md, risk R1).
+
+function hexToRgb(hex: string): [number, number, number] {
+  const h = hex.replace('#', '');
+  const n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function luminance([r, g, b]: [number, number, number]): number {
+  const f = (v: number) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+
+export function contrast(a: string, b: string): number {
+  const la = luminance(hexToRgb(a)), lb = luminance(hexToRgb(b));
+  const [hi, lo] = la > lb ? [la, lb] : [lb, la];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+function hue([r, g, b]: [number, number, number]): { h: number; s: number } {
+  const rn = r / 255, gn = g / 255, bn = b / 255;
+  const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn), d = max - min;
+  if (d === 0) return { h: 0, s: 0 };
+  let h = max === rn ? ((gn - bn) / d) % 6 : max === gn ? (bn - rn) / d + 2 : (rn - gn) / d + 4;
+  h = (h * 60 + 360) % 360;
+  return { h, s: d / (1 - Math.abs(2 * ((max + min) / 2) - 1) || 1) };
+}
+
+export function deriveRoles(primary: string): { primary: string; onPrimary: string; tint: string; usedFallback: boolean } {
+  const { h, s } = hue(hexToRgb(primary));
+  const nearRed = (h <= 20 || h >= 340) && s > 0.5;
+  const nearGreen = Math.abs(h - 140) <= 20 && s > 0.5;
+  const usedFallback = nearRed || nearGreen;
+  const p = usedFallback ? '#1A1D1F' : primary;
+  const onPrimary = contrast(p, '#FFFFFF') >= 4.5 ? '#FFFFFF' : '#1A1D1F';
+  const [r, g, b] = hexToRgb(p);
+  const mix = (c: number) => Math.round(c + (255 - c) * 0.88);
+  const tint = `rgb(${mix(r)}, ${mix(g)}, ${mix(b)})`;
+  return { primary: p, onPrimary, tint, usedFallback };
+}
+
+export const FONT_PAIRS: Record<string, { label: string; display: string; body: string }> = {
+  'loft-a': { label: 'Loft A · Big Shoulders + Barlow', display: 'Big Shoulders Display', body: 'Barlow' },
+  'loft-b': { label: 'Loft B · Anek Latin', display: 'Anek Latin', body: 'Anek Latin' },
+  'metro-a': { label: 'Metro A · Schibsted Grotesk + Hind', display: 'Schibsted Grotesk', body: 'Hind' },
+  'metro-b': { label: 'Metro B · Red Hat Display + Text', display: 'Red Hat Display', body: 'Red Hat Text' },
+  'courtyard-a': { label: 'Courtyard A · Alegreya Sans', display: 'Alegreya Sans', body: 'Alegreya Sans' },
+  'courtyard-b': { label: 'Courtyard B · Mukta', display: 'Mukta', body: 'Mukta' },
+  'campus-a': { label: 'Campus A · Bricolage Grotesque + Karla', display: 'Bricolage Grotesque', body: 'Karla' },
+  'campus-b': { label: 'Campus B · Sora + Hind', display: 'Sora', body: 'Hind' },
+  'suite-a': { label: 'Suite A · Libre Franklin', display: 'Libre Franklin', body: 'Libre Franklin' },
+  'suite-b': { label: 'Suite B · Instrument Sans', display: 'Instrument Sans', body: 'Instrument Sans' },
+};

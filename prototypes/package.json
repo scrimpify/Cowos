@@ -1,0 +1,9 @@
+{
+  "name": "cowos-prototypes",
+  "private": true,
+  "workspaces": ["shared", "tenant-admin"],
+  "scripts": {
+    "admin": "npm run dev -w tenant-admin",
+    "typecheck": "npm run typecheck -w tenant-admin"
+  }
+}
