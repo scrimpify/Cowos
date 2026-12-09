@@ -1,0 +1,33 @@
+name: PR checks
+
+# Runs on every pull request to main. There is no application code yet, so the
+# only check is that the generated README "Project status" section matches its
+# sources (docs/BACKLOG.md, docs/adr/README.md, the requirements pack, git log).
+# If it fails, run `node scripts/readme-status.mjs` and commit README.md.
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  readme-status:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: README status is up to date
+        run: node scripts/readme-status.mjs --check
