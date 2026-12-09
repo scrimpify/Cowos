@@ -5,7 +5,7 @@ import { makeSeed } from './seed';
 // One mock database shared by every prototype app on the same browser origin.
 // Apps run on different ports in development, so each keeps its own copy until
 // they are served together; the key is the same so a combined host shares it.
-const KEY = 'cowos-proto-db-v1';
+const KEY = 'cowos-proto-db-v7';
 
 let db: Db = load();
 const listeners = new Set<() => void>();
@@ -47,4 +47,9 @@ export function useDb(): Db {
 
 export function uid(prefix: string): string {
   return `${prefix}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+/** Append an audit entry inside an update() recipe (FR-TA-178). */
+export function audit(d: Db, area: Db['audit'][number]['area'], text: string, before?: string, after?: string) {
+  d.audit.unshift({ id: uid('a'), at: new Date().toISOString().slice(0, 16), actor: d.staff[0]?.name ?? 'Owner', area, text, before, after });
 }

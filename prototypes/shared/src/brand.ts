@@ -53,3 +53,25 @@ export const FONT_PAIRS: Record<string, { label: string; display: string; body: 
   'suite-a': { label: 'Suite A · Libre Franklin', display: 'Libre Franklin', body: 'Libre Franklin' },
   'suite-b': { label: 'Suite B · Instrument Sans', display: 'Instrument Sans', body: 'Instrument Sans' },
 };
+
+export interface Roles { bg: string; surface: string; text: string; muted: string; border: string; primary: string; onPrimary: string; secondary: string; accent: string; onAccent: string; tint: string }
+
+function mixHex(a: string, b: string, t: number): string {
+  const [r1, g1, b1] = hexToRgb(a), [r2, g2, b2] = hexToRgb(b);
+  const m = (x: number, y: number) => Math.round(x + (y - x) * t).toString(16).padStart(2, '0');
+  return '#' + m(r1, r2) + m(g1, g2) + m(b1, b2);
+}
+
+/** Every colour role a surface needs, from the owner's colours and background (23A, simplified). */
+export function rolesFor(brand: { primary: string; secondary: string; accent: string; background: string; backgroundDark: string }, dark: boolean): Roles {
+  const bg = dark ? brand.backgroundDark : brand.background;
+  const text = contrast(bg, '#1A1D1F') >= contrast(bg, '#FFFFFF') ? '#1A1D1F' : '#FFFFFF';
+  let primary = brand.primary;
+  // lift lightness in dark mode when the colour would vanish into the background
+  if (contrast(primary, bg) < 3) primary = mixHex(primary, text, 0.35);
+  const onP = contrast(primary, '#FFFFFF') >= 4.5 ? '#FFFFFF' : '#1A1D1F';
+  return {
+    bg, text, muted: mixHex(text, bg, 0.38), border: mixHex(bg, text, 0.16), surface: mixHex(bg, dark ? '#FFFFFF' : '#FFFFFF', dark ? 0.05 : 0.6),
+    primary, onPrimary: onP, secondary: brand.secondary, accent: brand.accent, onAccent: contrast(brand.accent, '#1A1D1F') >= 4.5 ? '#1A1D1F' : '#FFFFFF', tint: mixHex(bg, primary, 0.12),
+  };
+}

@@ -1,3 +1,4 @@
+import { Inbox } from 'lucide-react';
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 
 export function Page({ title, sub, feat, actions, children }: { title: string; sub?: string; feat?: string; actions?: ReactNode; children: ReactNode }) {
@@ -85,5 +86,5 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="empty">{children}</div>;
+  return <div className="empty"><Inbox size={32} aria-hidden />{children}</div>;
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { uid, update, useDb, type SeatType } from '@cowos/proto-shared';
+import { readPlanFile, uid, update, useDb, type SeatType } from '@cowos/proto-shared';
 import { Dialog, Empty, Field, Page, Tabs, useToast } from '../ui';
 
 export function Floors() {
@@ -9,13 +9,21 @@ export function Floors() {
   const [editType, setEditType] = useState<SeatType | null>(null);
   const [fname, setFname] = useState('');
 
-  function uploadPlan(id: string, file?: File) {
+  async function uploadPlan(id: string, file?: File) {
     if (!file) return;
     const ok = /\.(pdf|jpe?g|png)$/i.test(file.name);
     if (!ok) { toast("We couldn't read this file. Try a JPG or PNG."); return; }
     if (file.size > 10 * 1024 * 1024) { toast('That file is over 10 MB.'); return; }
-    update((d) => { d.floors.find((f) => f.id === id)!.planFileName = file.name; });
-    toast('Plan uploaded. Trace over it in Seat maps.');
+    try {
+      const { image, aspect } = await readPlanFile(file);
+      update((d) => {
+        const f = d.floors.find((x) => x.id === id)!;
+        f.planFileName = file.name; f.planImage = image; f.planAspect = aspect; f.planScale = 1; f.planX = 0; f.planY = 0; f.planOpacity = 0.5;
+      });
+      toast(/\.pdf$/i.test(file.name) ? 'PDF received (a sample drawing is shown in this prototype). Open Seat maps to lay it out.' : 'Plan uploaded. Open Seat maps to lay it out.');
+    } catch {
+      toast("We couldn't read this file. Try a JPG or PNG.");
+    }
   }
 
   return (
@@ -32,6 +40,7 @@ export function Floors() {
                   <div className="grow">
                     <input type="text" aria-label="Floor name" value={f.name} style={{ maxWidth: 260, minHeight: 36 }} onChange={(e) => update((d) => { d.floors.find((x) => x.id === f.id)!.name = e.target.value; })} />
                     <div className="s">{maps.length} map(s) · {f.planFileName ? `Plan: ${f.planFileName}` : 'No plan uploaded (a template is used)'}</div>
+                    {f.planImage && <img src={f.planImage} alt={`Plan of ${f.name}`} style={{ height: 56, marginTop: 6, border: '1px solid var(--border)', borderRadius: 3 }} />}
                   </div>
                   <label className="btn sm" style={{ cursor: 'pointer' }}>{f.planFileName ? 'Replace plan' : 'Upload plan'}<input type="file" accept=".pdf,.jpg,.jpeg,.png" hidden onChange={(e) => uploadPlan(f.id, e.target.files?.[0])} /></label>
                   <button className="btn sm danger" disabled={maps.length > 0} title={maps.length ? 'Archive its maps first' : ''} onClick={() => update((d) => { d.floors = d.floors.filter((x) => x.id !== f.id); })}>Remove</button>

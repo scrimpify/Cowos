@@ -1,5 +1,7 @@
 import type { Cell, Db, SeatMap } from './types';
 import { addDays, rowLetter, todayIso } from './format';
+import { samplePlan } from './plan';
+import { defaultSite } from './site';
 
 const empty = (): Cell => ({ kind: 'empty' });
 
@@ -53,6 +55,8 @@ function groundMap(): SeatMap {
   };
 }
 
+const BRAND0 = { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#0F6E5A', secondary: '#1F3A5F', accent: '#F2C230', background: '#F7F5EF', backgroundDark: '#121A18', fontPair: 'metro-a', logoText: 'LC', buttonShape: 'rounded' as const, mode: 'light' as const, baseFontPx: 16, headingScale: 100 };
+
 export function makeSeed(): Db {
   const today = todayIso();
   const customers = [
@@ -63,7 +67,9 @@ export function makeSeed(): Db {
     ['c5', 'Divya Nair', '91000 22334', 'divya@northwind.in', 'Northwind Analytics'],
     ['c6', 'Imran Shaikh', '99080 66120', 'imran@shaikh.dev', ''],
   ].map(([id, name, phone, email, company], i) => ({
-    id, name, phone, email, company, joined: addDays(today, -90 + i * 11), notes: '',
+    id, name, phone, email, company: company || undefined, joined: addDays(today, -90 + i * 11), notes: '',
+    companyId: company ? 'co-' + id : undefined,
+    consent: { marketing: i % 2 === 0, whatsapp: true, at: addDays(today, -90 + i * 11), via: 'Booking app' },
   }));
 
   const mk = (n: number, customerId: string, productId: string, seatLabel: string | undefined, dayOffset: number,
@@ -75,10 +81,19 @@ export function makeSeed(): Db {
 
   return {
     tenant: {
-      brand: { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#0F6E5A', background: '#F7F5EF', fontPair: 'metro-a', logoText: 'LC' },
+      brand: { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#0F6E5A', secondary: '#1F3A5F', accent: '#F2C230', background: '#F7F5EF', backgroundDark: '#121A18', fontPair: 'metro-a', logoText: 'LC', buttonShape: 'rounded', mode: 'light', baseFontPx: 16, headingScale: 100 },
       domain: { choice: 'cowos', slug: 'lakeside', ownDomain: '', status: 'Live' },
-      publishedBrand: { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#0F6E5A', background: '#F7F5EF', fontPair: 'metro-a', logoText: 'LC' },
-      planName: 'Fixed · Growth', status: 'Trial',
+      publishedBrand: { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#0F6E5A', secondary: '#1F3A5F', accent: '#F2C230', background: '#F7F5EF', backgroundDark: '#121A18', fontPair: 'metro-a', logoText: 'LC', buttonShape: 'rounded', mode: 'light', baseFontPx: 16, headingScale: 100 },
+      site: defaultSite(), publishedSite: defaultSite(),
+      versions: [
+        { id: 'v12', label: 'v12', at: addDays(today, -11) + 'T10:30', by: 'Suresh Kumar', note: 'Updated prices and hero photo', snapshot: { brand: structuredClone(BRAND0), site: defaultSite() } },
+        { id: 'v11', label: 'v11', at: addDays(today, -26) + 'T16:05', by: 'Suresh Kumar', note: 'Added FAQ', snapshot: { brand: structuredClone(BRAND0), site: defaultSite() } },
+        { id: 'v10', label: 'v10', at: addDays(today, -40) + 'T09:12', by: 'Lakshmi P', note: 'First publish', snapshot: { brand: structuredClone(BRAND0), site: defaultSite() } },
+      ],
+      razorpay: { kyc: 'Pending', mode: 'Test' }, gstin: { value: '36AABCB1234F1Z9', status: 'Verified' }, termsAccepted: true,
+      profile: { legalName: 'Lakeside Cowork Private Limited', tradeName: 'Lakeside Cowork', gstRegistered: true, pan: 'AABCB1234F', address: 'Plot 12, Lakeview Road, Madhapur, Hyderabad 500081', contactEmail: 'hello@lakeside.example', contactPhone: '+91 98480 00001' },
+      invoiceSettings: { prefix: 'LC', sac: '997212', bankName: 'HDFC Bank', bankAccount: '50200012345678', ifsc: 'HDFC0001234', footer: 'Thank you for working with us.', terms: 'Payment is due on receipt. Disputes within 7 days.' },
+      planName: 'Trial', status: 'Trial',
       trial: { bookingsSoFar: 14, milestone: 25, dayOf: 9, days: 30 },
       dedicatedHosting: 'Off', onboardingDone: true,
     },
@@ -87,7 +102,7 @@ export function makeSeed(): Db {
       phone: '98480 10101', holidays: [{ date: addDays(today, 24), name: 'Diwali' }], checkInWindowMins: 30, selfCheckIn: true,
     }],
     floors: [
-      { id: 'fl-0', locationId: 'loc-1', name: 'Ground floor', planFileName: 'ground-floor-plan.pdf', planOpacity: 0.4 },
+      { id: 'fl-0', locationId: 'loc-1', name: 'Ground floor', planFileName: 'ground-floor-plan.pdf', planImage: samplePlan().image, planAspect: samplePlan().aspect, planScale: 1, planX: 0, planY: 0, planOpacity: 0.5 },
       { id: 'fl-1', locationId: 'loc-1', name: '1st floor', planOpacity: 0.4 },
     ],
     seatTypes: [
@@ -143,9 +158,35 @@ export function makeSeed(): Db {
       { id: 'i3', number: 'LC/26-27/CN-0007', bookingId: 'b8', customerId: 'c2', date: addDays(today, -3), amount: 400, gst: 72, paid: true, kind: 'Credit note' },
     ],
     staff: [
-      { id: 's1', name: 'Suresh Kumar', email: 'suresh@lakeside.example', role: 'Owner', locationIds: ['loc-1'], invited: false },
-      { id: 's2', name: 'Lakshmi P', email: 'lakshmi@lakeside.example', role: 'Front desk', locationIds: ['loc-1'], invited: false },
+      { id: 's1', name: 'Suresh Kumar', email: 'suresh@lakeside.example', role: 'Owner', locationIds: ['loc-1'], invited: false, active: true, phone: '+91 98480 00001' },
+      { id: 's2', name: 'Lakshmi P', email: 'lakshmi@lakeside.example', role: 'Front desk', locationIds: ['loc-1'], invited: false, active: true, phone: '+91 98480 00002' },
     ],
+    companies: [
+      { id: 'co-c1', name: 'Pixelforge Studio', gstin: '29AABCP1234F1ZX', billingAddress: '4th Floor, Indiranagar, Bengaluru', adminContact: 'ananya@pixelforge.in' },
+      { id: 'co-c3', name: 'Lumen Labs', billingAddress: 'Banjara Hills, Hyderabad', adminContact: 'meera@lumen.co' },
+      { id: 'co-c5', name: 'Northwind Analytics', billingAddress: 'Gachibowli, Hyderabad', adminContact: 'divya@northwind.in' },
+    ],
+    dpdp: [
+      { id: 'dp1', customerId: 'c6', kind: 'Download', status: 'Open', received: addDays(today, -4), due: addDays(today, 26) },
+    ],
+    audit: [
+      { id: 'a3', at: addDays(today, -11) + 'T10:30', actor: 'Suresh Kumar', area: 'Publish', text: 'Published v12', after: 'Updated prices and hero photo' },
+      { id: 'a2', at: addDays(today, -20) + 'T12:10', actor: 'Suresh Kumar', area: 'Pricing', text: 'Changed Hot desk day pass price', before: '₹450', after: '₹500' },
+      { id: 'a1', at: addDays(today, -40) + 'T09:00', actor: 'Suresh Kumar', area: 'Staff', text: 'Invited Lakshmi P as Front desk' },
+    ],
+    billing: {
+      plans: [
+        { id: 'pl-growth', name: 'Growth', type: 'Fixed fee', fee: 4999, blurb: 'One flat monthly fee. Server usage unlimited.', visibility: 'Public', active: true, allowance: { whatsapp: 1000, sms: 500, email: 5000 } },
+        { id: 'pl-studio', name: 'Studio', type: 'Fixed fee', fee: 2499, blurb: 'For one small space. Smaller message allowance.', visibility: 'Public', active: true, allowance: { whatsapp: 500, sms: 250, email: 2500 } },
+        { id: 'pl-usage', name: 'Pay as you use', type: 'Usage', blurb: 'No fee. Server usage and messages metered in slabs.', visibility: 'Public', active: true },
+        { id: 'pl-old', name: 'Starter (retired)', type: 'Fixed fee', fee: 1499, blurb: 'No longer offered.', visibility: 'Hidden', active: false, allowance: { whatsapp: 200, sms: 100, email: 1000 } },
+      ],
+      usagePlanEnabled: false,
+      offerAttempts: 0,
+      usage: { whatsapp: 1240, sms: 180, email: 900, requests: 182400, storage: 3200 },
+      invoices: [],
+    },
+    policySettings: { noShowRule: 'No refund if the customer does not check in within the window', rescheduleRule: 'Free reschedule up to 24 hours before start', gatewayFeeHandling: 'Tenant absorbs', customerNote: 'Please arrive 10 minutes early with your desk pass.', bookingEndingAlertDays: 3 },
     notifications: [
       { id: 'n1', event: 'Booking confirmed', email: true, whatsapp: true, sms: false },
       { id: 'n2', event: 'Booking ending soon', email: true, whatsapp: true, sms: false },

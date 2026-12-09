@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, XCircle, QrCode, Hash, UserPlus } from 'lucide-react';
-import { inr, todayIso, uid, update, useDb, type Booking, type Db } from '@cowos/proto-shared';
+import { addDays, inr, todayIso, uid, update, useDb, type Booking, type Db } from '@cowos/proto-shared';
 import { Dialog, Empty, Field, Page, Tag, useToast } from '../ui';
 
 export const codeOf = (b: Booking) => b.ref.slice(2).padStart(6, '0');
@@ -42,6 +42,14 @@ export function Today() {
   const seats = db.maps[0]?.publishedCells?.filter((c) => c.kind === 'desk').length ?? 0;
   const booked = todays.filter((b) => b.productId === 'p-hot').length;
   const newEnq = db.enquiries.filter((e) => e.status === 'New').length;
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const iso = addDays(today, i);
+    const dt = new Date(iso + 'T00:00:00');
+    return { iso, label: dt.toLocaleDateString('en-IN', { weekday: 'short' }), n: db.bookings.filter((b) => b.date === iso && b.status !== 'Cancelled').length };
+  });
+  const maxN = Math.max(1, ...week.map((d) => d.n));
+  const activity = db.bookings.flatMap((b) => b.events.map((e) => ({ at: e.at, text: `${db.customers.find((c) => c.id === b.customerId)?.name}: ${e.text}` })))
+    .sort((a, b) => b.at.localeCompare(a.at)).slice(0, 6);
 
   function run(b: Booking | undefined) {
     const v = validate(db, b);
@@ -64,8 +72,26 @@ export function Today() {
       </div>
 
       {db.locations[0].selfCheckIn && (
-        <div className="alert"><QrCode size={18} /><span>Self check-in is on. Customers scan the poster QR at the door; set it up under <Link to="/settings">Location and hosting</Link>.</span></div>
+        <div className="alert"><QrCode size={18} /><span>Self check-in is on. Customers scan the poster QR at the door; set it up under <Link to="/settings">Settings</Link>.</span></div>
       )}
+
+      <div className="twocol">
+        <div className="panel">
+          <div className="row between"><h3 style={{ margin: 0 }}>Bookings, next 7 days</h3><span className="small muted">{week.reduce((s, d) => s + d.n, 0)} total</span></div>
+          <div className="chart" role="img" aria-label={`Bookings per day: ${week.map((d) => `${d.label} ${d.n}`).join(', ')}`}>
+            {week.map((d) => (
+              <div key={d.iso} className={`bar ${d.iso === today ? 'today' : ''}`}><b>{d.n}</b><i style={{ height: `${(d.n / maxN) * 80}%` }} /><span>{d.label}</span></div>
+            ))}
+          </div>
+        </div>
+        <div className="panel">
+          <h3>Recent activity</h3>
+          <ul className="feed">
+            {activity.length === 0 && <li className="muted">Nothing yet.</li>}
+            {activity.map((a, i) => <li key={i}><time>{a.at.slice(11, 16) || a.at.slice(5, 10)}</time><span>{a.text}</span></li>)}
+          </ul>
+        </div>
+      </div>
 
       <h2>Arrivals</h2>
       <div className="list">
@@ -144,7 +170,7 @@ function WalkIn({ onClose, onDone }: { onClose: () => void; onDone: () => void }
   function save() {
     update((d) => {
       let c = d.customers.find((x) => x.phone.replace(/\s/g, '') === phone.replace(/\s/g, ''));
-      if (!c) { c = { id: uid('c'), name, phone, email: '', joined: todayIso(), notes: '' }; d.customers.push(c); }
+      if (!c) { c = { id: uid('c'), name, phone, email: '', joined: todayIso(), notes: '', consent: { marketing: false, whatsapp: true, at: todayIso(), via: 'Front desk' } }; d.customers.push(c); }
       const n = d.bookings.length + 1;
       d.bookings.push({
         id: uid('b'), ref: `CW${4200 + n}`, customerId: c.id, productId, seatLabel: seat || undefined, date: todayIso(), start: '09:00', end: '18:00',

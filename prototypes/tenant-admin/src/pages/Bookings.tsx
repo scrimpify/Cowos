@@ -1,15 +1,18 @@
 import { useState } from 'react';
-import { Link, Route, Routes, useNavigate, useParams } from 'react-router-dom';
+import { Link, Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { inr, niceDate, todayIso, update, useDb, type Booking, type BookingStatus } from '@cowos/proto-shared';
 import { Dialog, Empty, Field, Page, Tabs, Tag, useToast } from '../ui';
+import { NewBooking } from './NewBooking';
+import { CalendarView } from './Calendar';
 import { checkIn, codeOf, validate } from './Today';
 
-const kind = (s: BookingStatus) => (s === 'Checked in' || s === 'Completed' ? 'ok' : s === 'Cancelled' || s === 'No-show' ? 'bad' : s === 'Pending' ? 'warn' : 'info');
+const kind = (s: BookingStatus) => (s === 'Checked in' || s === 'Completed' ? 'ok' : s === 'Cancelled' || s === 'No-show' ? 'bad' : s === 'Pending' || s === 'Awaiting payment' ? 'warn' : 'info');
 
 export function Bookings() {
   return (
     <Routes>
       <Route index element={<List />} />
+      <Route path="new" element={<NewBooking />} />
       <Route path=":id" element={<Detail />} />
     </Routes>
   );
@@ -17,6 +20,8 @@ export function Bookings() {
 
 function List() {
   const db = useDb();
+  const [sp] = useSearchParams();
+  const [view, setView] = useState(['Calendar', 'Room timeline'].includes(sp.get('view') ?? '') ? sp.get('view')! : 'List');
   const [tab, setTab] = useState('Upcoming');
   const [q, setQ] = useState('');
   const today = todayIso();
@@ -30,7 +35,7 @@ function List() {
   const pending = db.bookings.filter((b) => b.status === 'Pending');
 
   return (
-    <Page title="Bookings" feat="F07 bookings, F06 Request to Book">
+    <Page title="Bookings" feat="F07 bookings, F06 Request to Book" actions={<Link className="btn primary" to="/bookings/new">New booking</Link>}>
       {pending.map((b) => (
         <div className="alert warn" key={b.id}>
           <span style={{ flex: 1 }}><b>Request to book:</b> {db.customers.find((c) => c.id === b.customerId)!.name} wants {db.products.find((p) => p.id === b.productId)!.name}.</span>
@@ -38,6 +43,9 @@ function List() {
           <button className="btn sm danger" onClick={() => update((d) => { const x = d.bookings.find((y) => y.id === b.id)!; x.status = 'Cancelled'; x.events.push({ at: new Date().toISOString().slice(0, 16), text: 'Request declined' }); })}>Decline</button>
         </div>
       ))}
+      <Tabs tabs={['List', 'Calendar', 'Room timeline']} value={view} onChange={setView} />
+      {view !== 'List' && <CalendarView mode={view as 'Calendar' | 'Room timeline'} />}
+      {view === 'List' && <>
       <Tabs tabs={['Upcoming', 'Past', 'Cancelled']} value={tab} onChange={setTab} />
       <div className="field" style={{ maxWidth: 360 }}><input type="search" placeholder="Search name, reference or seat" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search bookings" /></div>
       <div className="list">
@@ -53,6 +61,7 @@ function List() {
           </Link>
         ))}
       </div>
+      </>}
     </Page>
   );
 }
@@ -74,8 +83,9 @@ function Detail() {
     <Page title={`Booking ${b.ref}`} sub={`${c.name} · ${niceDate(b.date)}`} feat="F07 booking detail, change seat (FR-TA-068f)"
       actions={<>
         {b.status === 'Confirmed' && <button className="btn primary" disabled={!v.ok} onClick={() => { checkIn(b.id); toast('Checked in'); }}>Check in</button>}
+        {b.status === 'Awaiting payment' && <button className="btn primary" onClick={() => { update((d) => { const x = d.bookings.find((y) => y.id === b.id)!; x.status = 'Confirmed'; x.events.push({ at: new Date().toISOString().slice(0, 16), text: 'Payment received through the link' }); }); toast('Payment received (simulated). Booking confirmed.'); }}>Simulate payment received</button>}
         {(b.status === 'Confirmed' || b.status === 'Pending') && <button className="btn" onClick={() => setMoving(true)} disabled={!b.seatLabel}>Change seat</button>}
-        {(b.status === 'Confirmed' || b.status === 'Pending') && <button className="btn danger" onClick={() => setCancel(true)}>Cancel</button>}
+        {(b.status === 'Confirmed' || b.status === 'Pending' || b.status === 'Awaiting payment') && <button className="btn danger" onClick={() => setCancel(true)}>Cancel</button>}
       </>}>
       <p><Link to="/bookings">‹ All bookings</Link></p>
       {b.status === 'Confirmed' && !v.ok && <div className="alert warn">{v.reason}</div>}

@@ -1,56 +1,50 @@
 import { useState } from 'react';
-import { contrast, deriveRoles, FONT_PAIRS, update, useDb, type Brand } from '@cowos/proto-shared';
-import { Field, Page, Tabs, Tag, useToast } from '../ui';
+import { AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { siteChecks, update, useDb } from '@cowos/proto-shared';
+import { audit, niceDate } from '@cowos/proto-shared';
+import { Dialog, Field, Page, Tabs, Tag, useToast } from '../ui';
+import { SiteBuilder } from '../site/SiteBuilder';
 
 export function Site() {
   const db = useDb();
   const toast = useToast();
-  const [tab, setTab] = useState('Branding');
+  const [tab, setTab] = useState('Builder');
+  const [checking, setChecking] = useState(false);
+  const [note, setNote] = useState('');
   const t = db.tenant;
-  const b = t.brand;
-  const set = (patch: Partial<Brand>) => update((d) => { Object.assign(d.tenant.brand, patch); });
-  const dirty = JSON.stringify(t.brand) !== JSON.stringify(t.publishedBrand);
-  const roles = deriveRoles(b.primary);
-  const fp = FONT_PAIRS[b.fontPair];
-  const cr = contrast(roles.primary, b.background);
+  const dirty = JSON.stringify([t.brand, t.site]) !== JSON.stringify([t.publishedBrand, t.publishedSite]);
+  const checks = siteChecks(t.brand, t.site);
+  const blocked = checks.some((c) => !c.ok && c.level === 'block');
 
   return (
-    <Page title="Website and branding" sub="Change anything, any time. One publish updates your website and booking app together." feat="F03 builder and branding (C20), F04 publishing and domains (C29)"
+    <Page title="Website builder" sub="Build your website and booking app together. Preview both, then publish once." feat="F03 builder, themes and branding (FR-TA-020 to 036, C20), F04 publishing and domains (C29)"
       actions={<>
-        {dirty ? <Tag kind="warn">Unpublished changes</Tag> : <Tag kind="ok">Live</Tag>}
-        <button className="btn primary" disabled={!dirty} onClick={() => { update((d) => { d.tenant.publishedBrand = structuredClone(d.tenant.brand); }); toast('Published: website and booking app updated'); }}>Publish</button>
+        {dirty ? <Tag kind="warn">Draft saved · Not live</Tag> : <Tag kind="ok">Live · no changes</Tag>}
+        <button className="btn" disabled={!dirty} onClick={() => update((d) => { d.tenant.brand = structuredClone(d.tenant.publishedBrand!); d.tenant.site = structuredClone(d.tenant.publishedSite!); })}>Discard changes</button>
+        <button className="btn primary" onClick={() => setChecking(true)}>Publish</button>
       </>}>
-      <Tabs tabs={['Branding', 'Your web address']} value={tab} onChange={setTab} />
-      {tab === 'Branding' && (
-        <div className="grid2">
-          <div>
-            <Field label="Space name"><input type="text" value={b.name} onChange={(e) => set({ name: e.target.value, logoText: e.target.value.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase() })} /></Field>
-            <Field label="Tagline"><input type="text" value={b.tagline} onChange={(e) => set({ tagline: e.target.value })} /></Field>
-            <div className="grid2">
-              <Field label="Brand colour"><input type="color" value={b.primary} onChange={(e) => set({ primary: e.target.value })} /></Field>
-              <Field label="Background colour"><input type="color" value={b.background} onChange={(e) => set({ background: e.target.value })} /></Field>
-            </div>
-            {roles.usedFallback && <div className="alert warn">This colour is close to the red or green used for errors and success, so Tenant Admin uses ink. Your website and booking app still use your colour.</div>}
-            {cr < 3 && <div className="alert warn">Brand colour on this background has low contrast ({cr.toFixed(1)}:1). Buttons may be hard to see; try a darker colour or lighter background.</div>}
-            <Field label="Font pair" hint="The same pair is used on your website and booking app. Money stays in Public Sans."><select value={b.fontPair} onChange={(e) => set({ fontPair: e.target.value })}>{Object.entries(FONT_PAIRS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select></Field>
-            <Field label="Logo" hint="PNG or SVG, up to 2 MB (simulated: initials are used)"><input type="file" accept="image/png,image/svg+xml" onChange={(e) => e.target.files?.[0] && toast('Logo uploaded')} /></Field>
-          </div>
-          <div>
-            <div className="label" style={{ marginBottom: 8 }}>Booking app preview</div>
-            <div className="sitepreview" style={{ background: b.background, fontFamily: `'${fp.body}', sans-serif`, color: '#1A1D1F', padding: 20 }}>
-              <div className="row" style={{ marginBottom: 16 }}><span className="logo" style={{ background: roles.primary, color: roles.onPrimary }}>{b.logoText}</span><b style={{ fontFamily: `'${fp.display}', sans-serif`, fontSize: '1.25rem' }}>{b.name}</b></div>
-              <h2 style={{ fontFamily: `'${fp.display}', sans-serif`, fontSize: '1.6rem' }}>{b.tagline}</h2>
-              <p>Pick a day, pick a seat, pay by UPI.</p>
-              <div className="row" style={{ gap: 6 }}>
-                {['A3', 'A4', 'B1'].map((s, i) => <span key={s} className="cell desk" style={{ width: 40, height: 40, background: i === 1 ? '#858C93' : '#fff', color: i === 1 ? '#fff' : '#1A1D1F', border: '2px solid #4A545E' }}>{s}</span>)}
-              </div>
-              <button className="btn" style={{ marginTop: 16, width: '100%', background: roles.primary, color: roles.onPrimary, borderColor: roles.primary }}>Continue with A3 · <span className="money" style={{ fontFamily: "'Public Sans'" }}>₹400</span></button>
-            </div>
-            <p className="hint">Seat colours stay fixed; your colour appears on buttons only.</p>
-          </div>
-        </div>
-      )}
+      <Tabs tabs={['Builder', 'Publish history', 'Your web address']} value={tab} onChange={setTab} />
+      {tab === 'Builder' && <SiteBuilder />}
+      {tab === 'Publish history' && <History />}
       {tab === 'Your web address' && <Domain />}
+      {checking && (
+        <Dialog title="Before you publish" onClose={() => setChecking(false)}>
+          <p className="muted">One publish updates your website and booking app together. Inventory, prices and seat maps are already live.</p>
+          <ul style={{ listStyle: 'none', padding: 0 }}>
+            {checks.map((c, i) => (
+              <li key={i} className="row" style={{ gap: 8, padding: '6px 0', alignItems: 'flex-start' }}>
+                {c.ok ? <CheckCircle2 size={18} color="var(--success)" /> : <AlertTriangle size={18} color={c.level === 'block' ? 'var(--error)' : 'var(--warning)'} />}
+                <span>{c.text}{!c.ok && <span className="muted small"> · {c.level === 'block' ? 'fix before publishing' : 'worth a look'}</span>}</span>
+              </li>
+            ))}
+          </ul>
+          <Field label="What changed? (optional)" hint="Shown in your publish history."><input value={note} onChange={(e) => setNote(e.target.value)} maxLength={80} /></Field>
+          <div className="row">
+            <button className="btn primary" disabled={blocked} onClick={() => { publishDraft(note.trim() || 'Published changes'); setNote(''); setChecking(false); toast('Published: website and booking app updated'); }}>Publish now</button>
+            <button className="btn" onClick={() => setChecking(false)}>Keep editing</button>
+          </div>
+        </Dialog>
+      )}
     </Page>
   );
 }
@@ -98,5 +92,53 @@ function Domain() {
       </fieldset>
       <p>Status: <Tag kind={d0.status === 'Live' ? 'ok' : 'warn'}>{d0.status}</Tag></p>
     </div>
+  );
+}
+
+const nextId = (vs: { id: string }[]) => 'v' + (Math.max(9, ...vs.map((v) => Number(v.id.slice(1)) || 0)) + 1);
+
+function publishDraft(note: string) {
+  update((d) => {
+    const t = d.tenant;
+    t.publishedBrand = structuredClone(t.brand); t.publishedSite = structuredClone(t.site);
+    const id = nextId(t.versions);
+    t.versions.unshift({ id, label: id, at: new Date().toISOString().slice(0, 16), by: d.staff[0]?.name ?? 'Owner', note, snapshot: { brand: structuredClone(t.brand), site: structuredClone(t.site) } });
+    audit(d, 'Publish', `Published ${id}`, undefined, note);
+  });
+}
+
+/** Publish history (FR-TA-044): every publish is kept; roll back to any of them. */
+function History() {
+  const db = useDb();
+  const toast = useToast();
+  const [confirm, setConfirm] = useState<string | null>(null);
+  const vs = db.tenant.versions;
+  const target = vs.find((v) => v.id === confirm);
+  return (
+    <>
+      <p className="muted">Every publish is saved. Rolling back puts an earlier version live for your website and booking app together, and records it as a new version.</p>
+      <div className="list">
+        {vs.map((v, i) => (
+          <div className="lrow" key={v.id}>
+            <div className="grow"><div className="t"><span className="mono">{v.label}</span> · {v.note || 'No note'}</div><div className="s">{niceDate(v.at.slice(0, 10))} {v.at.slice(11)} · {v.by} · theme {v.snapshot.site.theme}</div></div>
+            {i === 0 ? <Tag kind="ok">Live</Tag> : (
+              <>
+                <button className="btn sm" onClick={() => { update((d) => { d.tenant.brand = structuredClone(v.snapshot.brand); d.tenant.site = structuredClone(v.snapshot.site); }); toast(`${v.label} loaded as your draft. Not live until you publish.`); }}>Load as draft</button>
+                <button className="btn sm" onClick={() => setConfirm(v.id)}>Roll back</button>
+              </>
+            )}
+          </div>
+        ))}
+      </div>
+      {target && (
+        <Dialog title={`Roll back to ${target.label}?`} onClose={() => setConfirm(null)}>
+          <p>Your live website and booking app will change to how they were in {target.label} ({target.note || 'no note'}). Your current draft is replaced. You can roll forward again from this list.</p>
+          <div className="row">
+            <button className="btn primary" onClick={() => { update((d) => { d.tenant.brand = structuredClone(target.snapshot.brand); d.tenant.site = structuredClone(target.snapshot.site); }); publishDraft(`Rolled back to ${target.label}`); setConfirm(null); toast(`Rolled back to ${target.label}.`); }}>Roll back now</button>
+            <button className="btn" onClick={() => setConfirm(null)}>Cancel</button>
+          </div>
+        </Dialog>
+      )}
+    </>
   );
 }
