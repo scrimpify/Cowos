@@ -45,6 +45,19 @@ export interface SiteConfig {
   seoTitle: string;
   seoDescription: string;
   analyticsId: string;
+  /** the booking app's sign-in and sign-up screen, designed in the website builder; published with the site */
+  auth?: AuthPageConfig;
+}
+
+/** What a signed-out customer sees in the booking app (prototype, owner request 2026-12-16). Colours and fonts come from the brand. */
+export interface AuthPageConfig {
+  layout: 'split' | 'cover' | 'banner'; // photo beside the form, photo behind the form, photo above the form
+  images: { src: string; alt: string }[]; // up to 5, shown one after another
+  headline: string; // 8 words at most
+  welcome: string; // 25 words at most
+  points: string[]; // up to 3 short highlights
+  askEmail: 'optional' | 'required';
+  askCompany: boolean;
 }
 
 export interface Location {
@@ -122,7 +135,8 @@ export interface Product {
   typePrices: Record<string, { day?: number; month?: number }>; // by seat type id (FR-TA-068j)
   gstIncluded: boolean;
   gstRate: number;
-  policyId: string;
+  policyId: string; // fallback policy
+  policyByPeriod?: Partial<Record<'hour' | 'halfDay' | 'day' | 'week' | 'month', string>>; // one policy per booking duration
   minHours?: number;
   addOns?: { id: string; name: string; price: number; per: string }[]; // FR-BA-011
 }
@@ -130,6 +144,7 @@ export interface Product {
 export interface CancellationPolicy {
   id: string;
   name: string;
+  bestFor?: string; // shown next to the name, e.g. "Hourly meeting rooms"
   tiers: { hoursBefore: number; refundPct: number }[];
 }
 
@@ -324,7 +339,7 @@ export interface Tenant {
   site: SiteConfig;
   publishedSite?: SiteConfig;
   versions: SiteVersion[]; // publish history, newest first (FR-TA-044)
-  razorpay: { kyc: 'Pending' | 'Verified'; mode: 'Test' | 'Live' };
+  razorpay: { kyc: 'Pending' | 'Under review' | 'Verified'; mode: 'Test' | 'Live'; submittedAt?: string };
   gstin: { value: string; status: 'Verified' | 'Pending' };
   termsAccepted: boolean;
   profile: BusinessProfile;

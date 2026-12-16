@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { AlertTriangle, Download, Info } from 'lucide-react';
+import { AlertTriangle, Check, Download, Gift, Info } from 'lucide-react';
 import { addDays, audit, estimateOn, inr, messageLines, niceDate, requestSlabs, serverUsageEstimate, storageSlabs, todayIso, uid, update, useDb, type Plan } from '@cowos/proto-shared';
-import { Dialog, Field, Page, Tag, useToast } from '../ui';
+import { Dialog, Field, Page, Tabs, Tag, useToast } from '../ui';
 
 const GST = 0.18;
 const gst = (n: number) => Math.round(n * GST);
@@ -14,14 +14,14 @@ const OFFERS: Record<string, { ok: boolean; why?: string; text?: string; months?
   PAUSED1: { ok: false, why: 'This code is paused.' },
 };
 
-/** Billing with SSPL (F13 FR-TA-175, 176, 181, 182, 183). Phase 2 per D22/C27: at launch SSPL runs billing in Super Admin. No wallet (D27). */
+/** Plan and billing: what the tenant pays SSPL (F13). Phase 2 per D22/C27: at launch SSPL runs billing in Super Admin. No wallet (D27). */
 export function Billing() {
   const db = useDb();
   const toast = useToast();
   const b = db.billing;
   const t = db.tenant;
   const today = todayIso();
-  const [choose, setChoose] = useState(false);
+  const [choose, setChoose] = useState<string | null>(null);
   const [cancelSwitch, setCancelSwitch] = useState(false);
   const [code, setCode] = useState('');
   const [codeMsg, setCodeMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -36,24 +36,21 @@ export function Billing() {
   const msgs = messageLines(b, plan).map((m) => (trial ? { ...m, extra: 0, amount: 0 } : m));
   const msgTotal = msgs.reduce((n, m) => n + m.amount, 0);
   const bookingsValue = db.bookings.filter((x) => x.date.startsWith(today.slice(0, 7)) && x.status !== 'Cancelled').reduce((n, x) => n + x.amount, 0);
-  const trialEnds = addDays(today, t.trial.days - t.trial.dayOf);
+  const daysLeft = t.trial.days - t.trial.dayOf;
+  const trialEnds = addDays(today, daysLeft);
   const free = !!b.offer;
   const usageEst = serverUsageEstimate(b);
   const planFee = plan?.type === 'Fixed fee' ? plan.fee ?? 0 : 0;
   const monthTotal = (free ? 0 : plan?.type === 'Usage' ? usageEst : planFee) + msgTotal;
-
-  const status = trial
-    ? { kind: 'warn' as const, text: `Trial ends ${niceDate(trialEnds)}. No charges during the trial.`, action: 'Choose a plan' }
-    : due
-      ? { kind: (due.due < today ? 'bad' : 'warn') as 'bad' | 'warn', text: `${inr(dueAmt(due))} due by ${niceDate(due.due)}${due.due < today ? '. Past due' : ''}.`, action: 'Pay now' }
-      : { kind: 'ok' as const, text: 'Nothing due.', action: '' };
+  const costs = offerable.map((p) => ({ p, c: estimateOn(b, p) }));
+  const cheapest = costs.length ? costs.reduce((a, c) => (c.c < a.c ? c : a), costs[0]) : undefined;
 
   function pay(id: string) {
     update((d) => { const i = d.billing.invoices.find((x) => x.id === id)!; i.paid = true; audit(d, 'Refund', `Paid server invoice ${i.number}`); });
-    toast('Paid through Razorpay (simulated). Receipt sent by email.');
+    toast('Paid (simulated). Receipt sent by email.');
   }
   function applyCode() {
-    if (b.offer) return setCodeMsg({ ok: false, text: 'This tenant already has a code. One code per tenant.' });
+    if (b.offer) return setCodeMsg({ ok: false, text: 'You already have a code. One code per business.' });
     if (b.offerAttempts >= 5) return setCodeMsg({ ok: false, text: 'Too many attempts. Try again in an hour.' });
     const o = OFFERS[code.trim().toUpperCase()];
     update((d) => { d.billing.offerAttempts += 1; });
@@ -67,120 +64,173 @@ export function Billing() {
     update((d) => { d.billing.alertAmount = n > 0 ? n : undefined; });
     toast(n > 0 ? `You will be told at 80% and 100% of ${inr(n)}.` : 'Usage alert cleared.');
   }
+  const included = (p: Plan) => [
+    p.type === 'Fixed fee' ? 'Website, booking app and Tenant Admin' : 'Website, booking app and Tenant Admin',
+    'Unlimited bookings, 0% commission',
+    p.type === 'Fixed fee' ? 'Server usage unlimited, never metered' : 'Pay only for what you use, like an electricity bill',
+    p.allowance ? `${p.allowance.whatsapp.toLocaleString('en-IN')} WhatsApp, ${p.allowance.sms} SMS and ${p.allowance.email.toLocaleString('en-IN')} emails a month` : 'Every message charged at a small set price',
+  ];
+
+  const [tab, setTab] = useState('This month');
+  const [showCode, setShowCode] = useState(false);
+  const usedOf = (m: (typeof msgs)[number]) => `${m.used.toLocaleString('en-IN')}${m.allowance ? ` of ${m.allowance.toLocaleString('en-IN')}` : ''}`;
+
+  const codeBox = (
+    <div className="card" style={{ padding: 20 }}>
+      <h3 style={{ marginTop: 0 }}>Offer code</h3>
+      {b.offer ? <p className="small" style={{ margin: 0 }}><Gift size={14} style={{ verticalAlign: -2 }} /> <b>{b.offer.code}</b>: {b.offer.text}. {b.offer.monthsLeft} months left. We remind you 30 and 7 days before it ends.</p> : (
+        <>
+          <p className="muted small" style={{ marginTop: 0 }}>Got a code from the Cowos team? Enter it here.</p>
+          <div className="row" style={{ gap: 8 }}>
+            <input type="text" style={{ width: 200 }} aria-label="Offer code" placeholder="e.g. WELCOME6" value={code} onChange={(e) => { setCode(e.target.value); setCodeMsg(null); }} />
+            <button className="btn" disabled={!code.trim()} onClick={applyCode}>Apply</button>
+          </div>
+          <p className="hint">Prototype: WELCOME6 works. OLD2025, USEDUP1 and PAUSED1 show why a code is refused.</p>
+        </>
+      )}
+      {codeMsg && <p className="small" style={{ color: codeMsg.ok ? 'var(--success)' : 'var(--error)' }}>{codeMsg.text}</p>}
+    </div>
+  );
 
   return (
-    <Page title="Billing" sub="What you pay SSPL for Cowos. Cowos takes 0% of your bookings." feat="F13 billing, plans and offer codes (FR-TA-175, 176, 181, 182, 183). Phase 2 screen (D22, C27)">
-      <div className="alert info" style={{ display: 'flex', gap: 8 }}><Info size={18} style={{ flex: 'none', marginTop: 2 }} /><span>This is a <b>Phase 2</b> screen. At launch SSPL runs billing from Super Admin, you get every invoice and payment link by email and WhatsApp, and Tenant Admin shows only the status banner. There is no wallet: messages are lines on the invoice (D27).</span></div>
+    <Page title="Your Cowos plan" help={["This is what you pay for the Cowos software. It is separate from what your customers pay you.","During the free trial you pay nothing. When it ends, choose a plan below.","Messages to your customers (WhatsApp, SMS and email) are included up to a monthly amount."]} sub="What you pay for Cowos. You keep 100% of your booking money.">
+      {trial ? (
+        <>
+          {/* Trial: where you stand, then pick a plan. Nothing else to read. */}
+          <div className="planhero">
+            <div>
+              <span className="label">Your plan</span>
+              <h2 style={{ margin: '6px 0 4px', fontSize: '1.75rem' }}>Free trial · ₹0</h2>
+              <p className="muted" style={{ margin: '6px 0 14px' }}>The trial ends on {niceDate(trialEnds)} or at your {t.trial.milestone}th booking, whichever comes first. Then choose a plan to keep taking bookings.</p>
+              <div className="meter"><div className="row"><span>Days</span><b>{t.trial.dayOf} of {t.trial.days}</b></div><span className="progress"><i style={{ width: `${(t.trial.dayOf / t.trial.days) * 100}%` }} /></span></div>
+              <div className="meter"><div className="row"><span>Bookings</span><b>{t.trial.bookingsSoFar} of {t.trial.milestone}</b></div><span className="progress"><i style={{ width: `${(t.trial.bookingsSoFar / t.trial.milestone) * 100}%` }} /></span></div>
+            </div>
+            <div className="side">
+              <span className="label">This month</span>
+              <p style={{ margin: '8px 0 0' }}>Bookings taken: <b>{inr(bookingsValue)}</b><br />Cowos's share: <b>₹0</b></p>
+              <p className="muted small" style={{ margin: '14px 0 0' }}>Messages to your customers are free during the trial, up to a daily limit.</p>
+            </div>
+          </div>
 
-      <div className={`alert ${status.kind}`} style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-        <span style={{ flex: 1 }}><b>{status.text}</b>{trial && ` ${t.trial.bookingsSoFar} of ${t.trial.milestone} bookings, ${t.trial.days - t.trial.dayOf} days left.`}</span>
-        {trial && <button className="btn primary sm" onClick={() => setChoose(true)}>{status.action}</button>}
-        {!trial && due && <button className="btn primary sm" onClick={() => pay(due.id)}>{status.action}</button>}
-      </div>
-
-      <div className="grid2" style={{ alignItems: 'start' }}>
-        <div className="card" style={{ padding: 20 }}>
-          <h3 style={{ marginTop: 0 }}>This month so far</h3>
-          {trial ? <p className="muted">You are on the free trial, so nothing is billed. Messages in the trial are free up to a daily cap.</p> : (
-            <>
-              <div className="row" style={{ justifyContent: 'space-between' }}>
-                <div><b>{plan?.type === 'Usage' ? 'Usage plan' : 'Fixed plan'} · {plan?.name}</b><div className="muted small">{plan?.blurb}</div></div>
-                <button className="btn sm" onClick={() => setChoose(true)}>Change</button>
-              </div>
-              {b.scheduled && (
-                <p className="small" style={{ margin: '8px 0 0' }}>Switching to <b>{b.plans.find((p) => p.id === b.scheduled!.planId)?.name}</b> from {niceDate(b.scheduled.from)}. <button className="linklike" onClick={() => setCancelSwitch(true)}>Cancel</button></p>
-              )}
-              {free && <p className="small" style={{ color: 'var(--success)' }}>Offer {b.offer!.code}: plan fee and server usage free, {b.offer!.monthsLeft} months left.</p>}
-              <table style={{ marginTop: 12, width: '100%' }}><tbody>
-                {plan?.type === 'Fixed fee'
-                  ? <tr><td>Plan fee</td><td className="money" style={{ textAlign: 'right' }}>{free ? <s>{inr(planFee)}</s> : inr(planFee)}</td></tr>
-                  : <>
-                    <tr><td>Server requests · {b.usage.requests.toLocaleString('en-IN')} units</td><td className="money" style={{ textAlign: 'right' }}>{inr(requestSlabs(b.usage.requests).reduce((n, l) => n + l.amount, 0))}</td></tr>
-                    {requestSlabs(b.usage.requests).map((l) => <tr key={l.label}><td className="muted small" style={{ paddingLeft: 16 }}>{l.label}: {l.units.toLocaleString('en-IN')}</td><td className="muted small" style={{ textAlign: 'right' }}>{inr(l.amount)}</td></tr>)}
-                    <tr><td>Storage · {b.usage.storage.toLocaleString('en-IN')} units</td><td className="money" style={{ textAlign: 'right' }}>{inr(storageSlabs(b.usage.storage).reduce((n, l) => n + l.amount, 0))}</td></tr>
-                  </>}
-                {msgs.filter((m) => m.amount > 0).map((m) => <tr key={m.channel}><td>{CHANNEL[m.channel]} above allowance · {m.extra.toLocaleString('en-IN')} messages</td><td className="money" style={{ textAlign: 'right' }}>{inr(m.amount)}</td></tr>)}
-                <tr><td><b>About</b></td><td className="money" style={{ textAlign: 'right' }}><b>{inr(monthTotal)} + GST</b></td></tr>
-              </tbody></table>
-              <p className="hint">{plan?.type === 'Usage' ? 'Estimate. Final on the 1st.' : 'Estimate of the message lines. Final on the 1st.'} Sample prices in this prototype.</p>
-              {b.usagePlanEnabled && plan && (() => { const other = b.plans.find((p) => p.id !== plan.id && p.active && (p.type !== plan.type)); return other ? <p className="small muted">Last month on {other.name}: about {inr(estimateOn(b, other))}.</p> : null; })()}
-            </>
-          )}
-          <p className="small" style={{ marginBottom: 0 }}>0% commission: <b>₹0</b> on <b>{inr(bookingsValue)}</b> of bookings this month.</p>
-        </div>
-
-        <div className="card" style={{ padding: 20 }}>
-          <h3 style={{ marginTop: 0 }}>Messages this month</h3>
-          {msgs.map((m) => {
-            const pct = m.allowance ? Math.min(100, (m.used / m.allowance) * 100) : 0;
-            return (
-              <div key={m.channel} style={{ margin: '10px 0' }}>
-                <div className="row" style={{ justifyContent: 'space-between' }}><span>{CHANNEL[m.channel]}</span><span className="small">{m.used.toLocaleString('en-IN')}{m.allowance && !trial ? ` of ${m.allowance.toLocaleString('en-IN')}` : ''}</span></div>
-                <div className="progress" style={{ display: 'block', width: '100%' }}><i style={{ width: `${pct}%`, background: m.extra > 0 ? 'var(--warning)' : undefined }} /></div>
-                {m.extra > 0 && <p className="small" style={{ color: 'var(--warning)', margin: '4px 0 0' }}>{CHANNEL[m.channel]} allowance used. Extra messages are charged on your invoice. They are never blocked.</p>}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {!trial && (
-        <div className="card" style={{ padding: 20, marginTop: 16 }}>
-          <h3 style={{ marginTop: 0 }}>Invoices from SSPL</h3>
-          <div className="list">
-            {b.invoices.length === 0 && <p className="muted">No invoices yet. The first one is raised on the 1st.</p>}
-            {b.invoices.map((i) => (
-              <div className="lrow" key={i.id}>
-                <div className="grow"><div className="t mono">{i.number}</div><div className="s">{i.lines.map((l) => l.text).join(' · ')} · issued {niceDate(i.issued)} · due {niceDate(i.due)}</div></div>
-                <span className="money">{inr(dueAmt(i))}</span>
-                <Tag kind={i.paid ? 'ok' : i.due < today ? 'bad' : 'warn'}>{i.paid ? 'Paid' : i.due < today ? 'Past due' : 'Due'}</Tag>
-                {!i.paid && <button className="btn sm primary" onClick={() => pay(i.id)}>Pay</button>}
-                <button className="btn sm" onClick={() => toast(`${i.number}.pdf downloaded (simulated).`)}><Download size={14} /> PDF</button>
+          <h2 style={{ fontSize: '1.25rem', margin: '0 0 4px' }}>Choose a plan</h2>
+          <p className="muted" style={{ margin: '0 0 18px' }}>Every plan has every feature. They only differ in how you pay.</p>
+          <div className="plancards">
+            {costs.map(({ p, c }) => (
+              <div key={p.id} className="plancard">
+                {cheapest?.p.id === p.id && costs.length > 1 && <span className="ribbon"><Tag kind="ok">Lowest for you</Tag></span>}
+                <b style={{ fontSize: '1.125rem' }}>{p.name}</b>
+                <div className="bigprice" style={{ fontSize: '2rem' }}>{p.type === 'Fixed fee' ? <>{inr(p.fee ?? 0)}<small> /month + GST</small></> : <>₹0<small> fee, pay per use</small></>}</div>
+                <ul className="ticks" style={{ flex: 1 }}>{included(p).slice(2).map((x) => <li key={x} className="small"><Check size={15} />{x}</li>)}</ul>
+                {costs.length > 1 && <p className="small" style={{ margin: 0 }}>At your usage: about <b>{inr(c)}</b> a month</p>}
+                <button className="btn primary" onClick={() => setChoose(p.id)}>Choose {p.name}</button>
               </div>
             ))}
           </div>
-        </div>
+          {b.offer || showCode ? codeBox : <p className="small"><button className="linklike" onClick={() => setShowCode(true)}>Have an offer code?</button></p>}
+        </>
+      ) : (
+        <>
+          {/* Active: one summary card with the three answers owners look for: what plan, what is due, what next */}
+          <div className="planhero">
+            <div>
+              <span className="label">Your plan</span>
+              <h2 style={{ margin: '6px 0 4px', fontSize: '1.75rem' }}>{plan?.name} <Tag>{plan?.type === 'Usage' ? 'Pay as you use' : 'Fixed monthly fee'}</Tag></h2>
+              <div className="bigprice">{plan?.type === 'Usage' ? 'Pay as you use' : <>{free ? <s style={{ opacity: .4 }}>{inr(planFee)}</s> : inr(planFee)} <small>/ month + GST</small></>}</div>
+              {free && <p className="small" style={{ color: 'var(--success)', margin: '8px 0 0' }}><Gift size={14} style={{ verticalAlign: -2 }} /> Offer {b.offer!.code}: plan fee free for {b.offer!.monthsLeft} more months.</p>}
+              {b.scheduled && <div className="alert info" style={{ marginTop: 14 }}>Switching to <b>{b.plans.find((p) => p.id === b.scheduled!.planId)?.name}</b> on {niceDate(b.scheduled.from)}. <button className="linklike" onClick={() => setCancelSwitch(true)}>Cancel the switch</button></div>}
+              <div className="row" style={{ marginTop: 14, gap: 8 }}>
+                {offerable.length > 1 && <button className="btn" onClick={() => setChoose('')}>Change plan</button>}
+              </div>
+            </div>
+            <div className="side">
+              {due ? (
+                <>
+                  <span className="label">{due.due < today ? 'Overdue' : 'To pay now'}</span>
+                  <div style={{ font: '800 1.75rem var(--font-ui)', margin: '6px 0 2px', color: due.due < today ? 'var(--error)' : undefined }}>{inr(dueAmt(due))}</div>
+                  <p className="muted small" style={{ margin: '0 0 12px' }}>due {niceDate(due.due)}</p>
+                  <button className="btn primary" onClick={() => pay(due.id)}>Pay now</button>
+                </>
+              ) : (
+                <>
+                  <span className="label">Nothing to pay now</span>
+                  <p className="muted small" style={{ margin: '6px 0 0' }}>Every invoice is paid.</p>
+                </>
+              )}
+              <hr style={{ border: 0, borderTop: '1px solid var(--border)', margin: '18px 0' }} />
+              <span className="label">Next bill</span>
+              <div style={{ font: '700 1.25rem var(--font-ui)', margin: '4px 0 2px' }}>about {inr(monthTotal + gst(monthTotal))}</div>
+              <p className="muted small" style={{ margin: 0 }}>incl. GST, on {niceDate(nextFirst(today))} · paid by {b.payment ? b.payment.kind : 'payment link'}</p>
+            </div>
+          </div>
+
+          <Tabs tabs={['This month', 'Invoices', 'Offer code and alert']} value={tab} onChange={setTab} counts={unpaid.length ? { Invoices: unpaid.length } : undefined} />
+
+          {tab === 'This month' && (
+            <div className="card" style={{ padding: 24 }}>
+              <table className="receipt"><tbody>
+                {plan?.type === 'Fixed fee'
+                  ? <tr><td>{plan.name} plan fee</td><td className="money" style={{ textAlign: 'right' }}>{free ? <><s className="muted">{inr(planFee)}</s> ₹0</> : inr(planFee)}</td></tr>
+                  : <>
+                    <tr><td>Server requests · {b.usage.requests.toLocaleString('en-IN')} units</td><td className="money" style={{ textAlign: 'right' }}>{inr(requestSlabs(b.usage.requests).reduce((n, l) => n + l.amount, 0))}</td></tr>
+                    <tr><td>Storage · {b.usage.storage.toLocaleString('en-IN')} units</td><td className="money" style={{ textAlign: 'right' }}>{inr(storageSlabs(b.usage.storage).reduce((n, l) => n + l.amount, 0))}</td></tr>
+                  </>}
+                {msgs.map((m) => {
+                  const pct = m.allowance ? Math.min(100, (m.used / m.allowance) * 100) : 0;
+                  return (
+                    <tr key={m.channel}>
+                      <td>
+                        {CHANNEL[m.channel]} messages <span className="muted small">· {usedOf(m)} {m.allowance ? 'included' : 'sent'}</span>
+                        {m.allowance ? <span className="progress" style={{ display: 'block', maxWidth: 260, marginTop: 6 }}><i style={{ width: `${pct}%`, background: m.extra > 0 ? 'var(--warning)' : undefined }} /></span> : null}
+                        {m.extra > 0 && <div className="small" style={{ color: 'var(--warning)' }}>{m.extra.toLocaleString('en-IN')} extra. They are still sent, and added to your bill.</div>}
+                      </td>
+                      <td className="money" style={{ textAlign: 'right' }}>{inr(m.amount)}</td>
+                    </tr>
+                  );
+                })}
+                <tr><td className="muted">GST 18%</td><td className="money muted" style={{ textAlign: 'right' }}>{inr(gst(monthTotal))}</td></tr>
+                <tr className="total"><td>Estimated total</td><td className="money" style={{ textAlign: 'right' }}>{inr(monthTotal + gst(monthTotal))}</td></tr>
+              </tbody></table>
+              <p className="hint">An estimate until the 1st, when the invoice is raised. Bookings this month: {inr(bookingsValue)}; Cowos's share: ₹0. Sample prices.</p>
+            </div>
+          )}
+
+          {tab === 'Invoices' && (
+            <div className="list">
+              {b.invoices.length === 0 && <p className="muted" style={{ padding: 16 }}>No invoices yet. The first one is raised on the 1st.</p>}
+              {b.invoices.map((i) => (
+                <div className="lrow" key={i.id}>
+                  <div className="grow"><div className="t">{niceDate(i.issued)} <span className="mono muted small">{i.number}</span></div><div className="s">{i.lines.map((l) => l.text).join(' · ')} · due {niceDate(i.due)}</div></div>
+                  <span className="money">{inr(dueAmt(i))}</span>
+                  <Tag kind={i.paid ? 'ok' : i.due < today ? 'bad' : 'warn'}>{i.paid ? 'Paid' : i.due < today ? 'Late' : 'Due'}</Tag>
+                  {!i.paid && <button className="btn sm primary" onClick={() => pay(i.id)}>Pay</button>}
+                  <button className="iconbtn sm" aria-label="Download PDF" onClick={() => toast(`${i.number}.pdf downloaded (simulated).`)}><Download size={16} /></button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {tab === 'Offer code and alert' && (
+            <div className="grid2" style={{ alignItems: 'start' }}>
+              {codeBox}
+              <div className="card" style={{ padding: 20 }}>
+                <h3 style={{ marginTop: 0 }}>Spending alert</h3>
+                <p className="muted small" style={{ marginTop: 0 }}>We message you when your bill reaches 80% and 100% of this amount. Your site and bookings never stop.</p>
+                <div className="row" style={{ gap: 8 }}>
+                  <span>₹</span><input type="number" min={0} style={{ width: 140 }} aria-label="Monthly amount" placeholder={String(Math.ceil((plan?.type === 'Usage' ? usageEst : planFee) / 100) * 100 || 100)} value={alertText} onChange={(e) => setAlertText(e.target.value)} />
+                  <button className="btn" onClick={saveAlert}>Save</button>
+                </div>
+              </div>
+            </div>
+          )}
+        </>
       )}
 
-      <div className="grid2" style={{ marginTop: 16, alignItems: 'start' }}>
-        <div className="card" style={{ padding: 20 }}>
-          <h3 style={{ marginTop: 0 }}>How you pay</h3>
-          {b.payment ? <p><b>{b.payment.kind}</b> <span className="muted small">since {niceDate(b.payment.since)}</span>{b.payment.kind === 'UPI Autopay' && <span className="muted small"> · up to ₹5,000 a month</span>}</p> : <p className="muted">No payment method yet. You add one when you choose a plan.</p>}
-          {b.payment && <button className="btn sm" onClick={() => setChoose(true)}>Change</button>}
-        </div>
-        <div className="card" style={{ padding: 20 }}>
-          <h3 style={{ marginTop: 0 }}>Cowos offer code</h3>
-          {b.offer ? <p className="small"><b>{b.offer.code}</b>: {b.offer.text}. {b.offer.monthsLeft} months left. We tell you 30 and 7 days before it ends.</p> : (
-            <>
-              <div className="row" style={{ gap: 8 }}>
-                <input type="text" style={{ width: 180 }} aria-label="Offer code" placeholder="Code from SSPL" value={code} onChange={(e) => { setCode(e.target.value); setCodeMsg(null); }} />
-                <button className="btn" disabled={!code.trim()} onClick={applyCode}>Apply</button>
-              </div>
-              <p className="hint">Prototype codes: WELCOME6 works. OLD2025, USEDUP1 and PAUSED1 show the refusal reasons. 5 tries an hour.</p>
-            </>
-          )}
-          {codeMsg && <p className="small" style={{ color: codeMsg.ok ? 'var(--success)' : 'var(--error)' }}>{codeMsg.text}</p>}
-        </div>
+      <div className="simnote" style={{ marginTop: 24 }}>
+        <Info size={16} style={{ flex: 'none' }} />
+        <span>Prototype notes. This screen is planned for a later version: at launch the Cowos team bills you and sends invoices and payment links by email and WhatsApp. <label style={{ display: 'inline-flex', gap: 6, alignItems: 'center', marginLeft: 6 }}><input type="checkbox" checked={b.usagePlanEnabled} onChange={(e) => update((d) => { d.billing.usagePlanEnabled = e.target.checked; })} /> Show the "Pay as you use" plan</label></span>
       </div>
 
-      {!trial && (
-        <div className="card" style={{ padding: 20, marginTop: 16 }}>
-          <h3 style={{ marginTop: 0 }}>Usage alert</h3>
-          <p className="muted small">We message you by email and WhatsApp (free) when this month's server estimate passes 80% and 100% of your amount. Alerts never stop your site or bookings.</p>
-          <div className="row" style={{ gap: 8 }}>
-            <span>₹</span><input type="number" min={0} style={{ width: 140 }} aria-label="Monthly server amount" placeholder={String(Math.ceil((plan?.type === 'Usage' ? usageEst : planFee) / 100) * 100 || 100)} value={alertText} onChange={(e) => setAlertText(e.target.value)} />
-            <button className="btn" onClick={saveAlert}>Save</button>
-          </div>
-          <p className="hint">Server usage only, before GST. Leave empty to be told once if the estimate passes last month's invoice by 50%.</p>
-        </div>
-      )}
-
-      <p className="hint" style={{ marginTop: 16 }}>
-        Prototype switch for the <span className="mono">usage_plan_enabled</span> flag, normally set by SSPL:{' '}
-        <label className="row" style={{ display: 'inline-flex', gap: 6 }}><input type="checkbox" checked={b.usagePlanEnabled} onChange={(e) => update((d) => { d.billing.usagePlanEnabled = e.target.checked; })} /> Usage plan visible</label>
-      </p>
-
-      {choose && <ChoosePlan plans={offerable} current={plan} trial={trial} onClose={() => setChoose(false)} />}
+      {choose !== null && <ChoosePlan plans={offerable} current={plan} trial={trial} initial={choose} onClose={() => setChoose(null)} />}
       {cancelSwitch && (
         <Dialog title={`Stay on ${plan?.name}?`} onClose={() => setCancelSwitch(false)}>
           <p>The switch will not happen and you stay on {plan?.name}.</p>
@@ -191,12 +241,12 @@ export function Billing() {
   );
 }
 
-function ChoosePlan({ plans, current, trial, onClose }: { plans: Plan[]; current?: Plan; trial: boolean; onClose: () => void }) {
+function ChoosePlan({ plans, current, trial, initial, onClose }: { plans: Plan[]; current?: Plan; trial: boolean; initial?: string; onClose: () => void }) {
   const db = useDb();
   const toast = useToast();
   const b = db.billing;
   const today = todayIso();
-  const [sel, setSel] = useState('');
+  const [sel, setSel] = useState(initial ?? '');
   const [method, setMethod] = useState<'Razorpay payment link' | 'UPI Autopay'>(b.payment?.kind ?? 'Razorpay payment link');
   const costs = plans.map((p) => ({ p, c: estimateOn(b, p) }));
   const cheapest = costs.reduce((a, c) => (c.c < a.c ? c : a), costs[0]);

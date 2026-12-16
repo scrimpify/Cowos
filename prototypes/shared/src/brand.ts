@@ -41,6 +41,18 @@ export function deriveRoles(primary: string): { primary: string; onPrimary: stri
   return { primary: p, onPrimary, tint, usedFallback };
 }
 
+/** The sample colour sets a tenant can pick in Tenant Admin, Edit website. Shared so the booking app prototype can preview them. */
+export const PALETTES: { name: string; primary: string; secondary: string; accent: string; background: string }[] = [
+  { name: 'Terracotta', primary: '#C0322A', secondary: '#2A1E1B', accent: '#F2B544', background: '#FFFBF7' },
+  { name: 'Forest', primary: '#1F6F4A', secondary: '#13261D', accent: '#E9B949', background: '#F7FAF6' },
+  { name: 'Ocean', primary: '#1658B8', secondary: '#0E1B33', accent: '#26B5A5', background: '#F6F9FD' },
+  { name: 'Plum', primary: '#7A2E8E', secondary: '#24132B', accent: '#F28C6B', background: '#FBF7FC' },
+  { name: 'Charcoal', primary: '#222222', secondary: '#111111', accent: '#E4572E', background: '#FFFFFF' },
+  { name: 'Saffron', primary: '#B45309', secondary: '#2B1A08', accent: '#0F766E', background: '#FFFBF2' },
+  { name: 'Teal', primary: '#0F766E', secondary: '#0B2624', accent: '#F59E0B', background: '#F5FBFA' },
+  { name: 'Rose', primary: '#BE185D', secondary: '#2A0F1C', accent: '#6366F1', background: '#FFF7FA' },
+];
+
 export const FONT_PAIRS: Record<string, { label: string; display: string; body: string }> = {
   'loft-a': { label: 'Loft A · Big Shoulders + Barlow', display: 'Big Shoulders Display', body: 'Barlow' },
   'loft-b': { label: 'Loft B · Anek Latin', display: 'Anek Latin', body: 'Anek Latin' },

@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { AlertTriangle, CheckCircle2, History as HistoryIcon, Tag as TagIcon } from 'lucide-react';
 import { siteChecks, update, useDb } from '@cowos/proto-shared';
 import { audit, niceDate } from '@cowos/proto-shared';
-import { Dialog, Field, Page, Tabs, Tag, useToast } from '../ui';
+import { Dialog, Field, Tag, useToast } from '../ui';
 import { SiteBuilder } from '../site/SiteBuilder';
 
 export function Site() {
   const db = useDb();
   const toast = useToast();
-  const [tab, setTab] = useState('Builder');
   const [checking, setChecking] = useState(false);
+  const [history, setHistory] = useState(false);
   const [note, setNote] = useState('');
   const t = db.tenant;
   const dirty = JSON.stringify([t.brand, t.site]) !== JSON.stringify([t.publishedBrand, t.publishedSite]);
@@ -17,19 +18,20 @@ export function Site() {
   const blocked = checks.some((c) => !c.ok && c.level === 'block');
 
   return (
-    <Page title="Website builder" sub="Build your website and booking app together. Preview both, then publish once." feat="F03 builder, themes and branding (FR-TA-020 to 036, C20), F04 publishing and domains (C29)"
-      actions={<>
-        {dirty ? <Tag kind="warn">Draft saved · Not live</Tag> : <Tag kind="ok">Live · no changes</Tag>}
-        <button className="btn" disabled={!dirty} onClick={() => update((d) => { d.tenant.brand = structuredClone(d.tenant.publishedBrand!); d.tenant.site = structuredClone(d.tenant.publishedSite!); })}>Discard changes</button>
-        <button className="btn primary" onClick={() => setChecking(true)}>Publish</button>
-      </>}>
-      <Tabs tabs={['Builder', 'Publish history', 'Your web address']} value={tab} onChange={setTab} />
-      {tab === 'Builder' && <SiteBuilder />}
-      {tab === 'Publish history' && <History />}
-      {tab === 'Your web address' && <Domain />}
+    <>
+      <SiteBuilder
+        status={dirty ? <Tag kind="warn">Unpublished changes</Tag> : <Tag kind="ok">Live</Tag>}
+        address={<><Domain /><hr style={{ border: 0, borderTop: '1px solid var(--border)', margin: '20px 0' }} /><p className="hint">Discounts for your website visitors live in <Link to="/promos"><TagIcon size={13} /> Discount codes</Link>.</p></>}
+        footer={<>
+          <button className="btn primary" style={{ flex: 1 }} disabled={!dirty} onClick={() => setChecking(true)}>{dirty ? 'Publish changes' : 'Everything is live'}</button>
+          <button className="btn" disabled={!dirty} onClick={() => { update((d) => { d.tenant.brand = structuredClone(d.tenant.publishedBrand!); d.tenant.site = structuredClone(d.tenant.publishedSite!); }); toast('Changes discarded'); }}>Discard</button>
+          <button className="iconbtn" title="Publish history" aria-label="Publish history" onClick={() => setHistory(true)}><HistoryIcon size={18} /></button>
+        </>}
+      />
+      {history && <Dialog title="Publish history" wide onClose={() => setHistory(false)}><History /></Dialog>}
       {checking && (
         <Dialog title="Before you publish" onClose={() => setChecking(false)}>
-          <p className="muted">One publish updates your website and booking app together. Inventory, prices and seat maps are already live.</p>
+          <p className="muted">One publish updates your website and booking app together. Prices, seat maps and workspaces are already live and don't need publishing.</p>
           <ul style={{ listStyle: 'none', padding: 0 }}>
             {checks.map((c, i) => (
               <li key={i} className="row" style={{ gap: 8, padding: '6px 0', alignItems: 'flex-start' }}>
@@ -45,7 +47,7 @@ export function Site() {
           </div>
         </Dialog>
       )}
-    </Page>
+    </>
   );
 }
 
@@ -56,21 +58,21 @@ function Domain() {
   const [own, setOwn] = useState(d0.ownDomain);
   const validDomain = /^(?!-)[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(own);
   return (
-    <div style={{ maxWidth: 640 }}>
+    <div>
       <fieldset style={{ border: 0, padding: 0 }}>
-        <legend className="label" style={{ marginBottom: 8 }}>How should customers find you?</legend>
-        <label className="panel row" style={{ gap: 12, cursor: 'pointer', alignItems: 'flex-start' }}>
+        <legend className="label" style={{ marginBottom: 8 }}>Your web address</legend>
+        <label className="panel row" style={{ gap: 12, cursor: 'pointer', alignItems: 'flex-start', minWidth: 0 }}>
           <input type="radio" name="dom" checked={d0.choice === 'cowos'} onChange={() => update((d) => { d.tenant.domain.choice = 'cowos'; d.tenant.domain.status = 'Live'; })} />
-          <span style={{ flex: 1 }}>
-            <b>A Cowos address</b> (free, ready now)
-            <div className="small muted">Website: <span className="mono">{d0.slug}.sites.scrimpifysoftware.com</span><br />Booking: <span className="mono">{d0.slug}.booking.scrimpifysoftware.com</span></div>
-            {d0.choice === 'cowos' && <div style={{ marginTop: 8 }}><input type="text" aria-label="Address name" value={d0.slug} style={{ maxWidth: 220 }} onChange={(e) => update((d) => { d.tenant.domain.slug = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''); })} /></div>}
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <b>A free Cowos address</b>
+            {d0.choice === 'cowos' && <div style={{ margin: '8px 0' }}><span className="small" style={{ display: 'block', marginBottom: 4 }}>Your name in the address</span><input aria-label="Your name in the address" type="text" value={d0.slug} style={{ maxWidth: 220 }} onChange={(e) => update((d) => { d.tenant.domain.slug = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''); })} /></div>}
+            <div className="small muted" style={{ overflowWrap: 'anywhere' }}>Website: <b>{d0.slug}.sites.scrimpifysoftware.com</b><br />Booking app: <b>{d0.slug}.booking.scrimpifysoftware.com</b></div>
           </span>
         </label>
         <label className="panel row" style={{ gap: 12, cursor: 'pointer', alignItems: 'flex-start' }}>
           <input type="radio" name="dom" checked={d0.choice === 'own'} onChange={() => update((d) => { d.tenant.domain.choice = 'own'; d.tenant.domain.status = d.tenant.domain.ownDomain ? 'Waiting for DNS' : 'Not set'; })} />
           <span style={{ flex: 1 }}>
-            <b>My own domain</b> (you buy it; Cowos never buys domains for you)
+            <b>My own domain</b><div className="small muted">One you already bought, like mycowork.in</div>
             {d0.choice === 'own' && (
               <div style={{ marginTop: 8 }}>
                 <Field label="Domain you own" error={own && !validDomain ? 'Enter a domain like mycowork.in' : undefined}><input type="text" value={own} placeholder="mycowork.in" onChange={(e) => setOwn(e.target.value.trim().toLowerCase())} /></Field>

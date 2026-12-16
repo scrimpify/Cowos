@@ -27,7 +27,7 @@ export function Reports() {
   }, [db.bookings, db.products, days]);
 
   function exportCsv() {
-    const rows = [['Ref', 'Date', 'Product', 'Amount', 'GST', 'Status', 'Source'],
+    const rows = [['Ref', 'Date', 'Workspace', 'Amount', 'GST', 'Status', 'Source'],
       ...r.bs.map((b) => [b.ref, b.date, db.products.find((p) => p.id === b.productId)?.name ?? '', b.amount, b.gst, b.status, b.source])];
     const url = URL.createObjectURL(new Blob([rows.map((x) => x.join(',')).join('\n')], { type: 'text/csv' }));
     const a = document.createElement('a'); a.href = url; a.download = 'cowos-report.csv'; a.click(); URL.revokeObjectURL(url);
@@ -35,7 +35,7 @@ export function Reports() {
   }
 
   return (
-    <Page title="Reports" sub="Computed from your bookings. Prototype data." feat="F11 reports and exports"
+    <Page title="Reports" help={["How your business is doing: income, busy days, which workspaces sell, and how many enquiries become bookings.","Download any report as a spreadsheet."]} sub="How your business is doing, worked out from your bookings." feat="F11 reports and exports"
       actions={<button className="btn" onClick={exportCsv}><Download size={16} /> Export CSV</button>}>
       <Tabs tabs={['Last 7 days', 'Last 30 days', 'Last 90 days']} value={range} onChange={setRange} />
       <div className="statrow">
@@ -46,7 +46,7 @@ export function Reports() {
       </div>
       <div className="grid2">
         <div className="card" style={{ padding: 20 }}>
-          <h3 style={{ marginTop: 0 }}>Revenue by product</h3>
+          <h3 style={{ marginTop: 0 }}>Revenue by workspace</h3>
           {r.byProduct.map((p) => (
             <div key={p.name} style={{ margin: '10px 0' }}>
               <div className="row" style={{ justifyContent: 'space-between' }}><span>{p.name}</span><span className="money">{inr(p.revenue)} · {p.count}</span></div>

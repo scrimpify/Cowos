@@ -14,10 +14,20 @@ import { Invoices } from './pages/Invoices';
 import { Profile } from './pages/Profile';
 import { Tour, RequestToBook } from './pages/Tour';
 import { DoorCheckin } from './pages/DoorCheckin';
+import { AuthScreen } from './pages/AuthScreen';
+import { useCustomer } from './lib';
+import { Find } from './pages/Find';
 
 export function App() {
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  const me = useCustomer();
+  // Signed out, a customer sees only sign-in and create-account (owner request 2026-12-16). A pass link from an SMS still opens.
+  const open = pathname === '/signin' || pathname === '/signup' || pathname.startsWith('/pass/');
+  if (!me && !open) {
+    const next = pathname === '/' ? '' : `?next=${encodeURIComponent(pathname)}`;
+    return <ToastHost><BrandStyle /><div className="app"><TestRibbon /><Navigate to={`/signin${next}`} replace /></div></ToastHost>;
+  }
   return (
     <ToastHost>
       <BrandStyle />
@@ -26,6 +36,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<Root />} />
           <Route path="/spaces" element={<Spaces />} />
+          <Route path="/find/:type" element={<Find />} />
           <Route path="/p/:id" element={<ProductPage />} />
           <Route path="/p/:id/times" element={<PickTime />} />
           <Route path="/p/:id/seat" element={<Seats />} />
@@ -39,7 +50,8 @@ export function App() {
           <Route path="/bookings/:id" element={<BookingDetail />} />
           <Route path="/invoices" element={<Invoices />} />
           <Route path="/profile" element={<Profile />} />
-          <Route path="/signin" element={<Verify signInOnly />} />
+          <Route path="/signin" element={<AuthScreen mode="signin" />} />
+          <Route path="/signup" element={<AuthScreen mode="signup" />} />
           <Route path="/tour" element={<Tour />} />
           <Route path="/checkin/:locId" element={<DoorCheckin />} />
           <Route path="*" element={<Navigate to="/" replace />} />

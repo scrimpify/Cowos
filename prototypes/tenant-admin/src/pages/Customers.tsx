@@ -45,6 +45,7 @@ function List() {
   const [imp, setImp] = useState(false);
   const today = todayIso();
   const lastVisit = (id: string) => db.bookings.filter((b) => b.customerId === id && ['Checked in', 'Completed'].includes(b.status)).map((b) => b.date).sort().pop();
+  const nextVisit = (id: string) => db.bookings.filter((b) => b.customerId === id && b.date >= today && ['Confirmed', 'Pending', 'Awaiting payment'].includes(b.status)).map((b) => b.date).sort()[0];
   const hasActive = (id: string) => db.bookings.some((b) => b.customerId === id && b.date >= today && ['Confirmed', 'Pending', 'Awaiting payment', 'Checked in'].includes(b.status));
   const spent = (id: string) => db.bookings.filter((b) => b.customerId === id && b.status !== 'Cancelled').reduce((s, b) => s + b.amount + b.gst, 0);
   const rows = db.customers
@@ -59,7 +60,7 @@ function List() {
   }
 
   return (
-    <Page title="Customers" sub="Everyone who has booked or enquired." feat="F08 customers, companies, import and export (FR-TA-110, 111, 114, 115)"
+    <Page title="Customers" help={["Anyone who books or contacts you is added here on their own.","Open a customer to see their bookings, payments and notes.","Companies groups people from the same company, so you can bill them together."]} sub="Everyone who has booked or enquired." feat="F08 customers, companies, import and export (FR-TA-110, 111, 114, 115)"
       actions={<>
         <button className="btn" onClick={() => setImp(true)}><Upload size={16} /> Import CSV</button>
         <button className="btn" onClick={exportCsv}><Download size={16} /> Export</button>
@@ -70,18 +71,18 @@ function List() {
         <>
           <div className="row" style={{ gap: 8, marginBottom: 12 }}>
             <div className="field" style={{ flex: '1 1 260px', maxWidth: 360, margin: 0 }}><input type="search" placeholder="Search name, phone, email or company" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search customers" /></div>
-            <select aria-label="Filter" value={filter} style={{ width: 190, minHeight: 44 }} onChange={(e) => setFilter(e.target.value)}>
-              {['All', 'Active booking', 'No active booking', 'Visited in 30 days', 'Company'].map((f) => <option key={f}>{f}</option>)}
-            </select>
+            <div className="chips" role="group" aria-label="Show" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {([['All', 'Everyone'], ['Active booking', 'Coming in soon'], ['Visited in 30 days', 'Came in the last 30 days'], ['No active booking', 'Nothing booked'], ['Company', 'From a company']] as const).map(([k, l]) => <button key={k} className={`btn sm ${filter === k ? 'primary' : ''}`} aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>)}
+            </div>
           </div>
           <div className="list">
             {rows.length === 0 && <Empty>No customers match.</Empty>}
             {rows.map((x) => (
               <Link to={`/customers/${x.id}`} className="lrow click" key={x.id} style={{ color: 'inherit', textDecoration: 'none' }}>
+                <span className="avatar" style={{ background: 'var(--primary-tint)', color: 'var(--primary)' }}>{x.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>
                 <div className="grow"><div className="t">{x.name}</div><div className="s">{x.company ? `${x.company} · ` : ''}{x.phone}{lastVisit(x.id) ? ` · last visit ${niceDate(lastVisit(x.id)!)}` : ''}</div></div>
-                {hasActive(x.id) && <Tag kind="info">Booked</Tag>}
-                <span className="small muted">{db.bookings.filter((b) => b.customerId === x.id).length} {db.bookings.filter((b) => b.customerId === x.id).length === 1 ? 'booking' : 'bookings'}</span>
-                <span className="money">{inr(spent(x.id))}</span>
+                <span className="small hide-sm" style={{ width: 140, textAlign: 'right' }}>{nextVisit(x.id) ? <>Next visit <b>{nextVisit(x.id) === today ? 'today' : niceDate(nextVisit(x.id)!)}</b></> : <span className="muted">Nothing booked</span>}</span>
+                <span style={{ width: 120, textAlign: 'right' }}><b className="money">{inr(spent(x.id))}</b><div className="small muted">{db.bookings.filter((b) => b.customerId === x.id).length} {db.bookings.filter((b) => b.customerId === x.id).length === 1 ? 'booking' : 'bookings'}</div></span>
               </Link>
             ))}
           </div>

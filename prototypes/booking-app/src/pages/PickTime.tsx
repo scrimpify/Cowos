@@ -6,11 +6,11 @@ import {
   addDays, closedReason, dayName, inr, longDay, periodsOf, quote, seatsOf, spanFor, startTimes, takenLabels, todayIso, unitsOf, unitPrice, useDb, shortDate, toMin, fromMin, getDb,
   type Period,
 } from '@cowos/proto-shared';
-import { Bar, Banner, Header, Skeleton, SupportLine, getDraft, getNow, newDraft, setDraft, useBrand, useToast } from '../lib';
+import { Bar, Banner, Header, Progress, Skeleton, SupportLine, flowSteps, getDraft, getNow, newDraft, setDraft, useBrand, useToast, locOf } from '../lib';
 import { rescheduleBooking } from '../flow';
 
 const DURATIONS: [string, number][] = [['1 h', 1], ['2 h', 2], ['Half day', 4], ['Full day', 8]];
-const PLABEL: Record<Period, string> = { hour: 'By the hour', halfDay: 'Half day', day: 'Day', week: 'Week', month: 'Month' };
+const PLABEL: Record<Period, string> = { hour: 'By the hour', halfDay: 'Half day', day: 'For a day', week: 'For a week', month: 'For a month' };
 
 /** FR-BA-012 / FR-BA-014: date strip, duration chips, start times as a labelled radio group; day, week and month products get a capacity calendar. */
 export function PickTime() {
@@ -29,8 +29,9 @@ export function PickTime() {
   const [period, setPeriod] = useState<Period>(resched ? (resched.endDate ? 'month' : hourly ? 'hour' : 'day') : draft ? draft.period : hourly ? 'hour' : periods.includes('day') ? 'day' : periods[0] ?? 'day');
   const [date, setDate] = useState(() => (resched ? resched.date : draft ? draft.date : todayIso()));
   const [hours, setHours] = useState(() => (draft ? draft.hours : Math.max(1, p?.minHours ?? 1)));
-  const [anyRoom, setAnyRoom] = useState(true);
-  const [unit, setUnit] = useState('');
+  const [rooms, setRooms] = useState<string[]>(draft?.units ?? (draft?.unit ? [draft.unit] : []));
+  const anyRoom = rooms.length === 0;
+  const unit = rooms.join(', ');
   const [start, setStart] = useState('');
   const [qty, setQty] = useState(draft ? draft.qty : 1);
   const [busy, setBusy] = useState(true);
@@ -51,17 +52,24 @@ export function PickTime() {
     const taken = takenLabels(db, p.id, iso, sp2.start, sp2.end, sp2.endDate);
     return seats.filter((s) => !taken.has(s.cell.label!)).length;
   };
-  const times = useMemo(() => (p && hourly ? startTimes(db, p, date, hours, anyRoom ? undefined : unit || undefined, now) : []), [db, p, hourly, date, hours, anyRoom, unit]);
+  // several rooms: a start time shows only when every chosen room is free then
+  const times = useMemo(() => {
+    if (!p || !hourly) return [];
+    if (rooms.length <= 1) return startTimes(db, p, date, hours, rooms[0], now);
+    const each = rooms.map((r) => startTimes(db, p, date, hours, r, now));
+    return each[0].filter((t) => each.every((e) => e.some((x) => x.start === t.start))).map((t) => ({ ...t, left: rooms.length, unit }));
+  }, [db, p, hourly, date, hours, unit]);
+  const nRooms = Math.max(1, rooms.length);
   if (!p) return <Navigate to="/" replace />;
   if (resched && resched.productId !== p.id) return <Navigate to="/bookings" replace />;
 
-  const closed = closedReason(db, date);
+  const closed = closedReason(db, date, p.locationId);
   const sel = times.find((t) => t.start === start);
-  const qd = quote(p, { period: hourly ? 'hour' : period, hours, qty: hourly ? 1 : period === 'day' ? qty : 1 });
-  const rowTotal = (h: number) => quote(p, { period: 'hour', hours: h }).total;
+  const qd = quote(p, { period: hourly ? 'hour' : period, hours, qty: hourly ? nRooms : period === 'day' ? qty : 1 });
+  const rowTotal = (h: number) => quote(p, { period: 'hour', hours: h, qty: nRooms }).total;
   const nextDay = (() => {
     if (!hourly) return undefined;
-    for (let i = 1; i < 14; i++) { const d = addDays(date, i); if (closedReason(db, d)) continue; const t = startTimes(db, p, d, hours, undefined, now)[0]; if (t) return { d, t: t.start }; }
+    for (let i = 1; i < 14; i++) { const d = addDays(date, i); if (closedReason(db, d, p.locationId)) continue; const t = startTimes(db, p, d, hours, undefined, now)[0]; if (t) return { d, t: t.start }; }
   })();
   const remaining = dayLeft(date);
   const okDay = !hourly && !closed && remaining >= (period === 'day' ? qty : 1);
@@ -85,7 +93,7 @@ export function PickTime() {
       toast(`Rescheduled. ${price}. Your pass and check-in code changed.`);
       return nav(`/bookings/${resched.id}`);
     }
-    setDraft({ ...(draft ?? newDraft(p!.id, period)), productId: p!.id, period: hourly ? 'hour' : period, date, hours, start: hourly ? start : undefined, unit: hourly ? unitLabel : undefined, qty: hourly ? 1 : qty, seats: [], anySeat: false });
+    setDraft({ ...(draft ?? newDraft(p!.id, period)), productId: p!.id, period: hourly ? 'hour' : period, date, hours, start: hourly ? start : undefined, unit: hourly && rooms.length < 2 ? unitLabel : undefined, units: hourly && rooms.length > 1 ? rooms : undefined, qty: hourly ? nRooms : qty, seats: [], anySeat: false });
     const hasMap = seatsOf(db, p!.id).length > 0 && p!.seatChoice !== 'Off';
     nav(hasMap ? `/p/${p!.id}/seat` : '/checkout');
   }
@@ -97,17 +105,19 @@ export function PickTime() {
 
   return (
     <>
-      <Header title={resched ? `Reschedule · ${p.name}` : `${p.name} · pick a time`} />
+      <Header title={resched ? `Move booking · ${p.name}` : `Book ${p.name}`} />
       <main className="page">
+        {!resched && <Progress steps={flowSteps(db, p.id)} at="Branch and time" />}
         {resched && <Banner>Moving booking <b className="mono">{resched.ref}</b>. Choose a new time; the price stays the same.</Banner>}
         {periods.length > 1 && !resched && (
-          <div className="seg" role="group" aria-label="Booking length" style={{ marginBottom: 12 }}>
+          <><span className="label" style={{ marginTop: 0 }}>How long do you need it?</span><div className="seg" role="group" aria-label="Booking length" style={{ marginBottom: 12 }}>
             {periods.filter((k) => k !== 'halfDay').map((k) => <button key={k} aria-pressed={period === k} onClick={() => setPeriod(k)}>{PLABEL[k]}</button>)}
-          </div>
+          </div></>
         )}
+        <span className="label">{period === 'week' || period === 'month' ? 'Which day do you start?' : 'Which day?'}</span>
         <div className="strip" role="group" aria-label="Date">
           {days.map((d) => {
-            const c = closedReason(db, d);
+            const c = closedReason(db, d, p.locationId);
             const left = !hourly && !c ? dayLeft(d) : undefined;
             return (
               <button key={d} className="day" aria-pressed={d === date} disabled={!!c} title={c} aria-label={`${longDay(d)}${c ? `, ${c}` : left != null ? `, ${left} left` : ''}`} onClick={() => setDate(d)}>
@@ -117,16 +127,16 @@ export function PickTime() {
             );
           })}
         </div>
-        <p className="small muted" style={{ margin: '0 0 8px' }}>Closed on Sundays{db.locations[0].holidays.map((h) => ` and for ${h.name} on ${shortDate(h.date)}`).join('')}.</p>
+        <p className="small muted" style={{ margin: '0 0 8px' }}>Closed on Sundays{locOf(db, p.id).holidays.map((h) => ` and for ${h.name} on ${shortDate(h.date)}`).join('')}.</p>
 
         {hourly ? (
           <>
-            <span className="label">How long?</span>
+            <span className="label">For how many hours?</span>
             <div className="chips" role="group" aria-label="Duration">
               {DURATIONS.map(([l, h]) => <button key={l} className="chip" aria-pressed={hours === h} disabled={h < (p.minHours ?? 1)} onClick={() => setHours(h)}>{l}</button>)}
             </div>
-            {units.length > 1 && <RoomPicker productId={p.id} value={anyRoom ? null : unit} onChange={(u) => { if (u === null) setAnyRoom(true); else { setAnyRoom(false); setUnit(u); } }} />}
-            <span className="label">Start time · {longDay(date)}</span>
+            {units.length > 1 && <RoomPicker productId={p.id} value={rooms} onChange={setRooms} />}
+            <span className="label">Pick a start time · {longDay(date)}</span>
             {fail ? (
               <Banner kind="bad"><b>{brand.name} couldn't load times.</b> <button className="linkbtn" onClick={() => { setFail(false); setTick(tick + 1); }}>Try again</button></Banner>
             ) : busy ? <Skeleton /> : closed ? (
@@ -151,13 +161,14 @@ export function PickTime() {
           </>
         ) : (
           <>
-            <span className="label">{period === 'day' ? 'Seats' : period === 'week' ? 'Starting' : 'Starting'}</span>
+            <span className="label">{period === 'day' ? 'How many desks?' : 'Your dates'}</span>
+            {period === 'day' && seatsOf(db, p.id).length > 0 && p.seatChoice !== 'Off' && <p className="small muted" style={{ margin: '-2px 0 8px' }}>You can also add or remove desks on the seat map.</p>}
             {period === 'day' ? (
               <div className="card" style={{ padding: 14, display: 'flex', alignItems: 'center', gap: 12 }}>
                 <div style={{ flex: 1 }}><b>{longDay(date)}</b><div className="small muted">{closed ?? (remaining >= 99 ? 'Available' : remaining === 0 ? 'Sold out' : `${remaining} seats left`)}</div></div>
-                <button className="iconbtn" aria-label="Fewer seats" onClick={() => setQty(Math.max(1, qty - 1))}><Minus /></button>
+                <button className="iconbtn" aria-label="Fewer seats" disabled={qty <= 1} onClick={() => setQty(Math.max(1, qty - 1))}><Minus /></button>
                 <b aria-live="polite" style={{ minWidth: 24, textAlign: 'center' }}>{qty}</b>
-                <button className="iconbtn" aria-label="More seats" onClick={() => setQty(Math.min(4, qty + 1))}><Plus /></button>
+                <button className="iconbtn" aria-label="More seats" disabled={remaining < 99 && qty >= remaining} onClick={() => setQty(Math.min(remaining < 99 ? Math.max(1, remaining) : 20, qty + 1))}><Plus /></button>
               </div>
             ) : (
               <div className="card" style={{ padding: 14 }}>
@@ -177,7 +188,7 @@ export function PickTime() {
             <b>{hourly && sel ? `${longDay(date)} · ${sel.start}–${sel.end}` : longDay(date)}</b>
             <div className="small muted">{resched ? 'No price difference' : `incl. GST ${inr(qd.gst)}`}{unitLabel ? ` · ${unitLabel}` : ''}</div>
           </div>
-          <button className="btn primary" disabled={!canGo} onClick={go}>{resched ? 'Reschedule' : `Continue · ${inr(qd.total)}`}</button>
+          <button className="btn primary" disabled={!canGo} onClick={go}>{resched ? 'Move booking' : `Next · ${inr(qd.total)}`}</button>
         </div>
       </Bar>
     </>

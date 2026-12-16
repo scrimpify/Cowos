@@ -124,7 +124,7 @@ export function SitePreview({ brand, site, dark, device, products, amenities, lo
         return wrap(s, <><h2 style={heading(hs, tcol)}>{c.heading}</h2>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: s.style.align === 'center' ? 'center' : 'flex-start' }}>
             {on.map((a) => <span key={a.id} style={{ padding: '8px 14px', border: `1px solid ${r.border}`, borderRadius: Math.min(radius, 8), background: r.surface, fontSize: '0.9em' }}>{a.name}{a.paid ? ` · paid${a.note ? ` ${a.note}` : ''}` : a.note ? ` · ${a.note}` : ''}</span>)}
-            {on.length === 0 && <span style={{ color: r.muted }}>Switch amenities on in Inventory.</span>}
+            {on.length === 0 && <span style={{ color: r.muted }}>Switch facilities on under Workspaces, Facilities.</span>}
           </div></>);
       }
       case 'spaces': {

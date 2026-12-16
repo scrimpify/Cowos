@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Route, Routes, useNavigate, useParams } from 'react-router-dom';
-import { Download, Pencil, Plus, ShieldAlert } from 'lucide-react';
+import { Download, MessageCircle, Pencil, Phone, Plus, ShieldAlert } from 'lucide-react';
 import { addDays, audit, inr, niceDate, todayIso, uid, update, useDb } from '@cowos/proto-shared';
 import { Dialog, Empty, Page, Tabs, Tag, useToast } from '../ui';
 import { CustomerEdit } from './CustomerNew';
@@ -31,7 +31,8 @@ function Profile() {
   const invoices = db.invoices.filter((i) => i.customerId === c.id);
   const company = db.companies.find((x) => x.id === c.companyId);
   const spent = bookings.filter((b) => b.status !== 'Cancelled').reduce((s, b) => s + b.amount + b.gst, 0);
-  const upcoming = bookings.filter((b) => b.date >= todayIso() && ['Confirmed', 'Pending', 'Awaiting payment'].includes(b.status)).length;
+  const isNext = (b: (typeof bookings)[number]) => (b.endDate ?? b.date) >= todayIso() && ['Confirmed', 'Pending', 'Awaiting payment', 'Checked in'].includes(b.status);
+  const upcoming = bookings.filter(isNext).length;
   const requests = db.dpdp.filter((r) => r.customerId === c.id);
   const prod = (pid: string) => db.products.find((p) => p.id === pid)?.name ?? '';
 
@@ -65,33 +66,39 @@ function Profile() {
   return (
     <Page title={c.name} sub={`${c.phone || 'no phone'} · ${c.email || 'no email'}`} feat="F08 customer profile (FR-TA-110, 111, 116)"
       actions={<>
-        <Link className="btn" to="/customers">All customers</Link>
+        {c.phone && <a className="btn" href={`tel:+91${c.phone.replace(/\D/g, '')}`}><Phone size={16} /> Call</a>}
+        {c.phone && <a className="btn" href={`https://wa.me/91${c.phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer"><MessageCircle size={16} /> WhatsApp</a>}
         <Link className="btn" to={`/customers/${c.id}/edit`}><Pencil size={16} /> Edit</Link>
         <Link className="btn primary" to={`/bookings/new?customer=${c.id}`}><Plus size={16} /> New booking</Link>
       </>}>
+      <Link className="back" to="/customers">‹ All customers</Link>
       <div className="statrow">
         <div className="stat"><div className="v money">{inr(spent)}</div><div className="k">spent, incl. GST</div></div>
         <div className="stat"><div className="v">{bookings.length}</div><div className="k">bookings</div></div>
-        <div className="stat"><div className="v">{upcoming}</div><div className="k">upcoming</div></div>
         <div className="stat"><div className="v" style={{ fontSize: '1.25rem' }}>{niceDate(c.joined)}</div><div className="k">customer since</div></div>
       </div>
-      <p className="muted small">{company ? <>Company: <b>{company.name}</b>{company.gstin ? ` · ${company.gstin}` : ' · no GSTIN'}. </> : 'No company. '}Consent: WhatsApp {c.consent.whatsapp ? 'yes' : 'no'}, offers {c.consent.marketing ? 'yes' : 'no'}.</p>
+      {company && <p className="muted small">Works at <b>{company.name}</b>{company.gstin ? ` · GSTIN ${company.gstin}` : ''}. Bookings can be billed to the company.</p>}
 
-      <Tabs tabs={['Bookings', 'Payments and invoices', 'Notes', 'Privacy']} value={tab} onChange={setTab} />
+      <Tabs tabs={['Bookings', 'Invoices', 'Notes', 'Privacy']} value={tab} onChange={setTab} counts={upcoming ? { Bookings: upcoming } : undefined} />
 
       {tab === 'Bookings' && (
         <div className="list">
           {bookings.length === 0 && <Empty>No bookings yet.</Empty>}
-          {bookings.map((b) => (
-            <Link key={b.id} to={`/bookings/${b.id}`} className="lrow click" style={{ color: 'inherit', textDecoration: 'none' }}>
-              <div className="grow"><div className="t">{prod(b.productId)} {b.seatLabel && <span className="mono">{b.seatLabel}</span>}</div><div className="s">{niceDate(b.date)} · {b.start}–{b.end} · {b.ref} · {b.source}</div></div>
-              <span className="money">{inr(b.amount + b.gst)}</span><Tag kind={kind(b.status)}>{b.status}</Tag>
-            </Link>
+          {([['Coming up', bookings.filter(isNext).reverse()], ['Past and cancelled', bookings.filter((b) => !isNext(b))]] as const).map(([head, list]) => list.length > 0 && (
+            <div key={head}>
+              <div className="dayhead">{head}<span>{list.length}</span></div>
+              {list.map((b) => (
+                <Link key={b.id} to={`/bookings/${b.id}`} className="lrow click" style={{ color: 'inherit', textDecoration: 'none' }}>
+                  <div className="grow"><div className="t">{prod(b.productId)}{b.seatLabel ? ` · ${b.seatLabel}` : ''}</div><div className="s">{niceDate(b.date)}{b.endDate ? ` to ${niceDate(b.endDate)}` : b.start === '00:00' ? ' · all day' : ` · ${b.start}–${b.end}`}</div></div>
+                  <span className="money">{inr(b.amount + b.gst)}</span>{b.status !== 'Confirmed' && <Tag kind={kind(b.status)}>{b.status}</Tag>}
+                </Link>
+              ))}
+            </div>
           ))}
         </div>
       )}
 
-      {tab === 'Payments and invoices' && (
+      {tab === 'Invoices' && (
         <>
           <div className="list">
             {invoices.length === 0 && <Empty>No invoices yet.</Empty>}
@@ -103,11 +110,9 @@ function Profile() {
               </div>
             ))}
           </div>
-          <h3 style={{ marginTop: 20 }}>Credits and memberships</h3>
-          <p className="muted small">No credits. Memberships and credits arrive in Phase 2.</p>
-          <h3>Promo codes for this customer</h3>
+          <h3 style={{ marginTop: 20 }}>Discount codes only for this customer</h3>
           {db.promos.filter((p) => p.forCustomerId === c.id).map((p) => <div key={p.id} className="small"><span className="mono">{p.code}</span> · {p.kind === 'percent' ? `${p.value}%` : inr(p.value)} off · {p.active ? 'active' : 'off'}</div>)}
-          {!db.promos.some((p) => p.forCustomerId === c.id) && <p className="muted small">None. Create one in Promo codes.</p>}
+          {!db.promos.some((p) => p.forCustomerId === c.id) && <p className="muted small">None. Create one in Discount codes.</p>}
         </>
       )}
 

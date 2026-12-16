@@ -5,7 +5,7 @@ import { makeSeed } from './seed';
 // One mock database shared by every prototype app on the same browser origin.
 // Apps run on different ports in development, so each keeps its own copy until
 // they are served together; the key is the same so a combined host shares it.
-const KEY = 'cowos-proto-db-v15';
+const KEY = 'cowos-proto-db-v16';
 
 let db: Db = load();
 const listeners = new Set<() => void>();
@@ -13,9 +13,16 @@ const listeners = new Set<() => void>();
 function load(): Db {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw) as Db;
+    if (raw) return saffron(JSON.parse(raw) as Db);
   } catch { /* fall through to seed */ }
   return makeSeed();
+}
+
+/** One-time update (2026-12-16): demo data saved with the old blue look moves to the Saffron colour set the owner chose. */
+function saffron(d: Db): Db {
+  const sets = [d.tenant.brand, d.tenant.publishedBrand].filter(Boolean);
+  for (const b of sets) if (b!.primary.toUpperCase() === '#2457D6') Object.assign(b!, { primary: '#B45309', secondary: '#2B1A08', accent: '#0F766E', background: '#FFFBF2' });
+  return d;
 }
 
 function persist() {

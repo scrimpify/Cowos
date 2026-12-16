@@ -24,15 +24,15 @@ export function NewBooking() {
   const [quick, setQuick] = useState(false);
   const [qName, setQName] = useState('');
   const [qPhone, setQPhone] = useState('');
-  const [productId, setProductId] = useState(db.products.find((p) => p.type !== 'Virtual office')?.id ?? db.products[0].id);
+  const [productId, setProductId] = useState(db.products.find((p) => p.id === sp.get('product'))?.id ?? db.products.find((p) => p.type !== 'Virtual office')?.id ?? db.products[0].id);
   const p = db.products.find((x) => x.id === productId)!;
   const periods = (Object.keys(PERIOD_LABEL) as Period[]).filter((k) => p.prices[k] != null);
-  const [period, setPeriod] = useState<Period>('day');
+  const [period, setPeriod] = useState<Period>(sp.get('start') ? 'hour' : 'day');
   const per: Period = periods.includes(period) ? period : periods[0] ?? 'day';
-  const [date, setDate] = useState(todayIso());
-  const [start, setStart] = useState('09:00');
+  const [date, setDate] = useState(sp.get('date') ?? todayIso());
+  const [start, setStart] = useState(sp.get('start') ?? '09:00');
   const [hours, setHours] = useState(1);
-  const [seat, setSeat] = useState('');
+  const [seat, setSeat] = useState(sp.get('seat') ?? '');
   const [code, setCode] = useState('');
   const [applied, setApplied] = useState<string | null>(null);
   const [promoMsg, setPromoMsg] = useState('');
@@ -118,7 +118,7 @@ export function NewBooking() {
 
   const fieldRow: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 };
   return (
-    <Page title="New booking" sub="For someone on the phone or at the desk." feat="F07 book for a customer (US-8.11, FR-TA-092, FR-TA-159)"
+    <Page title="New booking" help={["Use this when someone books by phone or walks in.","Pick the workspace, the date and time, and a seat if needed. The price is worked out for you."]} sub="For someone on the phone or at the desk." feat="F07 book for a customer (US-8.11, FR-TA-092, FR-TA-159)"
       actions={<Link className="btn" to="/bookings">Cancel</Link>}>
       <div className="card" style={{ padding: 20, marginBottom: 16 }}>
         <h3 style={{ marginTop: 0 }}>1 · Customer</h3>
@@ -151,7 +151,7 @@ export function NewBooking() {
       <div className="card" style={{ padding: 20, marginBottom: 16 }}>
         <h3 style={{ marginTop: 0 }}>2 · What and when</h3>
         <div style={fieldRow}>
-          <Field label="Product"><select value={productId} onChange={(e) => { setProductId(e.target.value); setSeat(''); }}>{db.products.map((x: Product) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Field>
+          <Field label="Workspace"><select value={productId} onChange={(e) => { setProductId(e.target.value); setSeat(''); }}>{db.products.map((x: Product) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Field>
           <Field label="Length"><select value={per} onChange={(e) => setPeriod(e.target.value as Period)}>{periods.map((k) => <option key={k} value={k}>{PERIOD_LABEL[k]}</option>)}</select></Field>
           <Field label="Date" error={date < todayIso() ? 'Pick today or later' : undefined}><input type="date" min={todayIso()} value={date} onChange={(e) => { setDate(e.target.value); setSeat(''); }} /></Field>
           {per === 'hour' && <>
@@ -159,10 +159,10 @@ export function NewBooking() {
             <Field label="Hours" error={hours < 1 || hours > 12 ? '1 to 12' : undefined}><input type="number" min={1} max={12} value={hours} onChange={(e) => setHours(Number(e.target.value) || 1)} /></Field>
           </>}
         </div>
-        {periods.length === 0 && <p className="small" style={{ color: 'var(--warning)' }}>This product has no prices yet. Set them under Products and prices, or choose another product.</p>}
+        {periods.length === 0 && <p className="small" style={{ color: 'var(--warning)' }}>This workspace has no prices yet. Set them under Workspaces and prices, or choose another workspace.</p>}
         {p.type === 'Virtual office' && <p className="small muted">Virtual offices usually go through an enquiry first. Booking here skips that.</p>}
         {cells.length > 0 && (
-          <Field label={`Seat${needSeat ? '' : ' (optional)'}`} hint={`${freeSeats.length} free on ${date}.${p.seatChoice === 'Off' ? ' This product does not use seat choice, so any seat is assigned on the day.' : ''}`}>
+          <Field label={`Seat${needSeat ? '' : ' (optional)'}`} hint={`${freeSeats.length} free on ${date}.${p.seatChoice === 'Off' ? ' This workspace does not use seat choice, so any seat is assigned on the day.' : ''}`}>
             <select value={seat} onChange={(e) => setSeat(e.target.value)}><option value="">{needSeat ? 'Choose a seat' : 'Any free seat'}</option>{freeSeats.map((c) => <option key={c.label}>{c.label}</option>)}</select>
           </Field>
         )}
@@ -171,7 +171,7 @@ export function NewBooking() {
       <div className="card" style={{ padding: 20, marginBottom: 16 }}>
         <h3 style={{ marginTop: 0 }}>3 · Price</h3>
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-          <input type="text" style={{ width: 180 }} placeholder="Promo code" aria-label="Promo code" value={code} onChange={(e) => { setCode(e.target.value); setPromoMsg(''); }} />
+          <input type="text" style={{ width: 180 }} placeholder="Discount code" aria-label="Discount code" value={code} onChange={(e) => { setCode(e.target.value); setPromoMsg(''); }} />
           <button className="btn" disabled={!code.trim()} onClick={applyPromo}>Apply</button>
           {applied && <button className="btn sm" onClick={() => { setApplied(null); setCode(''); setPromoMsg(''); }}>Remove</button>}
           {promoMsg && <span className="small" style={{ color: applied ? 'var(--success)' : 'var(--error)' }}>{promoMsg}</span>}

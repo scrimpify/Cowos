@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { PartitionGlyph } from '../Scene';
 import { Check, User, Image as ImageIcon, List, Map as MapIcon } from 'lucide-react';
-import { inr, publishedMaps, seatsOf, spanFor, takenLabels, unitPrice, useDb, type Cell, type SeatType } from '@cowos/proto-shared';
-import { Bar, Banner, Header, Sheet, SupportLine, getDraft, patchDraft } from '../lib';
+import { inr, longDay, publishedMaps, seatsOf, spanFor, takenLabels, unitPrice, useDb, type Cell, type SeatType } from '@cowos/proto-shared';
+import { Bar, Banner, Header, Progress, Sheet, SupportLine, flowSteps, getDraft, patchDraft } from '../lib';
 import { draftQuote } from '../flow';
 
 const partitionOf = (t?: SeatType) => (!t || t.partition === 0 ? '' : t.partition === 1 ? 'l' : t.partition === 2 ? 'l t' : 'l t r');
@@ -46,24 +46,22 @@ export function Seats() {
     setLost(undefined); setWarn('');
     setPicked((cur) => {
       if (cur.includes(label)) return cur.filter((x) => x !== label);
-      if (qty === 1) return [label];
-      if (cur.length >= qty) { setWarn(`You are booking ${qty} seats. Tap a picked seat to release it first.`); return cur; }
+      if (cur.length >= 20) { setWarn('You can book up to 20 seats at a time. For more, send an enquiry.'); return cur; }
       return [...cur, label];
     });
   }
   const typeName = typeId ? db.seatTypes.find((t) => t.id === typeId)?.name : undefined;
   const pickedTypes = picked.map((l) => all.find((s) => s.cell.label === l)?.cell.seatTypeId);
-  const dq = draftQuote(db, { ...draft, seats: picked, anySeat: !picked.length, seatTypeId: typeId, qty });
+  const dq = draftQuote(db, { ...draft, seats: picked, anySeat: !picked.length, seatTypeId: typeId, qty: picked.length || qty });
   const total = dq.q.total;
 
   let label = '', canGo = true;
-  if (picked.length) { label = picked.length === qty ? `Continue with ${picked.join(', ')}` : `${picked.length} of ${qty} picked`; canGo = picked.length === qty; }
-  else if (required) { label = `Pick ${qty} seat${qty > 1 ? 's' : ''}`; canGo = false; }
-  else if (multi && !typeId) { label = 'Pick a seat or a seat type'; canGo = false; }
-  else { label = typeName ? `Continue with any ${typeName}` : 'Continue with any seat'; }
+  if (picked.length) label = picked.length === 1 ? `Next with ${picked[0]}` : `Next with ${picked.length} seats`;
+  else if (required) { label = 'Pick a seat'; canGo = false; }
+  else { const any = qty > 1 ? `${qty} free seats` : 'any free seat'; label = typeName ? `Skip, give me ${qty > 1 ? qty : 'any'} ${typeName.toLowerCase()}${qty > 1 ? 's' : ''}` : `Skip, give me ${any}`; }
 
   function go() {
-    patchDraft({ seats: picked, anySeat: picked.length === 0, seatTypeId: picked.length ? undefined : typeId, lost: undefined });
+    patchDraft({ seats: picked, qty: picked.length || qty, anySeat: picked.length === 0, seatTypeId: picked.length ? undefined : typeId, lost: undefined });
     nav('/checkout');
   }
 
@@ -82,7 +80,7 @@ export function Seats() {
       return (
         <button key={idx} className={cls} style={pos} data-p={partitionOf(t)} aria-pressed={isPicked}
           aria-label={`${s.label}, ${t?.name ?? 'seat'}, ${isPicked ? 'your pick' : st === 'free' ? 'free' : st === 'booked' ? 'booked' : 'not in service'}${s.tags?.length ? ', ' + s.tags.join(', ') : ''}`}
-          onClick={() => setOpen({ label: s.label!, cell: s, state: isPicked ? 'picked' : st, floor: cur?.floor?.name ?? '' })}>
+          disabled={st !== 'free' && !isPicked} onClick={() => toggle(s.label!)}>
           {isPicked ? <Check size={16} /> : st === 'booked' ? <User size={16} aria-hidden /> : st === 'out' ? <span aria-hidden>×</span> : <span className="sl">{s.label}</span>}
         </button>
       );
@@ -123,8 +121,11 @@ export function Seats() {
 
   return (
     <>
-      <Header title={`${p.name} · pick a seat`} />
+      <Header title={`Book ${p.name}`} />
       <main className="page wide">
+        <Progress steps={flowSteps(db, p.id)} at="Seat" />
+        <div className="showline"><b>{db.locations.find((l) => l.id === p.locationId)?.name}</b><span>{longDay(draft.date)}{draft.period === 'week' || draft.period === 'month' ? ` · ${draft.period === 'week' ? '1 week' : '1 month'}` : draft.period === 'day' ? ' · full day' : ''}</span><span>{picked.length || qty} {(picked.length || qty) > 1 ? 'seats' : 'seat'}</span><Link to={`/find/${encodeURIComponent(p.type)}?date=${draft.date}&period=${draft.period}`}>Change</Link></div>
+        <p className="muted" style={{ margin: '0 0 14px' }}>Tap free seats to pick them; tap again to remove. You can pick several for your team.{required ? '' : ' Or skip and we give you any free one.'}</p>
         {lost && <Banner kind="bad"><b>{lost} was just taken.</b> Pick another seat; your date and time are kept.</Banner>}
         {warn && <Banner kind="warn" onClose={() => setWarn('')}>{warn}</Banner>}
         <div className="seatgrid">
@@ -139,8 +140,8 @@ export function Seats() {
           </div>
         )}
         <div className="row sg-ctl" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '0 0 8px' }}>
-          <span className="small muted">{qty > 1 ? `Pick ${qty} seats` : 'Tap a seat to see it'}</span>
-          <span style={{ display: 'flex', gap: 6 }}>{!list && <><button className="btn sm" aria-label="Zoom out" onClick={() => setZoom(Math.max(1, zoom - 0.4))}>−</button><button className="btn sm" aria-label="Zoom in" onClick={() => setZoom(Math.min(2.2, zoom + 0.4))}>+</button></>}<button className="btn sm" onClick={() => setList(!list)}>{list ? <><MapIcon size={14} /> Map</> : <><List size={14} /> List view</>}</button></span>
+          <span className="small muted">{picked.length ? <>{picked.length} picked: <b>{picked.join(', ')}</b> · <button className="linkbtn" onClick={() => setPicked([])}>Clear</button></> : 'Tap one or more seats'}</span>
+          <span style={{ display: 'flex', gap: 6 }}>{!list && <><button className="btn sm" aria-label="Zoom out" onClick={() => setZoom(Math.max(1, zoom - 0.4))}>−</button><button className="btn sm" aria-label="Zoom in" onClick={() => setZoom(Math.min(2.2, zoom + 0.4))}>+</button></>}<button className="btn sm" onClick={() => setList(!list)}>{list ? <><MapIcon size={14} /> Map</> : <><List size={14} /> List</>}</button></span>
         </div>
 
         {!list && cur && (
@@ -191,7 +192,7 @@ export function Seats() {
             : <p className="muted">This seat can't be picked for your time.</p>}
         </Sheet>
       )}
-      <Bar note={picked.length ? <span>{pickedTypes.every((t) => t === pickedTypes[0]) ? db.seatTypes.find((t) => t.id === pickedTypes[0])?.name : 'Mixed types'} · {draft.period === 'day' ? 'full day' : draft.period}</span> : undefined}>
+      <Bar note={picked.length ? <span>{pickedTypes.every((t) => t === pickedTypes[0]) ? db.seatTypes.find((t) => t.id === pickedTypes[0])?.name : 'Mixed types'} · {draft.period === 'day' ? 'full day' : draft.period} · <button className="linkbtn" onClick={() => { const l = picked[picked.length - 1]; const c = all.find((x) => x.cell.label === l); if (c) setOpen({ label: l, cell: c.cell, state: 'picked', floor: maps.find((m) => m.map.floorId === c.floorId)?.floor?.name ?? '' }); }}>Seat details</button></span> : undefined}>
         <button className="btn primary block" disabled={!canGo} onClick={go}>{label}{canGo ? ` · ${inr(total)}` : ''}</button>
       </Bar>
     </>

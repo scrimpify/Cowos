@@ -1,4 +1,4 @@
-import type { Brand, Section, SectionType, SiteConfig, ThemeKey } from './types';
+import type { AuthPageConfig, Brand, Section, SectionType, SiteConfig, ThemeKey } from './types';
 import { contrast } from './brand';
 
 export interface ThemeDef {
@@ -55,6 +55,7 @@ export function defaultSite(brandName = 'Lakeside Cowork', area = 'Madhapur'): S
     seoTitle: `Coworking in ${area} | ${brandName}`,
     seoDescription: `Hot desks, private cabins and meeting rooms in ${area}, Hyderabad. Book online by the day or month.`,
     analyticsId: '',
+    auth: defaultAuthPage(),
     sections: THEMES.metro.order.map((type) => {
       switch (type) {
         case 'header': return base(type, { ctaLabel: 'Book now', ctaTarget: 'Book' });
@@ -73,6 +74,25 @@ export function defaultSite(brandName = 'Lakeside Cowork', area = 'Madhapur'): S
     }),
   };
 }
+
+/** The booking app's sign-in page before the owner changes anything. */
+export function defaultAuthPage(): AuthPageConfig {
+  return {
+    layout: 'split',
+    images: [
+      { src: 'images/hall.jpg', alt: 'Open desks by tall windows' },
+      { src: 'images/room-1.jpg', alt: 'Meeting room with a long table' },
+      { src: 'images/lounge-1.jpg', alt: 'Quiet corner with a plant' },
+    ],
+    headline: 'Your desk is waiting',
+    welcome: 'Book desks, cabins and meeting rooms in a minute. Your passes and GST invoices stay in one place.',
+    points: ['Pick your seat on the map', 'Pay by UPI or card', 'GST invoice for every booking'],
+    askEmail: 'optional',
+    askCompany: false,
+  };
+}
+/** Older saved sites have no sign-in page yet: fall back to the default. */
+export const authPageOf = (site?: SiteConfig): AuthPageConfig => ({ ...defaultAuthPage(), ...(site?.auth ?? {}) });
 
 /** Switching theme keeps all content; only section order and styling change (FR-TA-021). */
 export function applyTheme(site: SiteConfig, theme: ThemeKey): SiteConfig {
@@ -94,6 +114,9 @@ export function siteChecks(brand: Brand, site: SiteConfig): Check[] {
   out.push({ ok: !hero?.content.image || !!hero.content.imageAlt?.trim(), level: 'block', text: 'Hero photo has alt text' });
   const gal = sec('gallery');
   out.push({ ok: !gal?.enabled || (gal.content.images ?? []).every((i: { alt: string }) => i.alt?.trim()), level: 'block', text: 'Every gallery photo has alt text' });
+  const auth = authPageOf(site);
+  out.push({ ok: auth.images.every((i) => i.alt?.trim()), level: 'block', text: 'Every booking app sign-in photo has alt text' });
+  out.push({ ok: words(auth.headline) > 0 && words(auth.headline) <= 8, level: 'warn', text: 'Booking app sign-in headline has 1 to 8 words' });
   out.push({ ok: !!sec('spaces')?.enabled, level: 'warn', text: 'A spaces and pricing section is on so visitors can book' });
   out.push({ ok: contrast(brand.primary, brand.background) >= 3, level: 'warn', text: `Brand colour on your background is ${contrast(brand.primary, brand.background).toFixed(1)}:1 (needs 3:1 for buttons)` });
   const hero_ = hero?.content ?? {};

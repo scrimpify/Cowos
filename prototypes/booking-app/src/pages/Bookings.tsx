@@ -5,7 +5,7 @@ import {
   addDays, checkInCode, checkInOpensAt, daysLeft, endsOn, hoursBefore, inr, longDay, periodOfBooking, shortDate, startTimes, takenLabels, todayIso, unitsOf, useDb, validateCheckIn, seatsOf,
   type Booking, type Db,
 } from '@cowos/proto-shared';
-import { Banner, Header, Sheet, SupportLine, Tabbar, QrArt, Tag, flash, newDraft, setDraft, useCustomer, getNow, useToast, download } from '../lib';
+import { Banner, Header, Sheet, SupportLine, Tabbar, QrArt, Tag, flash, newDraft, setDraft, useCustomer, getNow, useToast, download, locOf } from '../lib';
 import { cancelBooking, refundFor } from '../flow';
 import { invoiceHtml, placeText } from './Confirmed';
 
@@ -16,11 +16,11 @@ const renewed = (db: Db, b: Booking) => db.bookings.some((x) => x.renewOf === b.
 const failedHold = (b: Booking) => b.events.some((e) => /hold released|hold expired|payment failed/i.test(e.text)) && b.status === 'Cancelled';
 
 function statusTag(b: Booking) {
-  if (b.status === 'Pending') return <Tag kind="info">Awaiting approval</Tag>;
-  if (b.status === 'Awaiting payment') return <Tag kind="warn">{b.holdUntil ? 'Pay now' : 'Payment due'}</Tag>;
+  if (b.status === 'Pending') return <Tag kind="info">Waiting for the team</Tag>;
+  if (b.status === 'Awaiting payment') return <Tag kind="warn">{b.holdUntil ? 'Pay now' : 'To pay'}</Tag>;
   if (b.status === 'Checked in') return <Tag kind="ok">Checked in</Tag>;
   if (b.status === 'Cancelled') return <Tag kind="bad">Cancelled</Tag>;
-  if (b.status === 'No-show') return <Tag kind="bad">No-show</Tag>;
+  if (b.status === 'No-show') return <Tag kind="bad">Missed</Tag>;
   if (b.status === 'Completed') return <Tag>Done</Tag>;
   return <Tag kind="ok">Paid</Tag>;
 }
@@ -61,25 +61,28 @@ export function BookingsList() {
       <main className="page">
         {!me ? <SignInPrompt to="/bookings" /> : (
           <>
+            <h1 className="pagetitle" style={{ marginBottom: 14 }}>My bookings</h1>
             {next && (
-              <div className="card" style={{ padding: 14, borderLeft: '4px solid var(--primary)', display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div style={{ flex: 1 }}>
-                  <div className="small muted" style={{ fontWeight: 600, letterSpacing: '.06em' }}>NEXT UP</div>
-                  <b style={{ fontSize: '1.0625rem' }}>{next.date === todayIso() ? 'Today' : longDay(next.date)} · {place(next)}</b>
-                  <div className="small muted">{next.endDate ? when(next) : `${next.start}–${next.end}`}</div>
+              <div className="ticket">
+                <div className="datebox big"><small>{new Date(next.date + 'T00:00:00').toLocaleDateString('en-IN', { month: 'short' })}</small><b>{Number(next.date.slice(8))}</b></div>
+                <div className="grow">
+                  <div className="eyebrow">{next.date === todayIso() ? 'Today' : 'Next up'}</div>
+                  <div className="t">{place(next)}</div>
+                  <div className="s">{next.endDate ? when(next) : `${longDay(next.date)} · ${next.start}–${next.end}`}</div>
                 </div>
-                <button className="btn primary sm" onClick={() => nav(`/pass/${next.ref}`)}><QrCode size={16} /> Show pass</button>
+                <button className="btn primary" onClick={() => nav(`/pass/${next.ref}`)}><QrCode size={17} /> Show pass</button>
               </div>
             )}
-            <div className="tabs" role="tablist" style={{ display: 'flex', gap: 22, borderBottom: '1px solid var(--border)', margin: '16px 0 12px' }}>
-              {(['Upcoming', 'Past', 'Cancelled'] as const).map((t) => <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} style={{ background: 'none', border: 0, padding: '10px 0', font: '600 1rem var(--font-display)', color: tab === t ? 'var(--text)' : 'var(--muted)', borderBottom: tab === t ? '2px solid var(--ink)' : '2px solid transparent', marginBottom: -1 }}>{t}</button>)}
+            <div className="tabs" role="tablist">
+              {(['Upcoming', 'Past', 'Cancelled'] as const).map((t) => { const n = t === 'Upcoming' ? upcoming.length : t === 'Past' ? past.length : cancelled.length; return <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>{t}{n > 0 && <span className="n">{n}</span>}</button>; })}
             </div>
-            {rows.length === 0 ? <p className="muted">{tab === 'Upcoming' ? 'Nothing coming up.' : `No ${tab.toLowerCase()} bookings.`} {tab === 'Upcoming' && <Link to="/spaces">Book a space</Link>}</p> : (
-              <div className="list">
+            {rows.length === 0 ? <div className="empty"><p className="muted">{tab === 'Upcoming' ? 'Nothing coming up.' : `No ${tab.toLowerCase()} bookings.`}</p>{tab === 'Upcoming' && <Link className="btn primary" to="/spaces">Book a space</Link>}</div> : (
+              <div className="blist">
                 {rows.map((b) => (
-                  <Link key={b.id} className="lrow" to={`/bookings/${b.id}`}>
-                    <div className="grow"><div className="t">{when(b)}</div><div className="s">{place(b)}{b.endDate ? '' : ` · ${b.start}–${b.end}`}</div></div>
-                    {statusTag(b)}<ChevronRight size={18} />
+                  <Link key={b.id} className="brow" to={`/bookings/${b.id}`}>
+                    <div className="datebox"><small>{new Date(b.date + 'T00:00:00').toLocaleDateString('en-IN', { month: 'short' })}</small><b>{Number(b.date.slice(8))}</b></div>
+                    <div className="grow"><div className="t">{place(b)}</div><div className="s">{b.endDate ? when(b) : `${longDay(b.date)} · ${b.start}–${b.end}`}</div><span className="mtag">{statusTag(b)}</span></div>
+                    <span className="dtag">{statusTag(b)}</span><ChevronRight size={18} className="chev" />
                   </Link>
                 ))}
               </div>
@@ -162,7 +165,7 @@ export function BookingDetail() {
           <div className="card" style={{ padding: 14, display: 'flex', gap: 14, alignItems: 'center', marginBottom: 14 }}>
             <div style={{ flex: 'none' }}><QrArt value={code + b.ref} size={96} /></div>
             <div>
-              <div className="small muted" style={{ fontWeight: 600, letterSpacing: '.06em' }}>CHECK-IN CODE</div>
+              <div className="eyebrow">Show this at the front desk</div>
               <div className="mono" style={{ fontSize: '1.5rem', fontWeight: 600, letterSpacing: '.14em' }}>{code.slice(0, 3)} {code.slice(3)}</div>
               {b.status === 'Checked in' ? <Tag kind="ok">Checked in {b.checkedInAt ?? ''}</Tag> : !v.ok && v.reason.startsWith('Too early') ? <div className="small muted">Check-in opens at {checkInOpensAt(db, b)}</div> : null}
               <div><Link to={`/pass/${b.ref}`} className="small">Open full pass</Link></div>
@@ -213,7 +216,7 @@ export function BookingDetail() {
       )}
       {sheet === 'late' && (
         <Sheet title="Too close to the start" onClose={() => setSheet('')}>
-          <p>{db.policySettings.rescheduleRule}. This booking starts in {rf.hours} hours, so please call {db.tenant.brand.name} on {db.locations[0].phone} and the team will move it for you.</p>
+          <p>{db.policySettings.rescheduleRule}. This booking starts in {rf.hours} hours, so please call {db.tenant.brand.name} on {locOf(db, p.id).phone} and the team will move it for you.</p>
           <button className="btn block" onClick={() => setSheet('')}>OK</button>
         </Sheet>
       )}

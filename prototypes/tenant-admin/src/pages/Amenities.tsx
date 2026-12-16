@@ -8,7 +8,7 @@ export function Amenities() {
   const [name, setName] = useState('');
   const move = (i: number, dir: -1 | 1) => update((d) => { const a = d.amenities; const j = i + dir; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; });
   return (
-    <Page title="Amenities" sub="Switch on what your space offers. Customers see these with icons within a minute." feat="F05 amenities (FR-TA-072)">
+    <Page title="Facilities" help={["Switch on what your space offers, like Wi-Fi, parking or coffee.","They show with icons on your website and in the booking app."]} sub="Switch on what your space offers. Customers see these with icons within a minute." feat="F05 facilities (FR-TA-072)">
       <div className="list">
         {db.amenities.map((a, i) => (
           <div className="lrow" key={a.id}>
@@ -29,7 +29,7 @@ export function Amenities() {
         ))}
       </div>
       <div className="row">
-        <input type="text" placeholder="Terrace seating" value={name} onChange={(e) => setName(e.target.value)} style={{ maxWidth: 260 }} aria-label="New amenity name" />
+        <input type="text" placeholder="Terrace seating" value={name} onChange={(e) => setName(e.target.value)} style={{ maxWidth: 260 }} aria-label="New facility name" />
         <button className="btn" disabled={!name.trim()} onClick={() => { update((d) => { d.amenities.push({ id: uid('am'), name, icon: 'sparkles', on: true, paid: false, note: '' }); }); setName(''); }}>Add your own</button>
       </div>
     </Page>

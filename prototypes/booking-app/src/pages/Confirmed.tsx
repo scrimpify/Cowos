@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { CalendarPlus, Check, Download, MapPin, QrCode } from 'lucide-react';
 import { inr, longDay, seatsOf, useDb, type Booking, type Db } from '@cowos/proto-shared';
 import { Scene, sceneFor } from '../Scene';
-import { Bar, Header, Sheet, SupportLine, download, useBrand, useCustomer } from '../lib';
+import { Bar, Header, Sheet, SupportLine, download, useBrand, useCustomer, locOf } from '../lib';
 import { groupOf, groupTotal } from '../flow';
 
 export function placeText(db: Db, b: Booking): string {
@@ -17,7 +17,7 @@ export function placeText(db: Db, b: Booking): string {
 function ics(db: Db, b: Booking, name: string): string {
   const d = (iso: string, t: string) => iso.replace(/-/g, '') + 'T' + t.replace(':', '') + '00';
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Cowos prototype//EN', 'BEGIN:VEVENT', `UID:${b.ref}@cowos-proto`, `DTSTAMP:${d(new Date().toISOString().slice(0, 10), '0000')}`,
-    `DTSTART:${d(b.date, b.start === '00:00' ? '09:00' : b.start)}`, `DTEND:${d(b.endDate ?? b.date, b.end === '23:59' ? '18:00' : b.end)}`, `SUMMARY:${name} at ${db.tenant.brand.name}`, `LOCATION:${db.locations[0].address}`, `DESCRIPTION:Booking ${b.ref}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    `DTSTART:${d(b.date, b.start === '00:00' ? '09:00' : b.start)}`, `DTEND:${d(b.endDate ?? b.date, b.end === '23:59' ? '18:00' : b.end)}`, `SUMMARY:${name} at ${db.tenant.brand.name}`, `LOCATION:${locOf(db, b.productId).address}`, `DESCRIPTION:Booking ${b.ref}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
 }
 
 export function invoiceHtml(db: Db, inv: Db['invoices'][number], who: string, gstin?: string): string {
@@ -44,8 +44,8 @@ export function Confirmed() {
   const p = db.products.find((x) => x.id === b.productId)!;
   const inv = db.invoices.find((i) => i.bookingId === b.id && i.kind === 'Invoice');
   const total = groupTotal(bs);
-  const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(db.locations[0].address + ' ' + db.locations[0].city)}`;
-  const g = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(p.name + ' at ' + brand.name)}&dates=${b.date.replace(/-/g, '')}T${(b.start === '00:00' ? '0900' : b.start.replace(':', ''))}00/${(b.endDate ?? b.date).replace(/-/g, '')}T${(b.end === '23:59' ? '1800' : b.end.replace(':', ''))}00&location=${encodeURIComponent(db.locations[0].address)}`;
+  const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locOf(db, b.productId).address + ' ' + locOf(db, b.productId).city)}`;
+  const g = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(p.name + ' at ' + brand.name)}&dates=${b.date.replace(/-/g, '')}T${(b.start === '00:00' ? '0900' : b.start.replace(':', ''))}00/${(b.endDate ?? b.date).replace(/-/g, '')}T${(b.end === '23:59' ? '1800' : b.end.replace(':', ''))}00&location=${encodeURIComponent(locOf(db, b.productId).address)}`;
   return (
     <>
       <Header />
@@ -60,7 +60,7 @@ export function Confirmed() {
           <div className="kv"><span>When</span><span>{longDay(b.date)}{b.endDate ? ` to ${longDay(b.endDate)}` : ` · ${b.start}–${b.end}`}</span></div>
           <div className="kv"><span>Paid</span><span>{inr(total)} <small className="muted" style={{ fontWeight: 400 }}>incl. GST</small></span></div>
         </div>
-        <button className="btn primary block" onClick={() => nav(`/pass/${b.ref}`)}><QrCode size={18} /> Show desk pass</button>
+        <button className="btn primary block" onClick={() => nav(`/pass/${b.ref}`)}><QrCode size={18} /> Show entry pass</button>
         <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
           <button className="btn" style={{ flex: 1 }} onClick={() => setCal(true)}><CalendarPlus size={18} /> Calendar</button>
           <a className="btn" style={{ flex: 1 }} href={maps} target="_blank" rel="noreferrer"><MapPin size={18} /> Directions</a>

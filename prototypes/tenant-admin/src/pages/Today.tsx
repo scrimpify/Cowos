@@ -1,20 +1,22 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, XCircle, QrCode, Hash, UserPlus } from 'lucide-react';
-import { addDays, inr, todayIso, uid, update, useDb, type Booking, type Db } from '@cowos/proto-shared';
-import { Dialog, Empty, Field, Page, Tag, useToast } from '../ui';
+import { CheckCircle2, ChevronRight, XCircle, QrCode, Hash, UserPlus } from 'lucide-react';
+import { inr, todayIso, uid, update, useDb, type Booking, type Db } from '@cowos/proto-shared';
+import { Dialog, Empty, Field, Tag, useToast } from '../ui';
+import { bookingsAt, productsAt, useLoc } from '../loc';
 
 export const codeOf = (b: Booking) => b.ref.slice(2).padStart(6, '0');
 
 function minutes(t: string) { const [h, m] = t.split(':').map(Number); return h * 60 + m; }
 
-/** Check-in rules (F07, C18): today, Confirmed, inside the window the tenant set. */
+/** Check-in rules (F07, C18): today, Confirmed, inside the window the booking's branch set. */
 export function validate(db: Db, b: Booking | undefined, now = new Date()): { ok: boolean; reason: string } {
   if (!b) return { ok: false, reason: 'No booking with that code.' };
   if (b.status === 'Checked in') return { ok: false, reason: 'Already checked in.' };
   if (b.status !== 'Confirmed') return { ok: false, reason: `Booking is ${b.status.toLowerCase()}.` };
   if (b.date !== todayIso()) return { ok: false, reason: 'This booking is not for today.' };
-  const w = db.locations[0].checkInWindowMins;
+  const locId = db.products.find((p) => p.id === b.productId)?.locationId;
+  const w = (db.locations.find((l) => l.id === locId) ?? db.locations[0]).checkInWindowMins;
   const n = now.getHours() * 60 + now.getMinutes();
   if (n < minutes(b.start) - w) return { ok: false, reason: `Too early. Check-in opens ${w} minutes before ${b.start}.` };
   if (n > minutes(b.end)) return { ok: false, reason: 'This booking has ended.' };
@@ -29,95 +31,64 @@ export function checkIn(id: string) {
   });
 }
 
-export function Today() {
+/** The front desk, on Home: check someone in, add a walk-in, and today's arrivals for this branch. */
+export function FrontDesk() {
   const db = useDb();
   const toast = useToast();
+  const loc = useLoc(db);
   const today = todayIso();
-  const todays = db.bookings.filter((b) => b.date === today && b.status !== 'Cancelled').sort((a, b) => a.start.localeCompare(b.start));
+  const todays = bookingsAt(db, loc.id).filter((b) => b.date === today && b.status !== 'Cancelled').sort((a, b) => a.start.localeCompare(b.start));
   const [mode, setMode] = useState<'none' | 'code' | 'scan'>('none');
   const [code, setCode] = useState('');
   const [result, setResult] = useState<{ ok: boolean; reason: string; b?: Booking } | null>(null);
   const [walkin, setWalkin] = useState(false);
-
-  const seats = db.maps[0]?.publishedCells?.filter((c) => c.kind === 'desk').length ?? 0;
-  const booked = todays.filter((b) => b.productId === 'p-hot').length;
-  const newEnq = db.enquiries.filter((e) => e.status === 'New').length;
-  const week = Array.from({ length: 7 }, (_, i) => {
-    const iso = addDays(today, i);
-    const dt = new Date(iso + 'T00:00:00');
-    return { iso, label: dt.toLocaleDateString('en-IN', { weekday: 'short' }), n: db.bookings.filter((b) => b.date === iso && b.status !== 'Cancelled').length };
-  });
-  const maxN = Math.max(1, ...week.map((d) => d.n));
-  const activity = db.bookings.flatMap((b) => b.events.map((e) => ({ at: e.at, text: `${db.customers.find((c) => c.id === b.customerId)?.name}: ${e.text}` })))
-    .sort((a, b) => b.at.localeCompare(a.at)).slice(0, 6);
+  const [show, setShow] = useState<'Still to come' | 'All today'>('Still to come');
 
   function run(b: Booking | undefined) {
     const v = validate(db, b);
     if (v.ok && b) checkIn(b.id);
     setResult({ ...v, b });
   }
+  const rows = show === 'All today' ? todays : todays.filter((b) => b.status === 'Confirmed' || b.status === 'Pending' || b.status === 'Awaiting payment');
 
   return (
-    <Page title="Today" sub={`${db.locations[0].name} · ${new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}`} feat="F07 front desk and check-in, F05 seat map"
-      actions={<>
-        <button className="btn" onClick={() => setMode('scan')}><QrCode size={20} />Scan QR</button>
-        <button className="btn" onClick={() => { setMode('code'); setCode(''); }}><Hash size={20} />Enter code</button>
-        <button className="btn primary" onClick={() => setWalkin(true)}><UserPlus size={20} />Walk-in</button>
-      </>}>
-      <div className="statrow">
-        <div className="stat"><div className="v">{todays.length}</div><div className="k">bookings today</div></div>
-        <div className="stat"><div className="v">{todays.filter((b) => b.status === 'Checked in').length}</div><div className="k">checked in</div></div>
-        <div className="stat"><div className="v">{Math.max(0, seats - booked)}</div><div className="k">desks free of {seats}</div></div>
-        <div className="stat"><div className="v">{newEnq}</div><div className="k"><Link to="/enquiries">new enquiries</Link></div></div>
+    <>
+      <div className="quick">
+        <button onClick={() => setMode('scan')}><span className="qi"><QrCode size={22} /></span><span><b>Scan a desk pass</b><span>Customer shows the QR in their app</span></span></button>
+        <button onClick={() => { setMode('code'); setCode(''); }}><span className="qi"><Hash size={22} /></span><span><b>Enter a 6-digit code</b><span>When the customer reads it out</span></span></button>
+        <button onClick={() => setWalkin(true)}><span className="qi"><UserPlus size={22} /></span><span><b>Add a walk-in</b><span>Book and check in, in one go</span></span></button>
       </div>
 
-      {db.locations[0].selfCheckIn && (
-        <div className="alert"><QrCode size={18} /><span>Self check-in is on. Customers scan the poster QR at the door; set it up under <Link to="/settings">Settings</Link>.</span></div>
-      )}
-
-      <div className="twocol">
-        <div className="panel">
-          <div className="row between"><h3 style={{ margin: 0 }}>Bookings, next 7 days</h3><span className="small muted">{week.reduce((s, d) => s + d.n, 0)} total</span></div>
-          <div className="chart" role="img" aria-label={`Bookings per day: ${week.map((d) => `${d.label} ${d.n}`).join(', ')}`}>
-            {week.map((d) => (
-              <div key={d.iso} className={`bar ${d.iso === today ? 'today' : ''}`}><b>{d.n}</b><i style={{ height: `${(d.n / maxN) * 80}%` }} /><span>{d.label}</span></div>
-            ))}
-          </div>
-        </div>
-        <div className="panel">
-          <h3>Recent activity</h3>
-          <ul className="feed">
-            {activity.length === 0 && <li className="muted">Nothing yet.</li>}
-            {activity.map((a, i) => <li key={i}><time>{a.at.slice(11, 16) || a.at.slice(5, 10)}</time><span>{a.text}</span></li>)}
-          </ul>
-        </div>
+      <div className="row between" style={{ marginBottom: 12 }}>
+        <h2 style={{ margin: 0 }}>Arrivals today</h2>
+        <div className="seg">{(['Still to come', 'All today'] as const).map((s) => <button key={s} className={show === s ? 'on' : ''} onClick={() => setShow(s)}>{s}</button>)}</div>
       </div>
-
-      <h2>Arrivals</h2>
-      <div className="list">
-        {todays.length === 0 && <Empty>No bookings today.</Empty>}
-        {todays.map((b) => {
+      <div className="list arrivals">
+        {rows.length === 0 && <Empty>{show === 'All today' ? 'No bookings today at this branch.' : 'Everyone booked for today has arrived.'}</Empty>}
+        {rows.map((b) => {
           const c = db.customers.find((x) => x.id === b.customerId)!;
           const p = db.products.find((x) => x.id === b.productId)!;
           return (
             <div className="lrow" key={b.id}>
+              <span className="timechip">{b.start === '00:00' ? 'All day' : b.start}</span>
               <div className="grow">
                 <div className="t">{c.name}</div>
-                <div className="s">{p.name}{b.seatLabel ? ` · ` : ''}<span className="mono">{b.seatLabel}</span> · {b.start}–{b.end}</div>
+                <div className="s">{p.name}{b.seatLabel ? ` · ${b.seatLabel}` : ''}{b.start !== '00:00' ? ` · until ${b.end}` : ''}</div>
               </div>
-              <Tag kind={b.status === 'Checked in' ? 'ok' : b.status === 'Pending' ? 'warn' : 'info'}>{b.status}</Tag>
-              {b.status === 'Confirmed' && <button className="btn sm" onClick={() => run(b)}>Check in</button>}
-              <Link className="btn sm ghost" to={`/bookings/${b.id}`}>Open</Link>
+              <span className="rowend">
+                <Tag kind={b.status === 'Checked in' ? 'ok' : b.status === 'Pending' ? 'warn' : 'info'}>{b.status}</Tag>
+                <span className="rowact">{b.status === 'Confirmed' ? <button className="btn sm primary" onClick={() => run(b)}>Check in</button> : b.status === 'Pending' ? <Link className="btn sm" to={`/bookings/${b.id}`}>Review</Link> : null}</span>
+                <Link className="iconbtn sm" aria-label="Open booking" title="Open booking" to={`/bookings/${b.id}`}><ChevronRight size={16} /></Link>
+              </span>
             </div>
           );
         })}
       </div>
-      <p className="small muted">Check-in code for the demo: each booking's 6-digit code is shown on its page and on the customer's desk pass.</p>
 
       {mode === 'code' && (
         <Dialog title="Enter the 6-digit code" onClose={() => setMode('none')}>
-          <Field label="Code" hint="Try 004201 (checked in already), 004202 or 004204 (today)">
-            <input className="mono" style={{ fontSize: '1.5rem', textAlign: 'center' }} inputMode="numeric" maxLength={6} autoFocus value={code}
+          <Field label="Code" hint="For the demo, try 004202 or 004204 (today), or 004201 (already checked in)">
+            <input className="mono" style={{ fontSize: '1.75rem', textAlign: 'center', letterSpacing: '.3em' }} inputMode="numeric" maxLength={6} autoFocus value={code}
               onChange={(e) => {
                 const v = e.target.value.replace(/\D/g, '');
                 setCode(v);
@@ -151,21 +122,23 @@ export function Today() {
         </div>
       )}
       {walkin && <WalkIn onClose={() => setWalkin(false)} onDone={() => { setWalkin(false); toast('Walk-in booked and checked in'); }} />}
-    </Page>
+    </>
   );
 }
 
 function WalkIn({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
   const db = useDb();
+  const loc = useLoc(db);
+  const products = productsAt(db, loc.id);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [productId, setProductId] = useState(db.products[0].id);
+  const [productId, setProductId] = useState(products[0]?.id ?? '');
   const [seat, setSeat] = useState('');
-  const p = db.products.find((x) => x.id === productId)!;
-  const price = p.prices.day ?? p.prices.hour ?? p.prices.month ?? 0;
+  const p = db.products.find((x) => x.id === productId);
+  const price = p ? p.prices.day ?? p.prices.hour ?? p.prices.month ?? 0 : 0;
   const taken = new Set(db.bookings.filter((b) => b.date === todayIso() && b.status !== 'Cancelled').map((b) => b.seatLabel));
-  const free = (db.maps[0].publishedCells ?? []).filter((c) => c.kind === 'desk' && c.productId === productId && c.label && !taken.has(c.label)).map((c) => c.label!);
-  const valid = name.trim().length > 1 && /^\d[\d ]{8,}$/.test(phone.trim());
+  const free = db.maps.flatMap((m) => m.publishedCells ?? []).filter((c) => c.kind === 'desk' && c.productId === productId && c.label && !taken.has(c.label)).map((c) => c.label!);
+  const valid = !!p && name.trim().length > 1 && /^\d[\d ]{8,}$/.test(phone.trim());
 
   function save() {
     update((d) => {
@@ -182,10 +155,10 @@ function WalkIn({ onClose, onDone }: { onClose: () => void; onDone: () => void }
   }
 
   return (
-    <Dialog title="Walk-in" onClose={onClose}>
+    <Dialog title={`Walk-in at ${loc.name}`} onClose={onClose}>
       <Field label="Name"><input type="text" value={name} onChange={(e) => setName(e.target.value)} autoFocus /></Field>
       <Field label="Phone" hint="10 digits" error={phone && !valid && name ? 'Enter a phone number' : undefined}><input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></Field>
-      <Field label="Product"><select value={productId} onChange={(e) => { setProductId(e.target.value); setSeat(''); }}>{db.products.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Field>
+      <Field label="Workspace"><select value={productId} onChange={(e) => { setProductId(e.target.value); setSeat(''); }}>{products.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Field>
       {free.length > 0 && <Field label="Seat"><select value={seat} onChange={(e) => setSeat(e.target.value)}><option value="">Any free seat</option>{free.map((s) => <option key={s}>{s}</option>)}</select></Field>}
       <p className="money">{inr(price)} + GST</p>
       <div className="row"><button className="btn primary" disabled={!valid} onClick={save}>Book and check in</button><button className="btn" onClick={onClose}>Cancel</button></div>
