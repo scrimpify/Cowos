@@ -42,10 +42,16 @@ export function createHold(d: Draft, customer: Customer): HoldResult {
   const labels: string[] = [];
   if (product.type === 'Meeting room' || product.type === 'Private cabin') {
     const units = unitsOf(db, product.id);
-    const pick = d.unit ? units.filter((u) => u.label === d.unit) : units;
-    const free = pick.find((u) => !taken.has(u.label));
-    if (!free) return { ok: false, reason: 'That time was just booked.' };
-    labels.push(free.label);
+    if (d.units?.length) {
+      const lost = d.units.find((u) => taken.has(u));
+      if (lost) return { ok: false, reason: `${lost} was just booked for that time.` };
+      labels.push(...d.units);
+    } else {
+      const pick = d.unit ? units.filter((u) => u.label === d.unit) : units;
+      const free = pick.find((u) => !taken.has(u.label));
+      if (!free) return { ok: false, reason: 'That time was just booked.' };
+      labels.push(free.label);
+    }
   } else if (d.seats.length) {
     const lost = d.seats.find((s) => taken.has(s));
     if (lost) return { ok: false, lost, reason: `${lost} was just booked.` };

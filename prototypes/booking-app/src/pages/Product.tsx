@@ -1,24 +1,23 @@
 import { useRef, useState } from 'react';
-import { useNavigate, useParams, Navigate } from 'react-router-dom';
-import { Check, ChevronLeft, ChevronRight, Tag as TagIcon, Users } from 'lucide-react';
-import { inr, periodsOf, useDb, type CancellationPolicy, type Period } from '@cowos/proto-shared';
+import { Link, useNavigate, useParams, Navigate } from 'react-router-dom';
+import { Check, ChevronLeft, ChevronRight, MapPin, ShieldCheck, Tag as TagIcon, Users } from 'lucide-react';
+import { inr, periodsOf, unitPrice, useDb, type CancellationPolicy, type Period } from '@cowos/proto-shared';
 import { Scene, sceneFor } from '../Scene';
-import { Bar, Header, SupportLine, newDraft, setDraft } from '../lib';
-import { fromPrice, typeIcon } from './Home';
-import { Wifi, Coffee, Wind, Zap, Lock, Printer, Utensils, Snowflake, Phone, Car, Bell, Microwave, type LucideIcon } from 'lucide-react';
-
-const ICONS: Record<string, LucideIcon> = { wifi: Wifi, utensils: Utensils, coffee: Coffee, snowflake: Snowflake, microwave: Microwave, printer: Printer, car: Car, zap: Zap, wind: Wind, lock: Lock, phone: Phone, bell: Bell };
+import { Bar, Header, SupportLine, flowSteps, newDraft, setDraft } from '../lib';
+import { ICONS, fromPrice, goodFor, typeIcon } from './Home';
 
 export function policyLine(p: CancellationPolicy): string {
   const t = [...p.tiers].sort((a, b) => b.hoursBefore - a.hoursBefore);
   const full = t.find((x) => x.refundPct === 100);
   const part = t.find((x) => x.refundPct > 0 && x.refundPct < 100);
-  const when = (h: number) => (h >= 48 ? `${Math.round(h / 24)} days` : `${h} h`);
-  if (!full) return 'No refund on cancellation.';
-  return `Full refund up to ${when(full.hoursBefore)} before the start${part ? `, ${part.refundPct}% up to ${when(part.hoursBefore)}` : ''}.`;
+  const when = (h: number) => (h >= 48 ? `${Math.round(h / 24)} days` : `${h} hours`);
+  if (!full) return 'No refund if you cancel.';
+  return `Full refund if you cancel ${when(full.hoursBefore)} or more before the start${part ? `, ${part.refundPct}% back up to ${when(part.hoursBefore)} before` : ''}. After that, no refund.`;
 }
 
-/** FR-BA-011: photo strip, title, capacity and price on one line, description, amenities, add-ons, policy, sticky bar. */
+const PER: Record<Period, string> = { hour: 'Per hour', halfDay: 'Half day (4 hours)', day: 'Per day', week: 'Per week', month: 'Per month' };
+
+/** FR-BA-011: photos, what it is for, prices for every length, how booking works, what's included, the cancellation rule, sticky bar. */
 export function ProductPage() {
   const { id } = useParams();
   const db = useDb();
@@ -33,64 +32,96 @@ export function ProductPage() {
   const periods = periodsOf(p);
   const offers = db.promos.filter((c) => c.public && c.active && (!c.productIds || c.productIds.includes(p.id)));
   const pol = db.policies.find((x) => x.id === p.policyId);
-  const amenities = db.amenities.filter((a) => a.on).slice(0, 5);
+  const amenities = db.amenities.filter((a) => a.on).slice(0, 8);
+  const steps = p.mode === 'Enquire'
+    ? ['Pick a day to visit', 'Meet the team and see the space', 'They help you choose and book']
+    : p.mode === 'Request'
+      ? ['Tell us when you need it', 'The team confirms, usually within a few hours', 'Pay with the link they send. Your pass arrives on WhatsApp']
+      : [...flowSteps(db, p.id).slice(0, -1).map((s) => s === 'Branch and time' ? 'Pick the date, branch and time' : s === 'Seat' ? 'Choose your seat on the map' : 'Check the details and your mobile number'), 'Pay. Your pass arrives on WhatsApp'];
 
   function go() {
     if (p!.mode === 'Enquire') return nav('/tour?product=' + p!.id);
     if (p!.mode === 'Request') return nav(`/p/${p!.id}/request`);
-    const first: Period = periods.includes('day') ? 'day' : periods[0];
-    setDraft(newDraft(p!.id, first, { addOns, hours: p!.type === 'Meeting room' ? Math.max(1, p!.minHours ?? 1) : 1 }));
-    nav(`/p/${p!.id}/times`);
+    sessionStorage.setItem('cowos-proto-addons', JSON.stringify(addOns));
+    nav(`/find/${encodeURIComponent(p!.type)}`);
   }
-  const cta = p.mode === 'Enquire' ? 'Book a tour' : p.mode === 'Request' ? 'Request to book' : p.type === 'Meeting room' ? 'Check times' : 'Choose date';
+  const cta = p.mode === 'Enquire' ? 'Book a visit' : p.mode === 'Request' ? 'Ask to book' : p.type === 'Meeting room' ? 'See free times' : 'Choose a date';
 
   return (
     <>
       <Header title="" />
-      <main className="page flush">
-        <div className="inner pgrid">
-        <div className="gallery" role="group" aria-roledescription="carousel" aria-label="Photos">
-          <div className="slides" ref={strip} onScroll={(e) => setSlide(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
-            {[0, 1, 2].map((i) => <div key={i} className="slide" role="group" aria-roledescription="slide" aria-label={`Photo ${i + 1} of 3`}><Scene kind={i === 2 ? 'lounge' : sceneFor(p.type)} variant={i} /></div>)}
+      <main className="page wide">
+        <div className="pgrid">
+          <div className="gallery" role="group" aria-roledescription="carousel" aria-label="Photos">
+            <div className="slides" ref={strip} onScroll={(e) => setSlide(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
+              {[0, 1, 2].map((i) => <div key={i} className="slide" role="group" aria-roledescription="slide" aria-label={`Photo ${i + 1} of 3`}><Scene kind={i === 2 ? 'lounge' : sceneFor(p.type)} variant={i} /></div>)}
+            </div>
+            <button className="iconbtn gal l" aria-label="Previous photo" onClick={() => go2(-1)}><ChevronLeft /></button>
+            <button className="iconbtn gal r" aria-label="Next photo" onClick={() => go2(1)}><ChevronRight /></button>
+            <span className="galcount" aria-live="polite">{slide + 1}/3</span>
           </div>
-          <button className="iconbtn gal l" aria-label="Previous photo" onClick={() => go2(-1)}><ChevronLeft /></button>
-          <button className="iconbtn gal r" aria-label="Next photo" onClick={() => go2(1)}><ChevronRight /></button>
-          <span className="galcount" aria-live="polite">{slide + 1}/3</span>
-        </div>
-        <div className="pbody" style={{ padding: 16 }}>
-          <h1 style={{ font: '700 1.75rem/1.15 var(--font-display)', margin: '0 0 8px' }}>{p.name}</h1>
-          <div className="small" style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
-            {p.type === 'Meeting room' && <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}><Users size={16} /> Up to 10</span>}
-            <b>{fromPrice(p)}</b>
-          </div>
-          <p className="muted" style={{ marginTop: 12 }}>{p.description}.</p>
-          <div className="amen" aria-label="Amenities">
-            {amenities.map((a) => { const A = ICONS[a.icon] ?? Check; return <div key={a.id}><A size={24} /><span>{a.name}{a.paid ? ' · paid' : ''}</span></div>; })}
-          </div>
-          {offers.map((o) => <div key={o.id} className="offer"><TagIcon size={20} /><div><b>{o.code}</b> · {o.note ?? `${o.kind === 'percent' ? o.value + '%' : inr(o.value)} off`}, till {new Date(o.validTill + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</div></div>)}
-          {p.addOns && p.addOns.length > 0 && (
-            <>
-              <h2 className="sec" style={{ marginTop: 16 }}>Add-ons</h2>
-              <div className="list">
-                {p.addOns.map((a) => (
-                  <button key={a.id} className="optrow" role="checkbox" aria-checked={addOns.includes(a.id)} onClick={() => setAddOns(addOns.includes(a.id) ? addOns.filter((x) => x !== a.id) : [...addOns, a.id])}>
-                    <input type="checkbox" readOnly checked={addOns.includes(a.id)} tabIndex={-1} aria-hidden />
-                    <span className="grow" style={{ flex: 1 }}><b>{a.name}</b><div className="small muted">{a.per}</div></span>
-                    <b>{inr(a.price)}</b>
-                  </button>
-                ))}
+
+          <div className="pdetail">
+            <span className="typechip"><Ic size={14} /> {p.type}</span>
+            <h1 className="pagetitle">{p.name}</h1>
+            <p className="lead">{goodFor(p)}</p>
+            {p.type === 'Meeting room' && <p className="muted inl" style={{ marginTop: 4 }}><Users size={15} /> Up to 10 people</p>}
+
+            {offers.map((o) => <div key={o.id} className="offer"><TagIcon size={18} /><div><b>Use code {o.code}</b> · {o.note ?? `${o.kind === 'percent' ? o.value + '%' : inr(o.value)} off`}, until {new Date(o.validTill + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</div></div>)}
+
+            {(() => { const loc = db.locations.find((l) => l.id === p.locationId); const also = db.products.filter((x) => x.type === p.type && x.id !== p.id && x.visibility === 'Public'); return (
+              <div className="atbranch">
+                <span className="atline"><MapPin size={15} /><span>At <b>{loc?.name}</b>, {loc?.address}</span></span>
+                {also.length > 0 && <span className="small muted">Also at {also.map((x, i) => <span key={x.id}>{i ? ', ' : ''}<Link to={`/p/${x.id}`}>{db.locations.find((l) => l.id === x.locationId)?.name}</Link> ({fromPrice(x).replace('from ', '')})</span>)}</span>}
               </div>
-            </>
-          )}
-          {pol && <p className="small muted" style={{ marginTop: 16 }}><b style={{ color: 'var(--text)' }}>Cancellation:</b> {policyLine(pol)}</p>}
-          <SupportLine />
-        </div>
+            ); })()}
+            <section className="card pad">
+              <h2 className="sec" style={{ marginTop: 0 }}>Prices</h2>
+              <div className="pricelist">
+                {periods.map((k) => <div key={k}><span>{PER[k]}</span><b>{inr(unitPrice(p, k))}</b></div>)}
+              </div>
+              <p className="small muted" style={{ margin: '8px 0 0' }}>{p.gstIncluded ? 'Prices include GST.' : '18% GST is added at checkout.'}{p.minHours ? ` Book at least ${p.minHours} hour${p.minHours > 1 ? 's' : ''}.` : ''}{Object.keys(p.typePrices).length ? ' Some desks cost a little more; you see the price on each seat.' : ''}</p>
+            </section>
+
+            <section className="card pad">
+              <h2 className="sec" style={{ marginTop: 0 }}>How booking works</h2>
+              <ol className="howsteps">{steps.map((s, i) => <li key={s}><span className="n">{i + 1}</span>{s}</li>)}</ol>
+            </section>
+
+            <h2 className="sec">What's included</h2>
+            <ul className="amengrid">
+              {amenities.map((a) => { const A = ICONS[a.icon] ?? Check; return <li key={a.id}><span className="ai"><A size={18} /></span><span>{a.name}{a.paid && <em> · extra cost</em>}</span></li>; })}
+            </ul>
+
+            {p.addOns && p.addOns.length > 0 && (
+              <>
+                <h2 className="sec">Add extras <small>optional</small></h2>
+                <div className="list">
+                  {p.addOns.map((a) => (
+                    <button key={a.id} className="optrow" role="checkbox" aria-checked={addOns.includes(a.id)} onClick={() => setAddOns(addOns.includes(a.id) ? addOns.filter((x) => x !== a.id) : [...addOns, a.id])}>
+                      <input type="checkbox" readOnly checked={addOns.includes(a.id)} tabIndex={-1} aria-hidden />
+                      <span style={{ flex: 1 }}><b>{a.name}</b><div className="small muted">{a.per}</div></span>
+                      <b>{inr(a.price)}</b>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {pol && (
+              <div className="note">
+                <ShieldCheck size={20} />
+                <div><b>If your plans change</b><div className="small">{policyLine(pol)}</div></div>
+              </div>
+            )}
+            <SupportLine />
+          </div>
         </div>
       </main>
       <Bar>
         <div className="row">
-          <div><b style={{ fontSize: '1.0625rem' }}>{fromPrice(p).replace('from ', '').split(' +')[0]}</b><div className="small muted">{p.gstIncluded ? 'incl. GST' : '+ GST'}{p.minHours ? ` · from ${p.minHours} hour` : ''}</div></div>
-          <button className="btn primary" onClick={go}>{cta}</button>
+          <div><b className="barprice">{fromPrice(p).replace('from ', '').split(' +')[0]}</b><div className="small muted">{p.gstIncluded ? 'incl. GST' : '+ GST'}</div></div>
+          <button className="btn primary" onClick={go}>{cta} <ChevronRight size={18} /></button>
         </div>
       </Bar>
     </>

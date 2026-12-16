@@ -1,7 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, FileText, Home, MessageCircle, Phone, User, X } from 'lucide-react';
-import { FONT_PAIRS, rolesFor, todayIso, useDb, type Customer, type Period } from '@cowos/proto-shared';
+import { ArrowLeft, CalendarDays, Check, ChevronDown, Clock, FileText, Home, MapPin, MessageCircle, Palette, Phone, User, X } from 'lucide-react';
+import { Scene } from './Scene';
+import { FONT_PAIRS, PALETTES, rolesFor, seatsOf, todayIso, useDb, type Brand, type Customer, type Db, type Period } from '@cowos/proto-shared';
 
 /* ---------- signed-in customer (prototype only; real sessions are host-only cookies, FR-BA-006) ---------- */
 const SKEY = 'cowos-proto-booking-session-v1';
@@ -23,6 +25,7 @@ export interface Draft {
   hours: number;
   start?: string;
   unit?: string; // a chosen room; blank = any free room
+  units?: string[]; // several chosen rooms or cabins, booked together
   qty: number;
   seats: string[];
   seatTypeId?: string;
@@ -73,9 +76,33 @@ export function useTick(ms = 1000): number {
 }
 
 /* ---------- branding from the published site version (FR-BA-045) ---------- */
-export function useBrand() {
+/* Prototype only: preview the booking app in another tenant's colours. In the product the space owner picks these in Tenant Admin. */
+const PKEY = 'cowos-proto-brand-preview-v1';
+const pl = new Set<() => void>();
+const readPreview = () => localStorage.getItem(PKEY) ?? '';
+export function setBrandPreview(p: Partial<Brand> | undefined) { if (p) localStorage.setItem(PKEY, JSON.stringify(p)); else localStorage.removeItem(PKEY); pl.forEach((l) => l()); }
+export function useBrandPreview(): Partial<Brand> | undefined {
+  const raw = useSyncExternalStore((cb) => { pl.add(cb); return () => pl.delete(cb); }, readPreview);
+  try { return raw ? (JSON.parse(raw) as Partial<Brand>) : undefined; } catch { return undefined; }
+}
+export function useBrand(): Brand {
   const db = useDb();
-  return db.tenant.publishedBrand ?? db.tenant.brand;
+  const pv = useBrandPreview();
+  const base = db.tenant.publishedBrand ?? db.tenant.brand;
+  return pv ? { ...base, ...pv } : base;
+}
+
+/* ---------- which branch the customer is booking at ---------- */
+const LKEY = 'cowos-proto-ba-branch-v1';
+const ll = new Set<() => void>();
+export function setBranch(id: string) { localStorage.setItem(LKEY, id); ll.forEach((l) => l()); }
+export function useBranchChosen(): boolean {
+  return useSyncExternalStore((cb) => { ll.add(cb); return () => ll.delete(cb); }, () => !!localStorage.getItem(LKEY));
+}
+export function useBranch(): Db['locations'][number] {
+  const db = useDb();
+  const id = useSyncExternalStore((cb) => { ll.add(cb); return () => ll.delete(cb); }, () => localStorage.getItem(LKEY) ?? '');
+  return db.locations.find((l) => l.id === id) ?? db.locations[0];
 }
 
 export function BrandStyle() {
@@ -92,8 +119,8 @@ export function BrandStyle() {
     if (!l) { l = document.createElement('link'); l.id = 'brand-font'; l.rel = 'stylesheet'; document.head.appendChild(l); }
     l.href = `https://fonts.googleapis.com/css2?${fam}&display=swap`;
   }, [fp.display, fp.body]);
-  const dim = dark ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.06)';
-  return <style>{`:root{--bg:${r.bg};--surface:${r.surface};--text:${r.text};--muted:${r.muted};--border:${r.border};--primary:${r.primary};--on-primary:${r.onPrimary};--tint:${r.tint};--accent:${r.accent};--on-accent:${r.onAccent};--radius:${radius};--font-display:'${fp.display}',system-ui,sans-serif;--font-body:'${fp.body}',system-ui,sans-serif;--dim:${dim};color-scheme:${dark ? 'dark' : 'light'};}`}</style>;
+  const dim = dark ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.05)';
+  return <style>{`:root{--bg:${r.bg};--surface:${r.surface};--text:${r.text};--muted:${r.muted};--border:${r.border};--primary:${r.primary};--on-primary:${r.onPrimary};--tint:${r.tint};--secondary:${r.secondary};--soft:color-mix(in srgb, ${r.primary} 7%, ${r.surface});--line:color-mix(in srgb, ${r.border} 70%, ${r.surface});--accent:${r.accent};--on-accent:${r.onAccent};--radius:${radius};--font-display:'${fp.display}',system-ui,sans-serif;--font-body:'${fp.body}',system-ui,sans-serif;--dim:${dim};color-scheme:${dark ? 'dark' : 'light'};}`}</style>;
 }
 
 /* ---------- small UI pieces ---------- */
@@ -108,14 +135,20 @@ export function Tag({ kind, children }: { kind?: 'ok' | 'warn' | 'bad' | 'info';
 
 export function Sheet({ title, onClose, children }: { title?: string; onClose: () => void; children: ReactNode }) {
   useEffect(() => { const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose(); window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, [onClose]);
-  return (
+  // rendered on <body>: a sheet opened from the sticky header (blurred, so it traps fixed children) still covers the screen
+  useEffect(() => { const o = document.body.style.overflow; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = o; }; }, []);
+  return createPortal(
     <div className="sheetback" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
-        <div className="grab" aria-hidden />
-        {title && <h2>{title}</h2>}
+        <div className="sheethead">
+          <div className="grab" aria-hidden />
+          {title && <h2>{title}</h2>}
+          <button className="sheetx" aria-label="Close" onClick={onClose}><X size={20} /></button>
+        </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -123,7 +156,8 @@ export function Sheet({ title, onClose, children }: { title?: string; onClose: (
 export function useSupport() {
   const db = useDb();
   const b = useBrand();
-  const phone = db.locations[0].phone;
+  const branch = useBranch();
+  const phone = branch.phone;
   const digits = '91' + phone.replace(/\D/g, '').slice(-10);
   return { name: b.name, phone, tel: `tel:+${digits}`, wa: `https://wa.me/${digits}`, email: db.tenant.profile.contactEmail };
 }
@@ -145,26 +179,39 @@ export function Header({ title, back = true, to }: { title?: string; back?: bool
   const nav = useNavigate();
   const b = useBrand();
   const [help, setHelp] = useState(false);
+  const [pick, setPick] = useState(false);
   const here = useLocation().pathname;
   const me = useCustomer();
+  const db = useDb();
+  const branch = useBranch();
+  const tabs = [['/spaces', 'Book a space'], ['/bookings', 'My bookings'], ['/invoices', 'Invoices'], ['/profile', 'Profile']] as const;
   return (
     <header className="topbar">
-      {title !== undefined ? (
-        <>
-          {back && <button className="iconbtn" aria-label="Back" onClick={() => (to ? nav(to) : nav(-1))}><ArrowLeft size={22} /></button>}
-          {title && <h1 className="bartitle">{title}</h1>}
-        </>
-      ) : (
-        <Link to="/" className="brandlink" aria-label={`${b.name} home`}><Logo /><b>{b.name}</b></Link>
-      )}
-      <span style={{ flex: 1 }} />
-      {me && <nav className="topnav" aria-label="Main">
-        {([['/spaces', 'Book'], ['/bookings', 'My bookings'], ['/invoices', 'Invoices'], ['/profile', 'Profile']] as const).map(([to, t]) => <Link key={to} to={to} className={(to === '/spaces' ? here === '/spaces' || here.startsWith('/p/') || here.startsWith('/checkout') : here.startsWith(to)) ? 'on' : ''}>{t}</Link>)}
-      </nav>}
-      <button className="iconbtn" aria-label={`Talk to ${b.name}`} onClick={() => setHelp(true)}><MessageCircle size={22} /></button>
-      {title === undefined && me && <Link className="iconbtn" aria-label="Profile" to="/profile"><User size={22} /></Link>}
-      {title === undefined && !me && <Link className="btn primary sm" to="/signin">Sign in</Link>}
+      <div className="topin">
+        {title !== undefined ? (
+          <>
+            {back && <button className="iconbtn" aria-label="Back" onClick={() => (to ? nav(to) : nav(-1))}><ArrowLeft size={22} /></button>}
+            {title && <h1 className="bartitle">{title}</h1>}
+          </>
+        ) : (
+          <div className="brandwrap">
+            <Link to="/" className="brandlink" aria-label={`${b.name} home`}><Logo size={36} /></Link>
+            <div className="brandtext">
+              <Link to="/" className="brandname">{b.name}</Link>
+              <button className="branchbtn" onClick={() => setPick(true)} aria-haspopup="dialog">{branch.name}{db.locations.length > 1 && <ChevronDown size={14} />}</button>
+            </div>
+          </div>
+        )}
+        <span style={{ flex: 1 }} />
+        {me && title === undefined && <nav className="topnav" aria-label="Main">
+          {tabs.map(([t, l]) => <Link key={t} to={t} className={(t === '/spaces' ? here === '/spaces' || here.startsWith('/p/') || here.startsWith('/checkout') : here.startsWith(t)) ? 'on' : ''}>{l}</Link>)}
+        </nav>}
+        <button className="iconbtn" aria-label={`Talk to ${b.name}`} title="Need help?" onClick={() => setHelp(true)}><MessageCircle size={21} /></button>
+        {title === undefined && me && <Link className="avatar sm" aria-label="Profile" to="/profile">{me.name.split(' ').map((x) => x[0]).slice(0, 2).join('')}</Link>}
+        {title === undefined && !me && <Link className="btn primary sm" to="/signin">Sign in</Link>}
+      </div>
       {help && <SupportSheet onClose={() => setHelp(false)} />}
+      {pick && <BranchPicker onClose={() => setPick(false)} />}
     </header>
   );
 }
@@ -173,9 +220,11 @@ export function Header({ title, back = true, to }: { title?: string; back?: bool
 export function Bar({ children, note }: { children: ReactNode; note?: ReactNode }) {
   return (
     <div className="bar">
-      {note && <div className="barnote">{note}</div>}
-      {children}
-      <div className="powered"><i /> Powered by Cowos</div>
+      <div className="barin">
+        {note && <div className="barnote">{note}</div>}
+        {children}
+        <div className="powered"><i /> Powered by Cowos</div>
+      </div>
     </div>
   );
 }
@@ -183,13 +232,71 @@ export function Bar({ children, note }: { children: ReactNode; note?: ReactNode 
 export function Tabbar({ active }: { active: 'book' | 'bookings' | 'invoices' | 'profile' }) {
   const me = useCustomer();
   if (!me) return null;
-  const items = [['book', '/spaces', Home, 'Book'], ['bookings', '/bookings', CalendarDays, 'My bookings'], ['invoices', '/invoices', FileText, 'Invoices'], ['profile', '/profile', User, 'Profile']] as const;
+  const items = [['book', '/spaces', Home, 'Home'], ['bookings', '/bookings', CalendarDays, 'Bookings'], ['invoices', '/invoices', FileText, 'Invoices'], ['profile', '/profile', User, 'Profile']] as const;
   return (
     <nav className="tabbar" aria-label="Main">
       {items.map(([k, to, Ic, label]) => (
-        <Link key={k} to={to} className={active === k ? 'on' : ''} aria-current={active === k ? 'page' : undefined}><Ic size={22} /><span>{label}</span></Link>
+        <Link key={k} to={to} className={active === k ? 'on' : ''} aria-current={active === k ? 'page' : undefined}><span className="ti"><Ic size={21} /></span><span>{label}</span></Link>
       ))}
     </nav>
+  );
+}
+
+/** The booking steps, so a customer always knows where they are and what is left. */
+export function flowSteps(db: Db, productId: string): string[] {
+  const p = db.products.find((x) => x.id === productId);
+  const hasMap = !!p && p.seatChoice !== 'Off' && seatsOf(db, productId).length > 0;
+  return hasMap ? ['Branch and time', 'Seat', 'Check details', 'Pay'] : ['Branch and time', 'Check details', 'Pay'];
+}
+export function Progress({ steps, at }: { steps: string[]; at: string }) {
+  const i = Math.max(0, steps.indexOf(at));
+  return (
+    <div className="progress-steps" aria-label={`Step ${i + 1} of ${steps.length}: ${steps[i]}`}>
+      <div className="ps-bars" aria-hidden>{steps.map((s, k) => <i key={s} className={k < i ? 'done' : k === i ? 'on' : ''} />)}</div>
+      <div className="ps-text"><span>Step {i + 1} of {steps.length}</span><b>{steps[i]}</b>{i < steps.length - 1 && <span className="ps-next">Next: {steps[i + 1]}</span>}</div>
+    </div>
+  );
+}
+
+/** Prototype only: try the booking app in the sample colour sets from Tenant Admin. */
+export function ThemeSampler() {
+  const [open, setOpen] = useState(false);
+  const db = useDb();
+  const pv = useBrandPreview();
+  const b = useBrand();
+  const pub = db.tenant.publishedBrand ?? db.tenant.brand;
+  const set = (p: Partial<Brand>) => setBrandPreview({ ...(pv ?? {}), ...p });
+  const fonts: [string, string][] = [['pro-a', 'Inter'], ['metro-a', 'Schibsted + Hind'], ['campus-a', 'Bricolage + Karla'], ['campus-b', 'Sora + Hind'], ['suite-b', 'Instrument Sans'], ['courtyard-a', 'Alegreya Sans']];
+  return (
+    <>
+      <button className="themefab" onClick={() => setOpen(true)} aria-haspopup="dialog"><Palette size={13} /> Try another tenant's look</button>
+      {open && (
+        <Sheet title="Try another tenant's look" onClose={() => setOpen(false)}>
+          <p className="small muted" style={{ marginTop: 0 }}>Prototype only. Each space owner picks these in <b>Tenant Admin → Website → Edit website</b>, and the booking app follows. Customers never see this panel.</p>
+          <span className="label">Colours</span>
+          <div className="palgrid">
+            <button className={`pal ${!pv?.primary ? 'on' : ''}`} onClick={() => { const { primary, secondary, accent, background, ...rest } = pv ?? {}; void primary; void secondary; void accent; void background; setBrandPreview(Object.keys(rest).length ? rest : undefined); }}>
+              <span className="sw"><i style={{ background: pub.primary }} /><i style={{ background: pub.secondary }} /><i style={{ background: pub.accent }} /></span><span>As published</span>{!pv?.primary && <Check size={14} />}
+            </button>
+            {PALETTES.map((p) => { const on = pv?.primary === p.primary; return (
+              <button key={p.name} className={`pal ${on ? 'on' : ''}`} onClick={() => set({ primary: p.primary, secondary: p.secondary, accent: p.accent, background: p.background })}>
+                <span className="sw"><i style={{ background: p.primary }} /><i style={{ background: p.secondary }} /><i style={{ background: p.accent }} /></span><span>{p.name}</span>{on && <Check size={14} />}
+              </button>
+            ); })}
+          </div>
+          <span className="label">Font</span>
+          <div className="chips">{fonts.map(([k, l]) => <button key={k} className="chip" aria-pressed={b.fontPair === k} onClick={() => set({ fontPair: k })} style={{ fontFamily: `'${FONT_PAIRS[k].display}'` }}>{l}</button>)}</div>
+          <span className="label">Button shape</span>
+          <div className="seg">{(['rounded', 'pill', 'square'] as const).map((k) => <button key={k} aria-pressed={b.buttonShape === k} onClick={() => set({ buttonShape: k })}>{k[0].toUpperCase() + k.slice(1)}</button>)}</div>
+          <span className="label">Light or dark</span>
+          <div className="seg">{(['light', 'dark'] as const).map((k) => <button key={k} aria-pressed={(b.mode === 'auto' ? 'light' : b.mode) === k} onClick={() => set({ mode: k })}>{k === 'light' ? 'Light' : 'Dark'}</button>)}</div>
+          <div className="row" style={{ display: 'flex', gap: 8, marginTop: 18 }}>
+            <button className="btn" style={{ flex: 1 }} onClick={() => setBrandPreview(undefined)}>Back to {pub.name}'s look</button>
+            <button className="btn primary" style={{ flex: 1 }} onClick={() => setOpen(false)}>Done</button>
+          </div>
+        </Sheet>
+      )}
+    </>
   );
 }
 
@@ -201,8 +308,7 @@ export function SupportLine() {
 /** Test mode ribbon (FR-BA-018). */
 export function TestRibbon() {
   const db = useDb();
-  if (db.tenant.razorpay.mode !== 'Test') return null;
-  return <div className="ribbon">Test mode · no real money moves</div>;
+  return <div className="ribbon"><span>{db.tenant.razorpay.mode === 'Test' ? 'Test mode · no real money moves' : 'Prototype'}</span><ThemeSampler /></div>;
 }
 
 const ToastCtx = createContext<(m: string) => void>(() => {});
@@ -242,4 +348,46 @@ export function QrArt({ value, size = 220 }: { value: string; size?: number }) {
       {f(0, 0)}{f(0, n - 7)}{f(n - 7, 0)}
     </svg>
   );
+}
+
+/** Choose a branch, like choosing a city: every branch with its photo, address, hours and starting prices. */
+export function BranchPicker({ onClose, first }: { onClose: () => void; first?: boolean }) {
+  const db = useDb();
+  const cur = useBranch();
+  const chosen = useBranchChosen();
+  const b = useBrand();
+  const pick = (id: string) => { setBranch(id); onClose(); };
+  const from = (locId: string, t: string, per: 'day' | 'hour') => {
+    const ps = db.products.filter((p) => p.locationId === locId && p.visibility === 'Public' && p.type === t && p.prices[per] != null);
+    return ps.length ? Math.min(...ps.map((p) => p.prices[per]!)) : undefined;
+  };
+  return (
+    <Sheet title={first ? `Welcome to ${b.name}` : 'Choose a branch'} onClose={() => (chosen ? onClose() : pick(cur.id))}>
+      <p className="muted" style={{ marginTop: 0 }}>{first ? `${b.name} has ${db.locations.length} branches. Where do you want to work?` : 'Prices, free desks and times change with the branch.'}</p>
+      <div className="branchlist">
+        {db.locations.map((l, i) => {
+          const n = db.products.filter((p) => p.locationId === l.id && p.visibility === 'Public').length;
+          const d = from(l.id, 'Hot desk', 'day'), r = from(l.id, 'Meeting room', 'hour');
+          return (
+            <button key={l.id} className={`branchcard ${l.id === cur.id ? "on" : ""}`} aria-current={l.id === cur.id ? "true" : undefined} onClick={() => pick(l.id)}>
+              <div className="bc-img"><Scene kind="hall" variant={i + 1} /></div>
+              <div className="bc-body">
+                <b>{l.name}{l.id === cur.id && <span className="tag ok" style={{ marginLeft: 8, verticalAlign: "2px" }}>Current</span>}</b>
+                <span className="small muted"><MapPin size={13} /> {l.address}, {l.city}</span>
+                <span className="small muted"><Clock size={13} /> {l.hours}</span>
+                <span className="small">{n} kinds of space{d ? ` · desks from ${'₹' + d.toLocaleString('en-IN')}/day` : ''}{r ? ` · rooms from ${'₹' + r.toLocaleString('en-IN')}/hour` : ''}</span>
+              </div>
+              {l.id === cur.id && <Check size={18} className="bc-check" />}
+            </button>
+          );
+        })}
+      </div>
+    </Sheet>
+  );
+}
+
+/** The branch a space belongs to. */
+export function locOf(db: Db, productId: string): Db['locations'][number] {
+  const p = db.products.find((x) => x.id === productId);
+  return db.locations.find((l) => l.id === p?.locationId) ?? db.locations[0];
 }

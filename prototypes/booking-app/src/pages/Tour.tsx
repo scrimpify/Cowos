@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { addDays, closedReason, dayName, inr, longDay, todayIso, uid, update, useDb, validIndianPhone, periodsOf, quote, unitPrice, unitsOf } from '@cowos/proto-shared';
-import { Bar, Banner, Header, SupportLine, useBrand, useCustomer } from '../lib';
+import { Bar, Banner, Header, SupportLine, useBrand, useCustomer, useBranch } from '../lib';
 import { RoomPicker } from './RoomPicker';
 import { fromPrice } from './Home';
 
@@ -13,6 +13,7 @@ const MOVE = (() => { const m: string[] = []; const d = new Date(); for (let i =
 /** FR-BA-021: Book a tour. A tour slot, name and mobile, team size, move-in and budget create an enquiry for the owner (a lead from Phase 2). */
 export function Tour() {
   const db = useDb();
+  const branch = useBranch();
   const me = useCustomer();
   const brand = useBrand();
   const [sp] = useSearchParams();
@@ -52,8 +53,8 @@ export function Tour() {
       <main className="page">
         <div className="check"><Check size={40} /></div>
         <h1 className="big">See you {longDay(done.slice(0, 10))} at {done.slice(11)}</h1>
-        <p className="muted">{brand.name} has your request and will confirm on WhatsApp. The tour takes about 20 minutes.</p>
-        <p className="muted small">{db.locations[0].address}, {db.locations[0].city}</p>
+        <p className="muted">{brand.name} has your request and will confirm on WhatsApp. The visit takes about 20 minutes.</p>
+        <p className="muted small">{branch.address}, {branch.city}</p>
         <Link className="btn block" to="/spaces">Back to {brand.name}</Link>
         <SupportLine />
       </main>
@@ -61,7 +62,7 @@ export function Tour() {
   );
   return (
     <>
-      <Header title="Book a tour" />
+      <Header title="Book a visit" />
       <main className="page">
         <p className="muted">See the cabins and meet the team. Takes about 20 minutes.{product ? ` You asked about ${product.name}.` : ''}</p>
         <span className="label">Pick a slot</span>
@@ -77,7 +78,7 @@ export function Tour() {
         <label className="label" htmlFor="tb">Budget per month</label><select id="tb" value={budget} onChange={(e) => setBudget(e.target.value)}>{BUDGET.map((t) => <option key={t}>{t}</option>)}</select>
         <SupportLine />
       </main>
-      <Bar><button className="btn primary block" disabled={!slot} onClick={submit}>Book tour · {slots.find((s) => s.key === slot)?.label}</button></Bar>
+      <Bar><button className="btn primary block" disabled={!slot} onClick={submit}>Book visit · {slots.find((s) => s.key === slot)?.label}</button></Bar>
     </>
   );
 }
@@ -92,19 +93,23 @@ export function RequestToBook() {
   const [date, setDate] = useState(addDays(todayIso(), 7));
   const [months, setMonths] = useState(3);
   const [note, setNote] = useState('');
-  const [cabin, setCabin] = useState<string | null>(null);
+  const [cabins, setCabins] = useState<string[]>([]);
   if (!p) return <Navigate to="/" replace />;
   if (!me) return <Navigate to={`/signin?next=${encodeURIComponent(`/p/${p.id}/request`)}`} replace />;
   const per = periodsOf(p).includes('month') ? 'month' : periodsOf(p)[0];
+  const n = Math.max(1, cabins.length);
   const q = quote(p, { period: per, qty: 1 });
   const closed = closedReason(db, date);
 
   function send() {
     update((d) => {
+      const group = uid('g');
+      for (const cabin of cabins.length ? cabins : [undefined]) {
       const n = d.bookings.length + 1 + 1000;
-      d.bookings.push({ id: uid('b'), ref: `CW${4200 + n}`, customerId: me!.id, productId: p!.id, seatLabel: cabin ?? undefined, date, start: '00:00', end: '23:59', endDate: addDays(date, 29 * months), period: per, amount: q.taxable * months, gst: q.gst * months, status: 'Pending', source: 'Booking app',
+      d.bookings.push({ id: uid('b'), ref: `CW${4200 + n}`, group, customerId: me!.id, productId: p!.id, seatLabel: cabin, date, start: '00:00', end: '23:59', endDate: addDays(date, 29 * months), period: per, amount: q.taxable * months, gst: q.gst * months, status: 'Pending', source: 'Booking app',
         events: [{ at: new Date().toISOString().slice(0, 16), text: `Request to book for ${months} month${months > 1 ? 's' : ''} from ${date}${note ? '. ' + note : ''}` }] });
-      d.enquiries.unshift({ id: uid('e'), kind: 'Request to book', name: me!.name, phone: me!.phone, productId: p!.id, message: `${p!.name}${cabin ? ` (${cabin})` : ''} for ${months} month${months > 1 ? 's' : ''} from ${date}. ${note}`.trim(), status: 'New', createdAt: new Date().toISOString().slice(0, 16) });
+      }
+      d.enquiries.unshift({ id: uid('e'), kind: 'Request to book', name: me!.name, phone: me!.phone, productId: p!.id, message: `${p!.name}${cabins.length ? ` (${cabins.join(', ')})` : ''} for ${months} month${months > 1 ? 's' : ''} from ${date}. ${note}`.trim(), status: 'New', createdAt: new Date().toISOString().slice(0, 16) });
     });
     nav('/bookings');
   }
@@ -114,12 +119,12 @@ export function RequestToBook() {
       <main className="page">
         <Banner>This one needs {db.tenant.brand.name}'s approval. Nothing is charged now. After approval you get a payment link here and on WhatsApp.</Banner>
         <div className="small muted">{fromPrice(p)} · {inr(unitPrice(p, per))} a month</div>
-        {unitsOf(db, p.id).length > 0 && <RoomPicker productId={p.id} value={cabin} onChange={setCabin} anyLabel="Any cabin" noun={p.type === 'Private cabin' ? 'cabin' : 'room'} />}
+        {unitsOf(db, p.id).length > 0 && <RoomPicker productId={p.id} value={cabins} onChange={setCabins} anyLabel="Any cabin" noun={p.type === 'Private cabin' ? 'cabin' : 'room'} />}
         <label className="label" htmlFor="rd">Start date</label><input id="rd" type="date" min={todayIso()} value={date} onChange={(e) => setDate(e.target.value)} />
         {closed && <div className="err">{closed}. Pick another day.</div>}
         <label className="label" htmlFor="rm">For how many months?</label><select id="rm" value={months} onChange={(e) => setMonths(Number(e.target.value))}>{[1, 2, 3, 6, 12].map((m) => <option key={m} value={m}>{m} month{m > 1 ? 's' : ''}</option>)}</select>
         <label className="label" htmlFor="rn">Anything the team should know?</label><textarea id="rn" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Team size, move-in needs" />
-        <p style={{ marginTop: 14 }}>About <b>{inr(q.total * months)}</b> for {months} month{months > 1 ? 's' : ''} incl. GST. The team confirms the final price and the cabin.</p>
+        <p style={{ marginTop: 14 }}>About <b>{inr(q.total * months * n)}</b> for {n > 1 ? `${n} cabins, ` : ''}{months} month{months > 1 ? 's' : ''} incl. GST. The team confirms the final price and the cabin.</p>
         <SupportLine />
       </main>
       <Bar><button className="btn primary block" disabled={!!closed || date < todayIso()} onClick={send}>Send request</button></Bar>

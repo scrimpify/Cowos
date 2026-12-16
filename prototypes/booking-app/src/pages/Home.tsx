@@ -1,12 +1,26 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Armchair, Bell, Building2, Car, ChevronDown, ChevronRight, Check, Coffee, CalendarCheck, DoorOpen, Lock, MapPin, Microwave, Phone, Printer, Snowflake, Users, Utensils, Wifi, Wind, Zap, type LucideIcon } from 'lucide-react';
-import { inr, nextFree, seatsOf, takenLabels, todayIso, useDb, closedReason, longDay, unitPrice, type Product } from '@cowos/proto-shared';
+import {
+  ArrowRight, Armchair, Bell, Building2, Car, Check, Clock, Coffee, CalendarCheck, DoorOpen, Lock, MapPin, MessageCircle, Microwave, Phone, Printer, QrCode, Snowflake, Users, Utensils, Wifi, Wind, Zap, type LucideIcon,
+} from 'lucide-react';
+import { inr, nextFree, seatsOf, takenLabels, todayIso, useDb, closedReason, longDay, unitPrice, endsOn, type Booking, type Product } from '@cowos/proto-shared';
 import { Scene, sceneFor } from '../Scene';
-import { Header, Sheet, SupportLine, Tabbar, takeFlash, useBrand, Banner, getNow } from '../lib';
+import { BranchPicker, Header, Tabbar, takeFlash, Banner, getNow, useBranch, setBranch, useCustomer, useSupport, newDraft, setDraft, flowSteps } from '../lib';
 
-const ICONS: Record<string, LucideIcon> = { wifi: Wifi, utensils: Utensils, coffee: Coffee, snowflake: Snowflake, microwave: Microwave, printer: Printer, car: Car, zap: Zap, wind: Wind, lock: Lock, phone: Phone, bell: Bell };
+export const ICONS: Record<string, LucideIcon> = { wifi: Wifi, utensils: Utensils, coffee: Coffee, snowflake: Snowflake, microwave: Microwave, printer: Printer, car: Car, zap: Zap, wind: Wind, lock: Lock, phone: Phone, bell: Bell };
 export const typeIcon = (t: Product['type']): LucideIcon => (t === 'Meeting room' ? Users : t === 'Private cabin' ? DoorOpen : t === 'Virtual office' ? Building2 : Armchair);
+
+/** One plain line on what each kind of space is for. */
+export function goodFor(p: Product): string {
+  switch (p.type) {
+    case 'Hot desk': return 'Any free desk, for a day. Walk in and work.';
+    case 'Dedicated desk': return 'The same desk every day, booked by the month.';
+    case 'Meeting room': return 'Meetings, calls and interviews, by the hour.';
+    case 'Private cabin': return 'A lockable room for you and your team.';
+    case 'Virtual office': return 'A business address and mail handling, no desk.';
+    default: return p.description;
+  }
+}
 
 export function fromPrice(p: Product): string {
   const order = ['hour', 'day', 'week', 'month'] as const;
@@ -15,92 +29,163 @@ export function fromPrice(p: Product): string {
   return `from ${inr(Math.min(...vals))}/${k === 'hour' ? 'hour' : k === 'day' ? 'day' : k === 'week' ? 'week' : 'month'}${p.gstIncluded ? '' : ' + GST'}`;
 }
 
-/** FR-BA-010: location, "Today: n seats left", then products as a plain list. No tiles or card grid. */
+
+/** FR-BA-010: the home screen. One clear question ("what do you need?"), today's quick option, then every space as a card. */
 export function Spaces() {
   const db = useDb();
-  const b = useBrand();
   const nav = useNavigate();
+  const me = useCustomer();
+  const support = useSupport();
+  const location = useBranch();
   const [see, setSee] = useState(false);
+  // the first branch is chosen for the customer; "Change" switches it (no pop-up on the first visit)
   const [loc, setLoc] = useState(false);
-  const f = takeFlash();
+  const [f] = useState(takeFlash);
   const today = todayIso();
-  const location = db.locations[0];
   const products = db.products.filter((p) => p.visibility === 'Public' && p.locationId === location.id);
-  const hot = products.find((p) => p.type === 'Hot desk') ?? products.find((p) => p.mode === 'Instant') ?? products[0];
-  const allEnquire = products.length > 0 && products.every((p) => p.mode === 'Enquire');
-  const closed = closedReason(db, today);
+  const hot = products.find((p) => p.type === 'Hot desk' && p.mode === 'Instant');
+  const closed = closedReason(db, today, location.id);
   const now = getNow();
-  let left = 0;
-  if (hot) {
-    const taken = takenLabels(db, hot.id, today, '08:00', '21:00');
-    left = seatsOf(db, hot.id).filter((s) => !s.cell.outOfService && !taken.has(s.cell.label!)).length;
-  }
+  const freeSeats = (p: Product) => { const t = takenLabels(db, p.id, today, '08:00', '21:00'); return seatsOf(db, p.id).filter((s) => !s.cell.outOfService && !t.has(s.cell.label!)).length; };
+  const left = hot ? freeSeats(hot) : 0;
   const amenities = db.amenities.filter((a) => a.on);
-  const shown = amenities.slice(0, 5);
-  const others = products.filter((p) => p !== hot);
+  const shown = see ? amenities : amenities.slice(0, 8);
 
-  const sub = (p: Product) => {
-    if (p.type === 'Meeting room') return nextFree(db, p, now) ?? 'Fully booked this week';
-    if (p.mode === 'Enquire') return 'Ask the team';
-    if (p.mode === 'Request') return 'On request';
-    if (p.type === 'Hot desk') { const t = takenLabels(db, p.id, today, '08:00', '21:00'); const n = seatsOf(db, p.id).filter((s) => !s.cell.outOfService && !t.has(s.cell.label!)).length; return n ? `${n} seats left today` : 'Sold out today'; }
-    const t = takenLabels(db, p.id, today, '08:00', '21:00'); const n = seatsOf(db, p.id).filter((s) => !t.has(s.cell.label!)).length;
-    return n ? `${n} free` : 'Available';
+  const avail = (p: Product): { text: string; kind: 'ok' | 'warn' | 'info' } => {
+    if (p.mode === 'Enquire') return { text: 'Ask the team', kind: 'info' };
+    if (p.mode === 'Request') return { text: 'The team confirms first', kind: 'info' };
+    if (p.type === 'Meeting room') { const n = nextFree(db, p, now); return n ? { text: n, kind: 'ok' } : { text: 'Full this week', kind: 'warn' }; }
+    const n = freeSeats(p);
+    if (!seatsOf(db, p.id).length) return { text: 'Available', kind: 'ok' };
+    return n ? { text: `${n} free today`, kind: 'ok' } : { text: 'Full today', kind: 'warn' };
   };
+  const list = products;
+
+  // the customer's next booking, so the pass is one tap away
+  const mine = me ? db.bookings.filter((b) => b.customerId === me.id && (b.status === 'Confirmed' || b.status === 'Checked in') && endsOn(b) >= today) : [];
+  const byDate = (a: Booking, b: Booking) => (a.date + a.start).localeCompare(b.date + b.start);
+  // a dated visit coming up comes first; a running monthly desk shows only when there is nothing else
+  const next: Booking | undefined = mine.filter((b) => !b.endDate).sort(byDate)[0] ?? mine.sort(byDate)[0];
+  const running = !!next?.endDate && next.date <= today;
+  const nextP = next && db.products.find((p) => p.id === next.productId);
+  const first = me?.name.split(' ')[0];
+  const offers = db.promos.filter((c) => c.public && c.active);
+  const others = db.locations.filter((l) => l.id !== location.id);
+  const hour = now.getHours();
+  const hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
   return (
     <>
       <Header />
       <main className="page wide">
-        <div className="spaceshead">
-          <div>
-            <button className="eyebrow locbtn" onClick={() => db.locations.length > 1 && setLoc(true)} aria-haspopup={db.locations.length > 1 ? 'dialog' : undefined}>
-              <MapPin size={14} /> {location.name}, {location.city} {db.locations.length > 1 && <ChevronDown size={14} />}
-            </button>
-            <h1 className="pagetitle">Book a space</h1>
-          </div>
-        </div>
-        {loc && <Sheet title="Choose a location" onClose={() => setLoc(false)}>{db.locations.map((l) => <button key={l.id} className="lrow" onClick={() => setLoc(false)}>{l.name}, {l.city}</button>)}</Sheet>}
         {f && <Banner kind={f.kind === 'error' ? 'bad' : 'info'}>{f.msg}</Banner>}
 
-        <div className="homegrid"><div>
-          {hot && !allEnquire && (
-            <div className="today">
-              <div>
-                <div className="eyebrow">Today · {longDay(today)}</div>
-                <div className="price">{inr(unitPrice(hot, hot.prices.day != null ? 'day' : 'hour'))} <small>{hot.prices.day != null ? 'day pass' : 'per hour'}{hot.gstIncluded ? '' : ' + GST'}</small></div>
-                <span className={`tag ${closed || left === 0 ? 'bad' : 'ok'}`}>{closed ? closed : left ? `${left} seats left` : 'Sold out today'}</span>
-              </div>
-              <button className="btn primary" disabled={!!closed || left === 0} onClick={() => nav(`/p/${hot.id}`)}>Book today <ChevronRight size={18} /></button>
+        {next && nextP && (
+          <Link to={`/pass/${next.ref}`} className="nextup">
+            <div className="datebox"><small>{new Date(next.date + 'T00:00:00').toLocaleDateString('en-IN', { month: 'short' })}</small><b>{Number(next.date.slice(8))}</b></div>
+            <div className="grow">
+              <div className="eyebrow">{running ? 'Yours now' : 'Your next booking'}</div>
+              <div className="t">{running ? '' : next.date === today ? 'Today · ' : `${longDay(next.date)} · `}{nextP.name}{next.seatLabel ? ` · ${next.seatLabel}` : ''}</div>
+              <div className="s">{next.endDate ? `Until ${longDay(next.endDate)}` : `${next.start} – ${next.end}`}</div>
             </div>
-          )}
-          <h2 className="sec">Spaces <small>{products.length} options</small></h2>
-          <div className="pcards">
-            {allEnquire && <Link className="pcard" to="/tour"><div className="pimg"><Scene kind="hall" variant={1} /></div><div className="pbody"><div className="t">Book a tour</div><div className="s">See the space and meet the team</div></div></Link>}
-            {[...(hot && !allEnquire ? [hot] : []), ...others].map((p, i) => (
+            <span className="btn sm primary"><QrCode size={15} /> Pass</span>
+          </Link>
+        )}
+
+        <section className="welcome">
+          <div className="wl-text">
+            <button className="locbtn" onClick={() => setLoc(true)} aria-haspopup="dialog" title="Change branch">
+              <MapPin size={15} /> {location.name} branch, {location.city} {db.locations.length > 1 && <span className="chg">Change</span>}
+            </button>
+            <h1 className="pagetitle">{first ? `${hello}, ${first}.` : 'Find a place to work.'}<br /><span>What do you need today?</span></h1>
+            <p className="wl-meta"><Clock size={15} /> {closed ? closed : `Open ${location.hours}`}</p>
+            {hot && (
+              <div className="quick">
+                <div>
+                  <div className="q-t">A desk for today</div>
+                  <div className="q-s">{inr(unitPrice(hot, 'day'))}{hot.gstIncluded ? '' : ' + GST'} · {closed ? 'closed today' : left ? `${left} desks free` : 'full today'}</div>
+                </div>
+                <button className="btn primary" disabled={!!closed || left === 0} onClick={() => { setDraft(newDraft(hot.id, 'day', { date: today, qty: 1 })); nav(flowSteps(db, hot.id).includes('Seat') ? `/p/${hot.id}/seat` : '/checkout'); }}>Book now <ArrowRight size={17} /></button>
+              </div>
+            )}
+          </div>
+          <div className="wl-art" aria-hidden><Scene kind="hall" variant={2} /></div>
+        </section>
+
+        {offers.length > 0 && (
+          <div className="offers" aria-label="Offers">
+            {offers.map((o, i) => (
+              <div key={o.id} className={`offercard o${i % 3}`}>
+                <small>OFFER</small>
+                <b>{o.kind === 'percent' ? `${o.value}% off` : `${inr(o.value)} off`}</b>
+                <span>{o.note ?? 'On your next booking'}</span>
+                <span className="ocode">Use code {o.code}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+
+        <h2 className="sec">Spaces at {location.name}</h2>
+        <div className="pcards">
+          {list.map((p, i) => {
+            const Ic = typeIcon(p.type);
+            const a = avail(p);
+            return (
               <Link key={p.id} className="pcard" to={`/p/${p.id}`}>
-                <div className="pimg"><Scene kind={sceneFor(p.type)} variant={i} /></div>
+                <div className="pimg"><Scene kind={sceneFor(p.type)} variant={i} /><span className="ptype"><Ic size={14} /> {p.type}</span></div>
                 <div className="pbody">
                   <div className="t">{p.name}</div>
-                  <div className="price">{fromPrice(p)}</div>
-                  <div className="s avail">{sub(p)}</div>
+                  <div className="s">{goodFor(p)}</div>
+                  <div className="pfoot">
+                    <span className="price">{fromPrice(p)}</span>
+                    <span className={`tag ${a.kind}`}>{a.text}</span>
+                  </div>
                 </div>
               </Link>
-            ))}
-            {!allEnquire && <Link className="pcard" to="/tour"><div className="pimg"><Scene kind="lounge" variant={0} /></div><div className="pbody"><div className="t">Book a tour</div><div className="s">Not sure yet? Visit us first.</div></div></Link>}
-          </div>
+            );
+          })}
         </div>
-        <aside>
-          <h2 className="sec" style={{ marginTop: 0 }}>What's here</h2>
-          <ul className="amenlist">
-            {(see ? amenities : shown).map((a) => { const Ic = ICONS[a.icon] ?? Check; return <li key={a.id}><Ic size={18} /><span>{a.name}{a.paid ? ' (paid)' : ''}{a.note && see ? <em> · {a.note}</em> : null}</span></li>; })}
-          </ul>
-          {amenities.length > shown.length && <button className="linkbtn" onClick={() => setSee(!see)}>{see ? 'Show fewer' : `All ${amenities.length} amenities`}</button>}
-          <p className="small muted" style={{ marginTop: 20 }}>{location.address}, {location.city}<br />{location.hours}</p>
-          <p className="small"><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location.address + ' ' + location.city)}`} target="_blank" rel="noreferrer">Directions</a> · <a href={`https://${db.tenant.domain.slug}.sites.scrimpifysoftware.com`} target="_blank" rel="noreferrer">{b.name} website</a></p>
-          <SupportLine />
-        </aside></div>
+
+        {others.length > 0 && (
+          <>
+            <h2 className="sec">Other branches</h2>
+            <div className="otherbranches">
+              {others.map((l, i) => {
+                const ps = db.products.filter((p) => p.locationId === l.id && p.visibility === 'Public');
+                return (
+                  <button key={l.id} className="obranch" onClick={() => { setBranch(l.id); window.scrollTo(0, 0); }}>
+                    <div className="ob-img"><Scene kind="hall" variant={i + 2} /></div>
+                    <div className="ob-body"><b>{l.name}</b><span className="small muted">{l.address}</span><span className="small">{ps.map((p) => p.type).join(' · ')}</span></div>
+                    <span className="btn sm">Switch</span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        <div className="homecols">
+          <section className="card pad">
+            <h2 className="sec" style={{ marginTop: 0 }}>What's included</h2>
+            <ul className="amengrid">
+              {shown.map((a) => { const Ic = ICONS[a.icon] ?? Check; return <li key={a.id}><span className="ai"><Ic size={18} /></span><span>{a.name}{a.paid && <em> · extra cost</em>}</span></li>; })}
+            </ul>
+            {amenities.length > 8 && <button className="linkbtn" onClick={() => setSee(!see)}>{see ? 'Show fewer' : `See all ${amenities.length}`}</button>}
+          </section>
+          <section className="card pad helpcard">
+            <h2 className="sec" style={{ marginTop: 0 }}>Not sure what to book?</h2>
+            <p className="muted">Come and see the space first, or ask the team. They reply in working hours.</p>
+            <div className="btnrow">
+              <Link className="btn" to="/tour"><CalendarCheck size={17} /> Book a visit</Link>
+              <a className="btn" href={support.wa} target="_blank" rel="noreferrer"><MessageCircle size={17} /> WhatsApp</a>
+              <a className="btn" href={support.tel}><Phone size={17} /> Call</a>
+            </div>
+            <p className="small muted addr"><MapPin size={14} /> {location.address}, {location.city} · <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location.address + ' ' + location.city)}`} target="_blank" rel="noreferrer">Directions</a></p>
+          </section>
+        </div>
       </main>
+      {loc && <BranchPicker onClose={() => setLoc(false)} />}
       <Tabbar active="book" />
     </>
   );

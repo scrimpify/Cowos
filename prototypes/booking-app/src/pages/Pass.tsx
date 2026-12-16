@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Share2, X, ScanLine, CheckCircle2, XCircle } from 'lucide-react';
 import { checkInCode, checkInOpensAt, longDay, seatsOf, useDb, validateCheckIn, type Booking, type Db } from '@cowos/proto-shared';
-import { Logo, QrArt, Sheet, getNow, setClockOffset, clockOffset, useBrand, useTick, useToast } from '../lib';
+import { Logo, QrArt, Sheet, getNow, setClockOffset, clockOffset, useBrand, useTick, useToast, locOf } from '../lib';
 import { checkInNow } from '../flow';
 
 const ATTEMPTS = 'cowos-proto-checkin-attempts';
@@ -56,7 +56,7 @@ export function PassPage() {
   const p = db.products.find((x) => x.id === b.productId)!;
   const cust = db.customers.find((c) => c.id === b.customerId)!;
   const [fn, ...rest] = cust.name.split(' ');
-  const door = db.locations[0].selfCheckIn;
+  const door = locOf(db, b.productId).selfCheckIn;
 
   function doorScan() {
     if (!attempt(b!.id)) { setScan(false); return setRes({ ok: false, reason: 'Too many tries. Wait a few minutes or ask at the desk.' }); }
@@ -67,12 +67,12 @@ export function PassPage() {
 
   return (
     <div style={{ background: 'var(--bg)', minHeight: '100vh' }}>
-      <header className="topbar"><button className="iconbtn" aria-label="Close pass" onClick={() => nav(-1)}><X size={22} /></button><h1 className="bartitle">Desk pass</h1><span style={{ flex: 1 }} />
-        <button className="iconbtn" aria-label="Share pass" onClick={() => { navigator.clipboard?.writeText(location.href); toast('Pass link copied'); }}><Share2 size={20} /></button></header>
+      <header className="topbar"><div className="topin"><button className="iconbtn" aria-label="Close pass" onClick={() => nav(-1)}><X size={22} /></button><h1 className="bartitle">Your entry pass</h1><span style={{ flex: 1 }} />
+        <button className="iconbtn" aria-label="Share pass" onClick={() => { navigator.clipboard?.writeText(location.href); toast('Pass link copied'); }}><Share2 size={20} /></button></div></header>
       <main className="page" style={{ textAlign: 'center' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10, margin: '8px 0 16px' }}><Logo size={34} /><b style={{ fontSize: '1.25rem' }}>{brand.name}</b></div>
         <div className="qrcard" style={{ opacity: early || ended ? 0.35 : 1 }}><QrArt value={code + b.ref} /></div>
-        <div style={{ margin: '14px 0 4px', fontSize: '.8125rem', letterSpacing: '.08em', color: 'var(--muted)', fontWeight: 600 }}>CHECK-IN CODE</div>
+        <div style={{ margin: '14px 0 4px', fontSize: '.8125rem', letterSpacing: '.08em', color: 'var(--muted)', fontWeight: 600 }}>ENTRY CODE</div>
         <div className="code" aria-label={`Check-in code ${code.split('').join(' ')}`}>{code.slice(0, 3)} {code.slice(3)}</div>
         {done ? <div className="tag ok" style={{ marginTop: 8 }}>Checked in {b.checkedInAt ?? ''}</div> : early ? <div className="tag warn" style={{ marginTop: 8 }}>Check-in opens at {checkInOpensAt(db, b)}</div> : ended ? <div className="tag">This booking has ended</div> : v.ok ? <div className="tag ok" style={{ marginTop: 8 }}>Check-in is open</div> : <div className="tag bad" style={{ marginTop: 8 }}>{v.reason}</div>}
         <h2 style={{ fontSize: '1.625rem', margin: '16px 0 4px' }}>{fn} {rest.map((x) => x[0] + '.').join(' ')}</h2>
@@ -82,7 +82,7 @@ export function PassPage() {
           {seat && <span className="metaitem">{seat.floorName}</span>}
           <span className="metaitem">{p.type === 'Hot desk' ? 'Day pass' : p.name}</span>
         </div>
-        <p className="muted small">Show this at the front desk. Check-in opens {db.locations[0].checkInWindowMins} minutes before your start time.</p>
+        <p className="muted small">Show this at the front desk. Check-in opens {locOf(db, b.productId).checkInWindowMins} minutes before your start time.</p>
         {door && !done && <button className="btn primary block" onClick={() => setScan(true)}><ScanLine size={18} /> Check in at the door</button>}
         <details className="demo" style={{ textAlign: 'left' }}><summary>Prototype: clock</summary>Now it is {now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}{clockOffset() ? ' (shifted)' : ''}.
           <div><button className="btn sm" onClick={() => { const s = new Date(`${b.date}T${b.start === '00:00' ? '09:00' : b.start}:00`).getTime(); setClockOffset(s - 10 * 60000 - Date.now()); }}>Set time to 10 min before start</button> <button className="btn sm" onClick={() => setClockOffset(0)}>Real time</button></div></details>

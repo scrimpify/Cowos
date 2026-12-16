@@ -16,6 +16,11 @@ export function periodsOf(p: Product): Period[] {
   return (['hour', 'halfDay', 'day', 'week', 'month'] as Period[]).filter((k) => p.prices[k] != null);
 }
 
+/** The cancellation policy for one booking duration of a product; falls back to the product's policy. */
+export function policyIdFor(p: Product | undefined, period: Period): string | undefined {
+  return p?.policyByPeriod?.[period] ?? p?.policyId;
+}
+
 /** The period a stored booking was made for (older seed rows have none). */
 export function periodOfBooking(b: Booking, p?: Product): Period {
   if (b.period) return b.period;
@@ -100,10 +105,14 @@ export function shortDate(iso: string): string {
   return new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 }
 
-export function closedReason(db: Db, date: string): string | undefined {
-  const h = db.locations[0].holidays.find((x) => x.date === date);
+/** Why a branch is closed on a date: its holidays, Sundays, and Saturdays for a branch open Mon–Fri. Without a branch, the first one. */
+export function closedReason(db: Db, date: string, locationId?: string): string | undefined {
+  const loc = db.locations.find((l) => l.id === locationId) ?? db.locations[0];
+  const h = loc.holidays.find((x) => x.date === date);
   if (h) return `Closed for ${h.name}`;
-  if (new Date(date + 'T00:00:00').getDay() === 0) return 'Closed on Sundays';
+  const wd = new Date(date + 'T00:00:00').getDay();
+  if (wd === 0) return 'Closed on Sundays';
+  if (wd === 6 && /^Mon.Fri/.test(loc.hours)) return 'Closed on Saturdays';
   return undefined;
 }
 
@@ -129,7 +138,7 @@ export function startTimes(db: Db, p: Product, date: string, hours: number, unit
 export function nextFree(db: Db, p: Product, now = new Date()): string | undefined {
   for (let i = 0; i < 7; i++) {
     const d = addDays(todayIso(), i);
-    if (closedReason(db, d)) continue;
+    if (closedReason(db, d, p.locationId)) continue;
     const t = startTimes(db, p, d, p.minHours ?? 1, undefined, now)[0];
     if (t) return i === 0 ? `Free from ${t.start}` : `Next free ${longDay(d)} ${t.start}`;
   }
@@ -211,7 +220,7 @@ export function hoursBefore(b: Booking, now = new Date()): number {
 
 export function refundPct(db: Db, b: Booking, now = new Date()): number {
   const p = db.products.find((x) => x.id === b.productId);
-  const pol = db.policies.find((x) => x.id === p?.policyId);
+  const pol = db.policies.find((x) => x.id === policyIdFor(p, periodOfBooking(b, p)));
   if (!pol) return 0;
   const h = hoursBefore(b, now);
   const tiers = [...pol.tiers].sort((a, c) => c.hoursBefore - a.hoursBefore);

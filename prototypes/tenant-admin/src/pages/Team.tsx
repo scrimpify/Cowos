@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, Minus, ShieldCheck } from 'lucide-react';
 import { audit, niceDate, uid, update, useDb, type Staff } from '@cowos/proto-shared';
 import { Dialog, Empty, Field, Page, Switch, Tabs, Tag, useToast } from '../ui';
+import { useLocationId } from '../loc';
 
 const ROLES: Staff['role'][] = ['Owner', 'Manager', 'Front desk'];
 
@@ -10,13 +11,13 @@ const MATRIX: { what: string; owner: boolean; manager: boolean; desk: boolean }[
   { what: 'See Today, check people in, take walk-ins', owner: true, manager: true, desk: true },
   { what: 'Create and cancel bookings for customers', owner: true, manager: true, desk: true },
   { what: 'Mark a booking complimentary (with a reason)', owner: true, manager: true, desk: false },
-  { what: 'Change products, prices, seat maps and policies', owner: true, manager: true, desk: false },
+  { what: 'Change workspaces, prices, seat maps and rules', owner: true, manager: true, desk: false },
   { what: 'Issue refunds and credit notes', owner: true, manager: true, desk: false },
   { what: 'Edit and publish the website and booking app', owner: true, manager: true, desk: false },
   { what: 'See reports and payments', owner: true, manager: true, desk: false },
   { what: 'Invite, change or deactivate staff', owner: true, manager: false, desk: false },
   { what: 'Change the Owner or transfer ownership', owner: true, manager: false, desk: false },
-  { what: 'Approve SSPL support access', owner: true, manager: false, desk: false },
+  { what: 'Let Cowos support look at your account', owner: true, manager: false, desk: false },
 ];
 
 function Mark({ on }: { on: boolean }) {
@@ -35,7 +36,8 @@ export function Team() {
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
   const [role, setRole] = useState<Staff['role']>('Front desk');
-  const [locs, setLocs] = useState<string[]>([db.locations[0].id]);
+  const here = useLocationId();
+  const [locs, setLocs] = useState<string[]>([here]);
   const okEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email);
   const owner = db.staff.find((s) => s.role === 'Owner');
   const candidates = db.staff.filter((s) => s.role !== 'Owner' && s.active && !s.invited);
@@ -45,7 +47,7 @@ export function Team() {
       d.staff.push({ id: uid('s'), name, email, phone: phone || undefined, role, locationIds: locs, invited: true, active: true });
       audit(d, 'Staff', `Invited ${name} as ${role}`);
     });
-    setInv(false); setName(''); setEmail(''); setPhone(''); setLocs([db.locations[0].id]);
+    setInv(false); setName(''); setEmail(''); setPhone(''); setLocs([here]);
     toast('Invite sent. It expires in 7 days.');
   }
   function setRoleOf(s: Staff, r: Staff['role']) {
@@ -73,7 +75,7 @@ export function Team() {
   }
 
   return (
-    <Page title="Staff and notifications" sub="Who can do what, what customers and staff are told, and what changed." feat="F12 staff, roles and audit log (US-1.6, FR-TA-172, FR-TA-178), F11 notification settings (US-8.8)"
+    <Page title="Team" help={["Add the people who work with you and choose what each one can do: Owner, Manager or Front desk.","Choose which messages customers and staff get, and when.","The activity log shows who changed what, and when."]} sub="Who can do what, what customers and staff are told, and what changed." feat="F12 staff, roles and audit log (US-1.6, FR-TA-172, FR-TA-178), F11 notification settings (US-8.8)"
       actions={tab === 'Staff' ? <><button className="btn" onClick={() => setXfer(true)} disabled={!candidates.length}>Transfer ownership</button><button className="btn primary" onClick={() => setInv(true)}>Invite staff</button></> : undefined}>
       <Tabs tabs={['Staff', 'Roles and access', 'Audit log', 'Notifications']} value={tab} onChange={setTab} />
 
@@ -157,7 +159,7 @@ export function Team() {
               </div>
             ))}
           </div>
-          <p className="hint">WhatsApp and SMS beyond your monthly allowance are billed as lines on your SSPL invoice.</p>
+          <p className="hint">WhatsApp and SMS beyond what your plan includes each month are billed as lines on your Cowos invoice.</p>
         </>
       )}
 

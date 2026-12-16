@@ -1,26 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Building2, CalendarDays, ChevronDown, ChevronUp, CreditCard, Landmark, Lock, Smartphone, Timer, Wallet, X, Check, ShieldCheck } from 'lucide-react';
-import { inr, longDay, phoneKey, startTimes, uid, update, useDb, validIndianPhone, spanFor, seatsOf, takenLabels, getDb, type Customer } from '@cowos/proto-shared';
-import { Bar, Banner, Header, Sheet, SupportLine, flash, getDraft, patchDraft, signInAs, takeFlash, useCustomer, useBrand, useDraft, useTick, useToast } from '../lib';
+import { inr, longDay, startTimes, uid, update, useDb, spanFor, seatsOf, takenLabels, getDb, type Customer } from '@cowos/proto-shared';
+import { Bar, Banner, Header, Progress, Sheet, SupportLine, flowSteps, flash, getDraft, patchDraft, signInAs, takeFlash, useCustomer, useBrand, useDraft, useTick, useToast, locOf } from '../lib';
 import { billCompany, confirmPayment, createHold, draftQuote, groupOf, groupTotal, holdLeftMs, reHold, releaseHold, setPayState } from '../flow';
 import { policyLine } from './Product';
-
-const DEMO_CODE = '123456';
-
-function Steps({ at }: { at: 1 | 2 | 3 }) {
-  const s = ['Summary', 'Verify', 'Pay'];
-  return (
-    <div className="steps" aria-label={`Step ${at} of 3`}>
-      {s.map((l, i) => (
-        <span key={l} style={{ display: 'contents' }}>
-          <span className={at === i + 1 ? 'on' : ''} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span className="dot">{i + 1}</span>{l}</span>
-          {i < 2 && <span className="line" />}
-        </span>
-      ))}
-    </div>
-  );
-}
+import { AuthFlow } from './Auth';
 
 export function GstLine({ q, rate, open, setOpen }: { q: ReturnType<typeof draftQuote>['q']; rate: number; open: boolean; setOpen: (v: boolean) => void }) {
   return (
@@ -56,7 +41,7 @@ export function CheckoutSummary() {
   const pol = db.policies.find((x) => x.id === product.policyId);
   const company = customer?.companyId ? db.companies.find((c) => c.id === customer.companyId) : undefined;
   const span = spanFor(draft.period, draft.date, draft.start, draft.hours);
-  const seatText = draft.seats.length ? draft.seats.join(', ') : draft.anySeat ? `Any available ${draft.seatTypeId ? db.seatTypes.find((t) => t.id === draft.seatTypeId)?.name.toLowerCase() : 'seat'}` : draft.unit ? draft.unit : product.type === 'Meeting room' ? 'Any free room' : '';
+  const seatText = draft.seats.length ? draft.seats.join(', ') : draft.anySeat ? `Any available ${draft.seatTypeId ? db.seatTypes.find((t) => t.id === draft.seatTypeId)?.name.toLowerCase() : 'seat'}` : draft.units?.length ? draft.units.join(' + ') : draft.unit ? draft.unit : product.type === 'Meeting room' ? 'Any free room' : '';
   const floorName = (() => { const s = seatsOf(db, product.id).find((x) => x.cell.label === draft.seats[0]); return s?.floorName; })();
   const typeName = draft.seats.length === 1 ? db.seatTypes.find((t) => t.id === seatTypeIds[0])?.name : undefined;
   const bad = !!promoMsg;
@@ -77,16 +62,18 @@ export function CheckoutSummary() {
 
   return (
     <>
-      <Header title="Checkout" />
+      <Header title="Check details" />
       <main className="page wide">
-        <Steps at={1} />
+        <Progress steps={flowSteps(db, product.id)} at="Check details" />
         {note && <Banner kind={note.kind === 'error' ? 'bad' : 'info'}>{note.msg}</Banner>}
         <div className="cgrid"><div>
         <div className="list" style={{ marginBottom: 14 }}>
           <div className="lrow">
-            <div className="grow"><div className="t">{product.name}{seatText ? ` · ${seatText}` : ''}</div><div className="s">{[typeName, floorName].filter(Boolean).join(' · ') || (draft.qty > 1 ? `${draft.qty} seats` : product.type)}{draft.renewOf ? ' · renewal' : ''}</div></div></div>
+            <div className="grow"><div className="t">{product.name}{seatText ? ` · ${seatText}` : ''}</div><div className="s">{[typeName, floorName].filter(Boolean).join(' · ') || (draft.qty > 1 ? `${draft.qty} ${draft.units?.length ? (product.type === 'Private cabin' ? 'cabins' : 'rooms') : 'seats'}` : product.type)}{draft.renewOf ? ' · renewal' : ''}</div></div></div>
           <div className="lrow">
             <div className="grow"><div className="t">{longDay(draft.date)}{span.endDate ? ` to ${longDay(span.endDate)}` : ''}, {new Date((span.endDate ?? draft.date) + 'T00:00:00').getFullYear()}</div><div className="s">{span.endDate ? 'Full access' : `${span.start} – ${span.end}`}</div></div></div>
+          <div className="lrow">
+            <div className="grow"><div className="t">{locOf(db, product.id).name} branch</div><div className="s">{locOf(db, product.id).address}</div></div></div>
           <div className="lrow">
             <div className="grow"><div className="t">Pay to {db.tenant.profile.legalName}</div><div className="s">GSTIN {db.tenant.gstin.value}</div></div></div>
         </div>
@@ -95,12 +82,12 @@ export function CheckoutSummary() {
         <div className="card" style={{ paddingTop: 4 }}>
           <div className="kv"><span>{product.name}{q.count > 1 ? ` × ${q.count}${draft.period === 'hour' ? ' h' : ''}` : ''}</span><span>{inr(q.base)}</span></div>
           {(product.addOns ?? []).filter((a) => draft.addOns.includes(a.id)).map((a) => <div className="kv" key={a.id}><span>{a.name}</span><span>{inr(a.price * (a.per === 'per person' ? 2 : 1))}</span></div>)}
-          {q.discount > 0 && <div className="kv"><span>Promo {draft.promo?.toUpperCase()}</span><span style={{ color: 'var(--ok)' }}>−{inr(q.discount)}</span></div>}
+          {q.discount > 0 && <div className="kv"><span>Discount {draft.promo?.toUpperCase()}</span><span style={{ color: 'var(--ok)' }}>−{inr(q.discount)}</span></div>}
           <div className="kv" style={{ alignItems: 'baseline' }}><span style={{ color: 'var(--text)', fontWeight: 600 }}>Total</span><span style={{ fontSize: '1.5rem' }}>{inr(q.total)}</span></div>
           <GstLine q={q} rate={q.rate} open={open} setOpen={setOpen} />
         </div>
 
-        <label className="label" htmlFor="promo">Promo code</label>
+        <label className="label" htmlFor="promo">Discount code</label>
         <div style={{ display: 'flex', gap: 8 }}>
           <input id="promo" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} onBlur={apply} onKeyDown={(e) => e.key === 'Enter' && apply()} aria-invalid={bad} aria-describedby="promo-msg" placeholder="Have a code?" style={bad ? { borderColor: 'var(--bad)' } : undefined} />
           <button className="btn" onClick={apply}>Apply</button>
@@ -125,82 +112,33 @@ export function CheckoutSummary() {
         <SupportLine />
       </main>
       <Bar>
-        <button className="btn primary block" disabled={bad || busy} onClick={pay}>{customer ? <><Lock size={16} /> Hold and pay · {inr(q.total)}</> : <>Verify mobile and pay →</>}</button>
+        <button className="btn primary block" disabled={bad || busy} onClick={pay}>{customer ? <><Lock size={16} /> Reserve and pay · {inr(q.total)}</> : <>Next: confirm your mobile</>}</button>
       </Bar>
     </>
   );
 }
 
-/** FR-BA-001, 002, 003: phone OTP at checkout (or plain sign-in). The hold starts only after this. */
-export function Verify({ signInOnly }: { signInOnly?: boolean }) {
+/** Checkout step 2 (FR-BA-015): confirm the customer with a one-time code, then hold and go to payment. */
+export function Verify() {
   const db = useDb();
   const nav = useNavigate();
-  const [sp] = useSearchParams();
-  const brand = useBrand();
   const me = useCustomer();
   const toast = useToast();
   const draft = getDraft();
-  const next = sp.get('next') ?? '/bookings';
-  const [phone, setPhone] = useState('');
-  const [sent, setSent] = useState(false);
-  const [digits, setDigits] = useState<string[]>(['', '', '', '', '', '']);
-  const [chan, setChan] = useState<'SMS' | 'WhatsApp'>('SMS');
-  const [wait, setWait] = useState(30);
-  const [consent, setConsent] = useState(false);
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [error, setError] = useState('');
-  const [needName, setNeedName] = useState(false);
-  const refs = useRef<(HTMLInputElement | null)[]>([]);
   const finishing = useRef(false);
-  const existing = db.customers.find((c) => phoneKey(c.phone) === phoneKey(phone) && !c.erased);
-
-  useEffect(() => { if (!sent || wait <= 0) return; const t = setTimeout(() => setWait(wait - 1), 1000); return () => clearTimeout(t); }, [sent, wait]);
-  useEffect(() => { if (sent) refs.current[0]?.focus(); }, [sent]);
-  if (me && !signInOnly && draft && !finishing.current) return <Navigate to="/checkout" replace />;
-  if (me && signInOnly) return <Navigate to={next} replace />;
-  if (!signInOnly && !draft) return <Navigate to="/" replace />;
-
-  const code = digits.join('');
-  const masked = `+91 ${phoneKey(phone).slice(0, 5)} •• ${phoneKey(phone).slice(-3)}`;
-  function setD(i: number, v: string) {
-    const c = v.replace(/\D/g, '');
-    if (c.length > 1) { const a = c.slice(0, 6).split(''); setDigits(Array.from({ length: 6 }, (_, k) => a[k] ?? '')); refs.current[Math.min(5, a.length)]?.focus(); return; }
-    const nd = [...digits]; nd[i] = c; setDigits(nd);
-    if (c && i < 5) refs.current[i + 1]?.focus();
-  }
-
-  function send() {
-    if (!validIndianPhone(phone)) return setError('Enter a 10-digit mobile number.');
-    setError(''); setSent(true); setWait(30);
-  }
+  if (me && draft && !finishing.current) return <Navigate to="/checkout" replace />;
+  if (!draft) return <Navigate to="/" replace />;
+  const what = draft.seats[0] ? `seat ${draft.seats[0]}` : 'slot';
 
   function finish(c: Customer) {
     finishing.current = true;
     signInAs(c.id);
-    if (consent) update((d) => { const x = d.customers.find((y) => y.id === c.id)!; x.consent = { marketing: true, whatsapp: x.consent.whatsapp, at: new Date().toISOString().slice(0, 10), via: 'Booking app' }; });
-    if (signInOnly) { toast(`Signed in as ${c.name}`); return nav(next, { replace: true }); }
     const r = createHold(getDraft()!, getDb().customers.find((x) => x.id === c.id)!);
     if (r.ok) return nav(`/checkout/${r.ref}`, { replace: true });
     const d = getDraft()!;
     if (r.lost) { patchDraft({ lost: r.lost, seats: [] }); return nav(`/p/${d.productId}/seat`, { replace: true }); }
     flash(`${r.reason} Pick another time.`, 'error');
     nav(`/p/${d.productId}/times`, { replace: true });
-  }
-
-  function verify() {
-    if (code !== DEMO_CODE) return setError("That code isn't right. Check the message and try again.");
-    setError('');
-    if (existing) return finish(existing);
-    setNeedName(true);
-  }
-  function createNew() {
-    if (name.trim().length < 2) return setError('Tell us your name for the pass and invoice.');
-    if (email && !/^\S+@\S+\.\S+$/.test(email)) return setError('That email address does not look right.');
-    const c: Customer = { id: uid('c'), name: name.trim(), phone: phoneKey(phone).replace(/(\d{5})(\d{5})/, '$1 $2'), email: email.trim(), joined: new Date().toISOString().slice(0, 10), notes: '', emailReceipts: true,
-      consent: { marketing: consent, whatsapp: true, at: new Date().toISOString().slice(0, 10), via: 'Booking app' } };
-    update((d) => { d.customers.push(c); });
-    finish(c);
   }
 
   function steal() {
@@ -215,57 +153,17 @@ export function Verify({ signInOnly }: { signInOnly?: boolean }) {
     toast('Someone else just booked it (prototype)');
   }
 
+  const held = <Banner kind="info"><div style={{ marginTop: 0 }}><Timer size={14} style={{ verticalAlign: 'middle' }} /> <b>Nothing is held yet.</b> We hold your {what} for 10 minutes once you’re verified.</div></Banner>;
   return (
     <>
-      <Header title={signInOnly ? 'Sign in' : 'Verify your mobile'} />
-      <main className="page">
-        {!signInOnly && <Steps at={2} />}
-        {!sent ? (
-          <>
-            <h2 className="big">{signInOnly ? `Sign in to ${brand.name}` : 'Your mobile number'}</h2>
-            <p className="muted">We send a one-time code by SMS. No password.</p>
-            <label className="label" htmlFor="ph">Mobile number</label>
-            <div className="phone"><span>+91</span><input id="ph" inputMode="numeric" autoComplete="tel-national" maxLength={11} placeholder="98480 11223" value={phone} onChange={(e) => setPhone(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} aria-invalid={!!error} /></div>
-            {error && <div className="err" role="alert">{error}</div>}
-            {!signInOnly && <Banner kind="info"><b style={{ marginTop: 12 }}>Nothing is held yet.</b> We hold your {draft?.seats[0] ? `seat ${draft.seats[0]}` : 'slot'} for 10 minutes once your number is verified.</Banner>}
-            <details className="demo"><summary>Prototype</summary>Existing customer: 98480 11223 (Ananya Rao, bills to Pixelforge Studio). Any other number creates a new account. Code is <b>{DEMO_CODE}</b>.</details>
-          </>
-        ) : needName ? (
-          <>
-            <h2 className="big">Welcome to {brand.name}</h2>
-            <p className="muted">First booking here. Two details for your pass and invoice.</p>
-            <label className="label" htmlFor="nm">Your name</label><input id="nm" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
-            <label className="label" htmlFor="em">Email (optional)</label><input id="em" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            {error && <div className="err" role="alert">{error}</div>}
-          </>
-        ) : (
-          <>
-            <h2 className="big">Enter the code we sent</h2>
-            <p className="muted" style={{ marginTop: 0 }}>To <b style={{ color: 'var(--text)' }}>{masked}</b> by {chan}. <button className="linkbtn" onClick={() => { setSent(false); setDigits(['', '', '', '', '', '']); }}>Change</button></p>
-            <div className="otp" role="group" aria-label="6-digit code">
-              {digits.map((d, i) => <input key={i} ref={(el) => { refs.current[i] = el; }} inputMode="numeric" autoComplete={i === 0 ? 'one-time-code' : 'off'} maxLength={6} value={d} aria-label={`Digit ${i + 1}`} onChange={(e) => setD(i, e.target.value)} onKeyDown={(e) => { if (e.key === 'Backspace' && !digits[i] && i > 0) refs.current[i - 1]?.focus(); if (e.key === 'Enter' && code.length === 6) verify(); }} />)}
-            </div>
-            {error && <div className="err" role="alert">{error}</div>}
-            <div style={{ display: 'flex', justifyContent: 'space-between', margin: '12px 0 16px', fontSize: '.875rem' }}>
-              <span className="muted">{wait > 0 ? `Resend in 0:${String(wait).padStart(2, '0')}` : <button className="linkbtn" onClick={() => setWait(30)}>Resend code</button>}</span>
-              <button className="linkbtn" onClick={() => { setChan(chan === 'SMS' ? 'WhatsApp' : 'SMS'); setWait(30); }}>{chan === 'SMS' ? 'Send on WhatsApp instead' : 'Send by SMS instead'}</button>
-            </div>
-            <div className="card" style={{ padding: 14 }}>
-              <p style={{ margin: '0 0 10px' }}><b>{brand.name}</b> uses your number and email to confirm bookings and send invoices. <a href="#/" onClick={(e) => { e.preventDefault(); toast(`${db.tenant.profile.legalName} is the data fiduciary. Grievances: ${db.tenant.profile.contactEmail}`); }}>Privacy notice</a></p>
-              <label style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /><span>Send me offers from {brand.name} on WhatsApp. You can stop any time.</span></label>
-            </div>
-            {!signInOnly && <Banner kind="info"><div style={{ marginTop: 0 }}><Timer size={14} style={{ verticalAlign: 'middle' }} /> <b>{draft?.seats[0] ? `Seat ${draft.seats[0]}` : 'Your slot'} is not held yet.</b> We hold it for 10 minutes once your number is verified.</div></Banner>}
-            <details className="demo"><summary>Prototype</summary>The code is <b>{DEMO_CODE}</b>.
-              {!signInOnly && <div><button className="btn sm" onClick={steal}>Simulate: someone else books my {draft?.seats[0] ? 'seat' : 'slot'} now</button></div>}</details>
-          </>
-        )}
+      <Header title="Checkout" />
+      <main className="page authpage checkoutauth">
+        <Progress steps={flowSteps(db, draft.productId)} at="Check details" />
+        {/* FR-BA-001, 002, 003: guest to account at checkout with a one-time code. The hold starts only after this. */}
+        <AuthFlow mode="checkout" onDone={finish} idExtra={held} codeExtra={held} demoExtra={<button type="button" className="btn sm" onClick={steal}>Simulate: someone else books my {draft.seats[0] ? 'seat' : 'slot'} now</button>} />
         <SupportLine />
+        <div className="powered"><i /> Powered by Cowos</div>
       </main>
-      <Bar>
-        {!sent ? <button className="btn primary block" disabled={!phone.trim()} onClick={send}>Send code</button>
-          : needName ? <button className="btn primary block" onClick={createNew}>{signInOnly ? 'Create account' : 'Continue and hold'}</button>
-          : <button className="btn primary block" disabled={code.length < 6} onClick={verify}>{signInOnly ? 'Verify and sign in' : 'Verify and hold'}</button>}
-      </Bar>
     </>
   );
 }
@@ -388,8 +286,9 @@ export function PayPage() {
     <>
       <Header title="Pay" back={false} />
       <main className="page">
+        <Progress steps={flowSteps(db, product.id)} at="Pay" />
         <div className="banner warn" role="timer" style={{ alignItems: "center", justifyContent: "flex-start" }}>
-          <Timer size={26} /><div><b>{seats || product.name} is held for you</b><div>Pay within <span className="mono" style={{ fontWeight: 600 }}>{fmt(left)}</span> to keep it</div></div>
+          <Timer size={26} /><div><b>{seats || product.name} is kept for you</b><div>Pay within <span className="mono" style={{ fontWeight: 600 }}>{fmt(left)}</span> to keep it</div></div>
         </div>
         <div className="sr" style={{ position: 'absolute', left: -9999 }} aria-live="polite">{live}</div>
         <div className="card" style={{ padding: 14, marginBottom: 12 }}>

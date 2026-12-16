@@ -10,7 +10,7 @@ export function Promos() {
   const bad = !draft || !/^[A-Za-z0-9]{3,20}$/.test(draft.code) || draft.value <= 0 || (draft.kind === 'percent' && draft.value > 100) || !!dup;
 
   return (
-    <Page title="Promo codes" sub="Codes are yours to set. Cowos takes no share of what you charge." feat="F10 promo codes, including codes for one customer (C25)"
+    <Page title="Discount codes" help={["Codes customers type at checkout to get money off, for example 10% off a first day pass.","Limit a code to some workspaces, some dates, a number of uses, or one customer.","Cowos takes no share. Every price and discount is your choice."]} sub="Codes are yours to set. Cowos takes no share of what you charge." feat="F10 discount codes, including codes for one customer (C25)"
       actions={<button className="btn primary" onClick={() => setDraft(fresh())}>New code</button>}>
       <div className="list">
         {db.promos.map((p) => (
@@ -25,7 +25,7 @@ export function Promos() {
         ))}
       </div>
       {draft && (
-        <Dialog title={db.promos.some((p) => p.id === draft.id) ? draft.code : 'New promo code'} onClose={() => setDraft(null)}>
+        <Dialog title={db.promos.some((p) => p.id === draft.id) ? draft.code : 'New discount code'} onClose={() => setDraft(null)}>
           <Field label="Code" hint="Letters and numbers, 3 to 20" error={dup ? 'You already have this code' : undefined}><input type="text" className="mono" value={draft.code} onChange={(e) => setDraft({ ...draft, code: e.target.value.toUpperCase() })} autoFocus /></Field>
           <div className="grid2">
             <Field label="Type"><select value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as PromoCode['kind'] })}><option value="percent">Percent off</option><option value="flat">Flat amount off (₹)</option></select></Field>

@@ -44,7 +44,7 @@ export function Onboarding() {
         {step === 3 && (<>
           <p><b>{name}</b> · {city} · about {seats} seats</p>
           <p className="small muted">{slug}.sites.scrimpifysoftware.com</p>
-          <div className="alert">You start on a free trial with the full product. SSPL may verify your business before you go live.</div>
+          <div className="alert">You start on a free trial with the full workspace. Cowos may verify your business before you go live.</div>
         </>)}
         <div className="row between" style={{ marginTop: 8 }}>
           <button className="btn" disabled={step === 0} onClick={() => setStep(step - 1)}>Back</button>

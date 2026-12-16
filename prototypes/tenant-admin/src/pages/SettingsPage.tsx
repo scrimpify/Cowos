@@ -5,21 +5,20 @@ import { addDays, audit, checkGstin, checkPan, niceDate, todayIso, update, useDb
 import { Field, Page, Switch, Tabs, Tag, useToast } from '../ui';
 import { setAuth, useAuth } from '../auth';
 import { download } from './Customers';
+import { useLoc, useLocationId } from '../loc';
 
-const TABS = ['Business', 'Location', 'Invoices', 'Security', 'Data and privacy', 'Plan and hosting'];
+const TABS = ['Business and invoices', 'This branch', 'Security and data'];
 
 /** Settings: business profile (FR-TA-003), location (FR-TA-060), invoice settings (FR-TA-135), security (FR-TA-007), data (FR-TA-115, 116), plan and hosting (FR-TA-185). */
 export function SettingsPage() {
-  const [tab, setTab] = useState('Business');
+  const [tab, setTab] = useState(TABS[0]);
+  const locId = useLocationId();
   return (
-    <Page title="Settings" sub="Your business, your space, invoices, security and data." feat="F02 business profile, F05 location, F09 invoice settings, F08 data requests, F14 dedicated hosting">
+    <Page title="Settings" help={["Business and invoices: your name, GSTIN, address and bank details, as printed on invoices.","This branch: address, opening hours, holidays and check-in.","Security and data: two-step sign-in, exports and customer data requests."]} sub="Set these once. Most owners rarely come back here." feat="F02 business profile, F05 location, F09 invoice settings, F08 data requests, F14 dedicated hosting">
       <Tabs tabs={TABS} value={tab} onChange={setTab} />
-      {tab === 'Business' && <Business />}
-      {tab === 'Location' && <LocationTab />}
-      {tab === 'Invoices' && <InvoiceTab />}
-      {tab === 'Security' && <Security />}
-      {tab === 'Data and privacy' && <DataTab />}
-      {tab === 'Plan and hosting' && <PlanHosting />}
+      {tab === TABS[0] && <div style={{ display: 'grid', gap: 16, maxWidth: 720 }}><Business /><InvoiceTab /></div>}
+      {tab === TABS[1] && <LocationTab key={locId} />}
+      {tab === TABS[2] && <div style={{ display: 'grid', gap: 16 }}><Security /><DataTab /><PlanHosting /></div>}
     </Page>
   );
 }
@@ -47,7 +46,8 @@ function Business() {
     toast('Business details saved. New invoices use them.');
   }
   return (
-    <div className="card" style={{ padding: 20, maxWidth: 720 }}>
+    <div className="card" style={{ padding: 20 }}>
+      <h3 style={{ marginTop: 0 }}>Your business</h3>
       <div className="grid2">
         <Field label="Legal name" hint="As on your GST or PAN record"><input type="text" value={p.legalName} onChange={(e) => set('legalName', e.target.value)} /></Field>
         <Field label="Trade name" hint="Shown to customers"><input type="text" value={p.tradeName} onChange={(e) => set('tradeName', e.target.value)} /></Field>
@@ -66,7 +66,6 @@ function Business() {
         <Field label="Contact phone"><input type="tel" value={p.contactPhone} onChange={(e) => set('contactPhone', e.target.value)} /></Field>
       </div>
       <div className="row"><button className="btn primary" disabled={!ok || !dirty} onClick={save}>Save</button>{dirty && <button className="btn" onClick={() => { setP(t.profile); setGstin(t.gstin.value); }}>Undo changes</button>}</div>
-      <p className="hint">Razorpay: {t.razorpay.kyc === 'Verified' ? 'KYC verified' : 'KYC pending'}. See <Link to="/payments">Payments</Link>. Terms accepted: {t.termsAccepted ? 'yes' : 'no'}.</p>
     </div>
   );
 }
@@ -83,13 +82,13 @@ function QrPoster({ slug }: { slug: string }) {
 function LocationTab() {
   const db = useDb();
   const toast = useToast();
-  const loc = db.locations[0];
+  const loc = useLoc(db);
   const [holiday, setHoliday] = useState({ date: addDays(todayIso(), 10), name: '' });
-  const set = (fn: (l: typeof loc) => void) => update((d) => fn(d.locations[0]));
+  const set = (fn: (l: typeof loc) => void) => update((d) => fn(d.locations.find((l) => l.id === loc.id)!));
   return (
     <div className="grid2" style={{ alignItems: 'start' }}>
       <div className="card" style={{ padding: 20 }}>
-        <h3 style={{ marginTop: 0 }}>{loc.name}</h3>
+        <h3 style={{ marginTop: 0 }}>Address and hours</h3>
         <Field label="Name"><input type="text" value={loc.name} onChange={(e) => set((l) => { l.name = e.target.value; })} /></Field>
         <Field label="Address"><input type="text" value={loc.address} onChange={(e) => set((l) => { l.address = e.target.value; })} /></Field>
         <div className="grid2">
@@ -110,8 +109,8 @@ function LocationTab() {
       </div>
       <div className="card" style={{ padding: 20 }}>
         <h3 style={{ marginTop: 0 }}>Check-in</h3>
-        <Field label="Check-in window (minutes)" hint="Staff can check a booking in this long before it starts">
-          <input type="number" min={0} max={240} value={loc.checkInWindowMins} onChange={(e) => set((l) => { l.checkInWindowMins = +e.target.value; })} />
+        <Field label="How early can people check in?" hint="Before the booking starts">
+          <select value={loc.checkInWindowMins} onChange={(e) => set((l) => { l.checkInWindowMins = +e.target.value; })}>{[...new Set([0, 15, 30, 45, 60, 120, loc.checkInWindowMins])].sort((a, b) => a - b).map((m) => <option key={m} value={m}>{m === 0 ? 'Only from the start time' : m < 60 ? `${m} minutes before` : `${m / 60} hour${m > 60 ? 's' : ''} before`}</option>)}</select>
         </Field>
         <div className="row between"><div><b>Customers check themselves in at the door</b><div className="small muted">Print the poster; customers scan it and their phone confirms the booking.</div></div><Switch on={loc.selfCheckIn} onChange={(v) => set((l) => { l.selfCheckIn = v; })} label="Self check-in" /></div>
         {loc.selfCheckIn && (
@@ -140,12 +139,13 @@ function InvoiceTab() {
   const set = (k: keyof InvoiceSettings, v: string) => setS({ ...s, [k]: v });
   const year = new Date().getMonth() >= 3 ? new Date().getFullYear() : new Date().getFullYear() - 1;
   return (
-    <div className="card" style={{ padding: 20, maxWidth: 720 }}>
+    <div className="card" style={{ padding: 20 }}>
+      <h3 style={{ marginTop: 0 }}>What prints on invoices</h3>
       <div className="grid2">
         <Field label="Invoice prefix" hint={`Numbers look like ${s.prefix}/${String(year).slice(2)}-${String(year + 1).slice(2)}/0001. The series restarts every 1 April.`}><input type="text" className="mono" maxLength={6} value={s.prefix} onChange={(e) => set('prefix', e.target.value.toUpperCase())} /></Field>
         <Field label="SAC code" hint="997212 for renting of commercial space"><input type="text" className="mono" maxLength={6} value={s.sac} onChange={(e) => set('sac', e.target.value.replace(/\D/g, ''))} /></Field>
       </div>
-      <h3>Bank details on invoices</h3>
+      <span className="label">Bank details</span>
       <div className="grid2">
         <Field label="Bank"><input type="text" value={s.bankName} onChange={(e) => set('bankName', e.target.value)} /></Field>
         <Field label="Account number"><input type="text" className="mono" value={s.bankAccount} onChange={(e) => set('bankAccount', e.target.value.replace(/\D/g, ''))} /></Field>
@@ -154,7 +154,7 @@ function InvoiceTab() {
       <Field label="Footer note"><input type="text" value={s.footer} onChange={(e) => set('footer', e.target.value)} /></Field>
       <Field label="Terms on invoices"><textarea value={s.terms} onChange={(e) => set('terms', e.target.value)} /></Field>
       <div className="row"><button className="btn primary" disabled={!ok || !dirty} onClick={() => { update((d) => { d.tenant.invoiceSettings = s; audit(d, 'Policy', 'Changed invoice settings'); }); toast('Invoice settings saved. They apply to new invoices.'); }}>Save</button></div>
-      <p className="hint">Invoices already issued are not changed.</p>
+      <p className="hint">Changes apply to new invoices. Invoices already sent stay as they are.</p>
     </div>
   );
 }
@@ -167,10 +167,10 @@ function Security() {
   if (!me) return null;
   const on = !!auth.mfa[me.id];
   return (
-    <div className="card" style={{ padding: 20, maxWidth: 640 }}>
+    <div className="card" style={{ padding: 20 }}>
       <h3 style={{ marginTop: 0 }}><ShieldCheck size={18} style={{ verticalAlign: -3 }} /> Second step at sign-in</h3>
       <div className="row between">
-        <div><b>Authenticator app code</b><div className="small muted">Asks for a 6-digit code after your password.{me.role === 'Owner' ? ' Required before you connect a payment gateway or your own domain.' : ''}</div></div>
+        <div><b>Authenticator app code · {on ? 'On' : 'Off'}</b><div className="small muted">Asks for a 6-digit code after your password.{me.role === 'Owner' ? ' Required before you connect a payment gateway or your own domain.' : ''}</div></div>
         <Switch on={on} label="Authenticator code" onChange={(v) => { setAuth((a) => { a.mfa[me.id] = v; }); toast(v ? 'Second step is on. Next sign-in asks for a code.' : 'Second step is off.'); }} />
       </div>
       {!on && me.role === 'Owner' && <div className="alert warn" style={{ marginTop: 12 }}>You need this on before connecting Razorpay live mode or a custom domain.</div>}
@@ -186,16 +186,18 @@ function DataTab() {
   const prod = (id: string) => db.products.find((p) => p.id === id)?.name ?? '';
   return (
     <>
-      <div className="card" style={{ padding: 20, marginBottom: 16 }}>
-        <h3 style={{ marginTop: 0 }}>Export</h3>
+      <div className="card" style={{ padding: 20 }}>
+        <h3 style={{ marginTop: 0 }}>Download your data</h3>
+        <p className="small muted" style={{ marginTop: 0 }}>Spreadsheet files (CSV) you can open in Excel or Google Sheets.</p>
         <div className="row">
-          <button className="btn" onClick={() => { download('bookings.csv', [['Ref', 'Customer', 'Product', 'Seat', 'Date', 'Start', 'End', 'Amount', 'GST', 'Status', 'Source'], ...db.bookings.map((b) => [b.ref, name(b.customerId), prod(b.productId), b.seatLabel ?? '', b.date, b.start, b.end, b.amount, b.gst, b.status, b.source])]); toast('Bookings exported.'); }}><Download size={16} /> Bookings</button>
+          <button className="btn" onClick={() => { download('bookings.csv', [['Ref', 'Customer', 'Workspace', 'Seat', 'Date', 'Start', 'End', 'Amount', 'GST', 'Status', 'Source'], ...db.bookings.map((b) => [b.ref, name(b.customerId), prod(b.productId), b.seatLabel ?? '', b.date, b.start, b.end, b.amount, b.gst, b.status, b.source])]); toast('Bookings exported.'); }}><Download size={16} /> Bookings</button>
           <button className="btn" onClick={() => { download('invoices.csv', [['Number', 'Kind', 'Customer', 'Date', 'Amount', 'GST', 'Paid'], ...db.invoices.map((i) => [i.number, i.kind, name(i.customerId), i.date, i.amount, i.gst, i.paid ? 'Yes' : 'No'])]); toast('Invoices exported.'); }}><Download size={16} /> Invoices</button>
           <button className="btn" onClick={() => { download('customers.csv', [['Name', 'Phone', 'Email', 'Company'], ...db.customers.filter((c) => !c.erased).map((c) => [c.name, c.phone, c.email, c.company ?? ''])]); toast('Customers exported.'); }}><Download size={16} /> Customers</button>
         </div>
       </div>
       <div className="card" style={{ padding: 20 }}>
-        <h3 style={{ marginTop: 0 }}>Data requests from customers (DPDP)</h3>
+        <h3 style={{ marginTop: 0 }}>Customers asking about their data</h3>
+        <p className="small muted" style={{ marginTop: 0 }}>Under India's data protection law (DPDP), a customer can ask for a copy of their data, a correction, or to be erased.</p>
         <div className="list">
           {db.dpdp.length === 0 && <p className="muted small">No requests.</p>}
           {db.dpdp.map((r) => (
@@ -217,26 +219,15 @@ function PlanHosting() {
   const t = db.tenant;
   const [note, setNote] = useState('');
   return (
-    <div className="grid2" style={{ alignItems: 'start' }}>
-      <div className="card" style={{ padding: 20 }}>
-        <h3 style={{ marginTop: 0 }}>Your plan</h3>
-        <p style={{ margin: 0 }}><b>{t.planName}</b> <Tag kind="info">{t.status}</Tag></p>
-        <p className="small muted">At launch SSPL raises your invoice and changes your plan. <Link to="/billing">Plan and billing</Link> is the Phase 2 screen.</p>
-        <div className="statrow" style={{ marginBottom: 0 }}>
-          <div className="stat"><div className="v">{t.trial.bookingsSoFar}/{t.trial.milestone}</div><div className="k">bookings to the trial milestone</div></div>
-          <div className="stat"><div className="v">{t.trial.dayOf}/{t.trial.days}</div><div className="k">trial day</div></div>
-        </div>
-      </div>
-      <div className="card" style={{ padding: 20 }}>
-        <h3 style={{ marginTop: 0 }}>Dedicated hosting</h3>
-        <p className="small muted">A dedicated cell gives your space its own app server and database, charged as a monthly add-on that SSPL prices. Same features.</p>
-        {t.dedicatedHosting === 'Off' ? (
-          <>
-            <Field label="Note for SSPL (optional)"><input type="text" value={note} onChange={(e) => setNote(e.target.value)} /></Field>
-            <button className="btn" onClick={() => { update((d) => { d.tenant.dedicatedHosting = 'Requested'; audit(d, 'Policy', 'Requested dedicated hosting', undefined, note || undefined); }); toast('Request sent to SSPL. They will contact you with a price.'); }}>Request dedicated hosting</button>
-          </>
-        ) : <><Tag kind="warn">Requested</Tag> <button className="btn sm ghost" onClick={() => update((d) => { d.tenant.dedicatedHosting = 'Off'; })}>Withdraw</button></>}
-      </div>
-    </div>
+    <details className="card" style={{ padding: 20 }}>
+      <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Your own server (optional){t.dedicatedHosting !== 'Off' && <> · <Tag kind="warn">Requested</Tag></>}</summary>
+      <p className="small muted">Most spaces never need this. A dedicated server and database just for your space, for a monthly add-on price from Cowos. Same features. Your plan is under <Link to="/billing">Your Cowos plan</Link>.</p>
+      {t.dedicatedHosting === 'Off' ? (
+        <>
+          <Field label="Note for Cowos (optional)"><input type="text" value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+          <button className="btn" onClick={() => { update((d) => { d.tenant.dedicatedHosting = 'Requested'; audit(d, 'Policy', 'Requested dedicated hosting', undefined, note || undefined); }); toast('Request sent to Cowos. They will contact you with a price.'); }}>Ask Cowos for a price</button>
+        </>
+      ) : <button className="btn sm ghost" onClick={() => update((d) => { d.tenant.dedicatedHosting = 'Off'; })}>Withdraw the request</button>}
+    </details>
   );
 }

@@ -1,20 +1,20 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
-import { Armchair, Box, DoorOpen, Eraser, Eye, Minus, MousePointer2, Move, Redo2, Sparkles, Square, Type, Undo2, Users as UsersIcon } from 'lucide-react';
+import { Armchair, Box, DoorOpen, Eraser, Eye, Minus, MousePointer2, Redo2, Sparkles, Square, Type, Undo2, Users as UsersIcon } from 'lucide-react';
 import { CELL_PX, suggestFromPlan, todayIso, update, useDb, type Cell, type CellKind, type Floor, type SeatMap } from '@cowos/proto-shared';
 import { Field, Switch, useToast } from '../ui';
-import { autoLabel, Details, PublishCheck, Preview } from './seatmap-parts';
+import { autoLabel, BlockLayer, Details, PublishCheck, Preview } from './seatmap-parts';
 
 type Tool = 'select' | 'desk' | 'cabin' | 'room' | 'aisle' | 'wall' | 'entrance' | 'label' | 'erase';
-const TOOLS: { id: Tool; label: string; icon: ReactElement; key: string }[] = [
-  { id: 'select', label: 'Select and move', icon: <MousePointer2 size={20} />, key: 'V' },
-  { id: 'desk', label: 'Desk', icon: <Armchair size={20} />, key: 'D' },
-  { id: 'cabin', label: 'Cabin', icon: <Box size={20} />, key: 'C' },
-  { id: 'room', label: 'Room', icon: <UsersIcon size={20} />, key: 'M' },
-  { id: 'aisle', label: 'Aisle', icon: <Minus size={20} />, key: 'A' },
-  { id: 'wall', label: 'Wall', icon: <Square size={20} />, key: 'W' },
-  { id: 'entrance', label: 'Entrance', icon: <DoorOpen size={20} />, key: 'E' },
-  { id: 'label', label: 'Label', icon: <Type size={20} />, key: 'T' },
-  { id: 'erase', label: 'Erase', icon: <Eraser size={20} />, key: 'X' },
+const TOOLS: { id: Tool; label: string; icon: ReactElement; key: string; more?: boolean; hint: string }[] = [
+  { id: 'select', label: 'Select and move', icon: <MousePointer2 size={20} />, key: 'V', hint: 'Tap a desk, cabin or room to set it up. Drag over several to select them, then drag them to a new spot.' },
+  { id: 'desk', label: 'Desk', icon: <Armchair size={20} />, key: 'D', hint: 'Tap or drag across the grid to add desks. Each desk is one seat.' },
+  { id: 'cabin', label: 'Cabin', icon: <Box size={20} />, key: 'C', hint: 'Drag a rectangle to draw a cabin at its real size.' },
+  { id: 'room', label: 'Meeting room', icon: <UsersIcon size={20} />, key: 'M', hint: 'Drag a rectangle to draw a meeting room at its real size.' },
+  { id: 'aisle', label: 'Aisle', icon: <Minus size={20} />, key: 'A', more: true, hint: 'Mark walkways between desks.' },
+  { id: 'wall', label: 'Wall', icon: <Square size={20} />, key: 'W', more: true, hint: 'Draw walls so the map looks like your floor.' },
+  { id: 'entrance', label: 'Entrance', icon: <DoorOpen size={20} />, key: 'E', more: true, hint: 'Show customers where the door is.' },
+  { id: 'label', label: 'Label', icon: <Type size={20} />, key: 'T', more: true, hint: 'Write a word on the map, like Pantry.' },
+  { id: 'erase', label: 'Erase', icon: <Eraser size={20} />, key: 'X', hint: 'Tap or drag to remove anything.' },
 ];
 
 type Drag = { start: number; before: Cell[]; mode: 'paint' | 'move' };
@@ -25,11 +25,12 @@ export function Builder({ map, floorName, floor }: { map: SeatMap; floorName: st
   const cols = map.cols, rows = map.rows;
   const hasPlan = !!floor?.planImage;
   const [tool, setTool] = useState<Tool>(hasPlan ? 'select' : 'desk');
+  const [moreTools, setMoreTools] = useState(false);
   const [cells, setCells] = useState<Cell[]>(map.cells);
   const [past, setPast] = useState<Cell[][]>([]);
   const [future, setFuture] = useState<Cell[][]>([]);
   const [sel, setSel] = useState<number[]>([]);
-  const [showPlan, setShowPlan] = useState(true);
+  const [showPlan, setShowPlan] = useState(false);
   const [saved, setSaved] = useState<'Saved' | 'Saving…'>('Saved');
   const [check, setCheck] = useState(false);
   const [preview, setPreview] = useState(false);
@@ -160,7 +161,8 @@ export function Builder({ map, floorName, floor }: { map: SeatMap; floorName: st
       const idx = rectIdx(rect);
       const blockId = `${tool === 'cabin' ? 'Cabin' : 'Room'} ${new Set(d.before.filter((c) => c.kind === tool && c.blockId).map((c) => c.blockId)).size + 1}`;
       const next = [...d.before];
-      idx.forEach((i, n) => { next[i] = { kind: tool as CellKind, blockId, label: n === 0 ? blockId : undefined, tags: [] }; });
+      // a starting seat count from the size drawn (about one person per square); the owner can change it
+      idx.forEach((i, n) => { next[i] = { kind: tool as CellKind, blockId, label: n === 0 ? blockId : undefined, capacity: Math.max(1, idx.length), tags: [] }; });
       commit(next, d.before);
     } else if (tool === 'select' && rect) {
       setSel(expand(rectIdx(rect)));
@@ -203,7 +205,7 @@ export function Builder({ map, floorName, floor }: { map: SeatMap; floorName: st
       <div className="row between" style={{ marginBottom: 12 }}>
         <div className="row">
           <span className="savestate" aria-live="polite">{saved}</span>
-          <span className="muted small">{floorName} · {rows} × {cols} · {seatCount} desks · {map.publishedAt ? `Live since ${map.publishedAt.slice(0, 10)}` : 'Not published'}</span>
+          <span className="muted small">{seatCount} desks · {map.publishedAt ? `Customers see the version published on ${new Date(map.publishedAt.slice(0, 10) + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : "Draft: customers can't see it until you publish"}</span>
         </div>
         <div className="row">
           <button className="btn sm" onClick={undo} disabled={!past.length || !!proposal}><Undo2 size={18} />Undo</button>
@@ -228,21 +230,23 @@ export function Builder({ map, floorName, floor }: { map: SeatMap; floorName: st
       <div className="builder">
         <div>
           <div className="tools" role="toolbar" aria-label="Tools">
-            {TOOLS.map((t) => (
-              <button key={t.id} className={`tool ${tool === t.id ? 'on' : ''}`} aria-pressed={tool === t.id} disabled={!!proposal} onClick={() => setTool(t.id)} title={`${t.label} (${t.key})`}>
-                {t.icon}{t.label}<span className="small" style={{ marginLeft: 'auto', opacity: 0.6 }}>{t.key}</span>
+            {TOOLS.filter((t) => !t.more || moreTools || tool === t.id).map((t) => (
+              <button key={t.id} className={`tool ${tool === t.id ? 'on' : ''}`} aria-pressed={tool === t.id} disabled={!!proposal} onClick={() => setTool(t.id)} title={`${t.label} (key ${t.key})`}>
+                {t.icon}{t.label}
               </button>
             ))}
+            <button className="btn sm ghost" style={{ justifyContent: 'flex-start' }} title="Aisle, wall, entrance and label" aria-expanded={moreTools} onClick={() => setMoreTools(!moreTools)}>{moreTools ? '− Fewer shapes' : '+ More shapes'}</button>
           </div>
+          <p className="hint" aria-live="polite">{TOOLS.find((t) => t.id === tool)?.hint}</p>
           {tool === 'label' && <Field label="Label text"><input type="text" value={labelText} onChange={(e) => setLabelText(e.target.value)} /></Field>}
-          {tool === 'select' && <p className="hint"><Move size={14} style={{ verticalAlign: -2 }} /> Drag over seats to select, then drag them to a new spot, or press the arrow keys. Cabins and rooms move as one piece.</p>}
           {floor && (
             <div className="panel" style={{ marginTop: 16, padding: 12 }}>
               <div className="row between"><span className="label">Floor plan</span>{hasPlan && <Switch on={showPlan} onChange={setShowPlan} label="Show floor plan" />}</div>
-              {!hasPlan && <p className="hint">No plan yet. Upload one in <a href="#/floors">Floors and seat types</a>, then lay your seats over it.</p>}
+              {!hasPlan && <p className="hint">No plan yet. Upload one in <a href="#/floors">Floors and desk types</a>, then lay your seats over it.</p>}
               {hasPlan && (
                 <>
-                  <button className="btn sm primary" style={{ width: '100%', margin: '8px 0' }} onClick={suggest} disabled={suggesting || !!proposal}><Sparkles size={16} />{suggesting ? 'Reading your plan…' : 'Suggest layout from plan'}</button>
+                  <button className="btn sm primary" style={{ width: '100%', margin: '8px 0' }} onClick={suggest} disabled={suggesting || !!proposal}><Sparkles size={16} />{suggesting ? 'Reading your plan…' : 'Suggest layout'}</button>
+                  <details><summary className="small" style={{ cursor: 'pointer', fontWeight: 600 }}>Line up the plan with the grid</summary>
                   <div className="lineup">
                     <label className="small muted">Plan size ({Math.round(scale * 100)}%)</label>
                     <input type="range" min={0.5} max={2} step={0.01} value={scale} onChange={(e) => setPlan({ planScale: +e.target.value })} style={{ width: '100%' }} />
@@ -254,6 +258,7 @@ export function Builder({ map, floorName, floor }: { map: SeatMap; floorName: st
                     <input type="range" min={0.1} max={0.9} step={0.1} value={opacity} onChange={(e) => setPlan({ planOpacity: +e.target.value })} style={{ width: '100%' }} />
                     <button className="btn sm ghost" onClick={() => setPlan({ planScale: 1, planX: 0, planY: 0 })}>Reset line-up</button>
                   </div>
+                  </details>
                   <p className="lineup-phone hint">Line up your plan on a tablet or computer.</p>
                   <p className="hint">Customers see your drawn map, not this picture. Suggestions are a starting point; check them.</p>
                 </>
@@ -261,9 +266,10 @@ export function Builder({ map, floorName, floor }: { map: SeatMap; floorName: st
             </div>
           )}
           <div className="legend" aria-label="Legend">
-            <span><i className="sw" /> Desk</span>
-            <span><i className="sw" style={{ background: 'var(--primary-tint)' }} /> Cabin or room</span>
-            <span><i className="sw" style={{ background: 'var(--seat-booked)' }} /> Booked today</span>
+            <span><i className="sw" /> Desk, 1 person</span>
+            <span><i className="sw cabin" /> Cabin, private, sized by seats</span>
+            <span><i className="sw room" /> Meeting room</span>
+            <span><i className="sw booked" /> Booked today</span>
           </div>
         </div>
 
@@ -273,11 +279,12 @@ export function Builder({ map, floorName, floor }: { map: SeatMap; floorName: st
               style={{ left: 16 + px, top: 16 + py, width: gridW * scale, opacity }} />
           )}
           <div className="sgrid" style={{ gridTemplateColumns: `repeat(${cols}, 36px)` }} role="grid" aria-label="Seat map grid">
+            <BlockLayer cells={view} cols={cols} px={36} sel={sel} booked={bookedToday} />
             {view.map((c, i) => {
               const st = db.seatTypes.find((t) => t.id === c.seatTypeId);
               const booked = c.kind === 'desk' && !!c.label && bookedToday.has(c.label);
               const moving = !!ghost && sel.includes(i);
-              const cls = ['cell', c.kind, sel.includes(i) || inRect(i) ? 'sel' : '', c.outOfService ? 'oos' : '', booked ? 'bookedseat' : '', c.kind === 'desk' && st?.partition ? `p${st.partition}` : '',
+              const cls = ['cell', c.kind, (sel.includes(i) && !c.blockId) || inRect(i) ? 'sel' : '', c.outOfService ? 'oos' : '', booked ? 'bookedseat' : '', c.kind === 'desk' && st?.partition ? `p${st.partition}` : '',
                 proposal ? 'proposed' : '', moving ? 'moving' : '', ghostSet.has(i) ? (moveTarget?.ok ? 'ghost' : 'ghostbad') : '', tool === 'select' && sel.includes(i) && c.kind !== 'empty' ? 'grab' : ''].join(' ');
               return (
                 <button key={i} className={cls} role="gridcell"
@@ -286,7 +293,7 @@ export function Builder({ map, floorName, floor }: { map: SeatMap; floorName: st
                   aria-label={c.kind === 'empty' ? `Row ${Math.floor(i / cols) + 1} column ${(i % cols) + 1}, empty` : `${c.kind} ${c.label ?? ''}`}>
                   {['desk', 'cabin', 'room', 'label'].includes(c.kind) ? c.label : c.kind === 'entrance' ? 'IN' : ''}
                   {c.kind === 'desk' && st && <span className="dot" style={{ background: st.colour }} />}
-                  {['desk', 'cabin', 'room'].includes(c.kind) && c.label && !c.productId && !proposal && <span className="dot" style={{ left: 2, right: 'auto', background: 'var(--error)' }} title="Not assigned to a product" />}
+                  {['desk', 'cabin', 'room'].includes(c.kind) && c.label && !c.productId && !proposal && <span className="dot" style={{ left: 2, right: 'auto', background: 'var(--error)' }} title="Not assigned to a workspace" />}
                 </button>
               );
             })}

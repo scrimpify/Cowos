@@ -3,7 +3,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { Check, ChevronRight, MapPin, CalendarCheck } from 'lucide-react';
 import { useDb } from '@cowos/proto-shared';
 import { Scene, sceneFor } from '../Scene';
-import { Banner, Header, SupportLine, takeFlash, useBrand, useCustomer } from '../lib';
+import { Banner, Header, SupportLine, takeFlash, useBrand, useCustomer, useBranch } from '../lib';
 import { fromPrice, typeIcon } from './Home';
 
 /** The public front page. Signed-in customers go straight to the app (Book, My bookings, Invoices, Profile). */
@@ -17,7 +17,7 @@ function Landing() {
   const db = useDb();
   const b = useBrand();
   const [f] = useState(takeFlash);
-  const location = db.locations[0];
+  const location = useBranch();
   const products = db.products.filter((p) => p.visibility === 'Public' && p.locationId === location.id);
   const amenities = db.amenities.filter((a) => a.on).slice(0, 8);
   return (
@@ -48,7 +48,7 @@ function Landing() {
           </div>
           <h2 className="sec">What's here</h2>
           <ul className="landamen">{amenities.map((a) => <li key={a.id}><Check size={16} /> {a.name}{a.paid ? ' (paid)' : ''}</li>)}</ul>
-          <div className="card landtour"><div><b>Not sure yet?</b><div className="muted">Visit us first and meet the team.</div></div><Link className="btn" to="/tour"><CalendarCheck size={18} /> Book a tour</Link></div>
+          <div className="card landtour"><div><b>Not sure yet?</b><div className="muted">Visit us first and meet the team.</div></div><Link className="btn" to="/tour"><CalendarCheck size={18} /> Book a visit</Link></div>
           <p className="small" style={{ textAlign: 'center' }}><a href={`https://${db.tenant.domain.slug}.sites.scrimpifysoftware.com`} target="_blank" rel="noreferrer">Back to {b.name} website</a></p>
           <SupportLine />
         </div>

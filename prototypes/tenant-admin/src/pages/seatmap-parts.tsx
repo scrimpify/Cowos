@@ -1,7 +1,45 @@
 import { useState } from 'react';
-import { Grip } from 'lucide-react';
+import { DoorClosed, Grip, Users } from 'lucide-react';
 import { rowLetter, todayIso, update, useDb, type Cell, type Db, type SeatMap } from '@cowos/proto-shared';
 import { Dialog, Field, Switch, Tag, useToast } from '../ui';
+
+export interface Block { id: string; kind: 'cabin' | 'room'; r1: number; c1: number; r2: number; c2: number; label: string; capacity?: number; idx: number[]; outOfService: boolean }
+
+/** Cabins and rooms span several grid squares; group them so each draws as one shape, sized by its footprint. */
+export function blocksOf(cells: Cell[], cols: number): Block[] {
+  const map = new Map<string, Block>();
+  cells.forEach((c, i) => {
+    if ((c.kind !== 'cabin' && c.kind !== 'room') || !c.blockId) return;
+    const r = Math.floor(i / cols), col = i % cols, key = `${c.kind}:${c.blockId}`;
+    const b = map.get(key);
+    if (!b) map.set(key, { id: key, kind: c.kind, r1: r, c1: col, r2: r, c2: col, label: c.blockId, capacity: c.capacity, idx: [i], outOfService: !!c.outOfService });
+    else { b.r1 = Math.min(b.r1, r); b.c1 = Math.min(b.c1, col); b.r2 = Math.max(b.r2, r); b.c2 = Math.max(b.c2, col); b.idx.push(i); b.capacity ??= c.capacity; b.outOfService ||= !!c.outOfService; }
+  });
+  return [...map.values()];
+}
+
+/** The drawn shapes for cabins and rooms, laid over the grid. Pointer events pass through to the squares below. */
+export function BlockLayer({ cells, cols, px, gap = 2, sel = [], booked }: { cells: Cell[]; cols: number; px: number; gap?: number; sel?: number[]; booked?: Set<string | undefined> }) {
+  const step = px + gap;
+  return (
+    <>
+      {blocksOf(cells, cols).map((b) => {
+        const w = (b.c2 - b.c1 + 1) * step - gap, h = (b.r2 - b.r1 + 1) * step - gap;
+        const isSel = b.idx.some((i) => sel.includes(i));
+        const isBooked = booked?.has(b.label);
+        const small = w < 80 || h < 70;
+        return (
+          <div key={b.id} className={`blk ${b.kind} ${isSel ? 'sel' : ''} ${isBooked ? 'booked' : ''} ${b.outOfService ? 'oosb' : ''}`} style={{ left: b.c1 * step, top: b.r1 * step, width: w, height: h }} aria-hidden>
+            {!small && (b.kind === 'cabin' ? <DoorClosed size={16} /> : <Users size={16} />)}
+            <b>{b.label}</b>
+            {b.capacity != null && <small>{small ? b.capacity : `${b.capacity} seats`}</small>}
+            {!small && b.capacity != null && <span className="seats">{Array.from({ length: Math.min(b.capacity, 16) }, (_, i) => <i key={i} />)}</span>}
+          </div>
+        );
+      })}
+    </>
+  );
+}
 
 /** Auto-label desks that have no label: row letter by order of rows that hold seats (FR-TA-068a). */
 export function autoLabel(cells: Cell[], cols: number, taken: Set<string>): Cell[] {
@@ -31,7 +69,7 @@ export function Details({ selCells, count, edit, onClear }: { selCells: Cell[]; 
   const toast = useToast();
   const [tag, setTag] = useState('');
   if (count === 0 || selCells.length === 0) {
-    return <div className="panel"><h3>Details</h3><p className="muted small">Pick the Select tool, then tap a seat or drag over several to set their product, type, tags and photos.</p></div>;
+    return <div className="panel"><h3>Details</h3><p className="muted small">Choose Select and move, then tap a desk, cabin or room to set which workspace it belongs to, its seats, tags and photos.</p></div>;
   }
   const single = selCells.length === 1 ? selCells[0] : null;
   const photoCells = selCells.filter((c) => ['desk', 'cabin', 'room'].includes(c.kind));
@@ -42,14 +80,25 @@ export function Details({ selCells, count, edit, onClear }: { selCells: Cell[]; 
       {single && single.kind === 'desk' && (
         <Field label="Seat label"><input type="text" value={single.label ?? ''} onChange={(e) => edit((c) => ({ ...c, label: e.target.value.toUpperCase() }))} /></Field>
       )}
-      <Field label="Product" hint="Every seat needs a product before you can publish">
+      <Field label="Workspace" hint="Every seat needs a workspace before you can publish">
         <select value={same((c) => c.productId) ?? ''} onChange={(e) => edit((c) => ({ ...c, productId: e.target.value || undefined }))}>
           <option value="">Not assigned</option>
           {db.products.filter((p) => ['Hot desk', 'Dedicated desk', 'Private cabin', 'Meeting room'].includes(p.type)).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
       </Field>
+      {selCells.every((c) => c.kind === 'cabin' || c.kind === 'room') && new Set(selCells.map((c) => c.blockId)).size === 1 && (
+        <>
+          <Field label={selCells[0].kind === 'cabin' ? 'Cabin name' : 'Room name'}>
+            <input type="text" value={selCells[0].blockId ?? ''} onChange={(e) => { const v = e.target.value; edit((c) => ({ ...c, blockId: v, label: c.label !== undefined ? v : undefined })); }} />
+          </Field>
+          <Field label="Seats (people it holds)" hint={`Takes ${selCells.length} squares on the map. Customers see the seats and the size, so a 10-seat room should look bigger than a 4-seat one: about 1 square for every 1 to 2 people.`}>
+            <input type="number" min={1} max={60} value={selCells[0].capacity ?? ''} onChange={(e) => { const n = Math.max(1, +e.target.value || 1); edit((c) => ({ ...c, capacity: n })); }} />
+          </Field>
+          {selCells[0].capacity != null && selCells.length < selCells[0].capacity / 2 && <div className="alert warn small">This looks small for {selCells[0].capacity} people. Drag a bigger rectangle with the {selCells[0].kind === 'cabin' ? 'Cabin' : 'Room'} tool to resize it.</div>}
+        </>
+      )}
       {selCells.some((c) => c.kind === 'desk') && (
-        <Field label="Seat type">
+        <Field label="Desk type">
           <select value={same((c) => c.seatTypeId) ?? ''} onChange={(e) => edit((c) => (c.kind === 'desk' ? { ...c, seatTypeId: e.target.value } : c))}>
             <option value="" disabled>Mixed</option>
             {db.seatTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
@@ -158,7 +207,7 @@ export function PublishCheck({ map, cells, onClose, onPublished }: { map: SeatMa
   return (
     <Dialog title="Publish check" onClose={onClose}>
       <p className="muted">A dry run of the publish. Nothing changes until you press Publish.</p>
-      {a.unassigned.length > 0 && <div className="alert bad"><span><b>{a.unassigned.length} seats aren't assigned to a product:</b> {a.unassigned.slice(0, 12).map((c) => c.label).join(', ')}{a.unassigned.length > 12 ? '…' : ''}. Assign these seats to a product.</span></div>}
+      {a.unassigned.length > 0 && <div className="alert bad"><span><b>{a.unassigned.length} seats aren't assigned to a workspace:</b> {a.unassigned.slice(0, 12).map((c) => c.label).join(', ')}{a.unassigned.length > 12 ? '…' : ''}. Assign these seats to a workspace.</span></div>}
       {a.dupes.length > 0 && <div className="alert bad">Duplicate labels: {a.dupes.join(', ')}</div>}
       {a.blocked.map((b) => (
         <div className="alert bad" key={b.id}>
@@ -166,7 +215,7 @@ export function PublishCheck({ map, cells, onClose, onPublished }: { map: SeatMa
           <button className="btn sm" onClick={() => setMoving(b.id)}>Move booking</button>
         </div>
       ))}
-      {a.retyped.length > 0 && <div className="alert warn">Seat type changed under {a.retyped.length} future booking(s). Their price stays as paid.</div>}
+      {a.retyped.length > 0 && <div className="alert warn">Desk type changed under {a.retyped.length} future booking(s). Their price stays as paid.</div>}
       {a.hotBookings.length > 0 && <div className="alert info"><span>{a.hotBookings.length} existing hot desk booking(s) will get a seat and their customers will be told: {a.hotBookings.map((b) => `${cName(b.customerId)} (${b.date})`).join(', ')}.</span></div>}
       {ok && a.hotBookings.length === 0 && <div className="alert ok">No customers affected.</div>}
       <div className="row"><button className="btn primary" disabled={!ok} onClick={publish}>Publish</button><button className="btn" onClick={onClose}>Back to editing</button></div>
@@ -184,7 +233,7 @@ function MoveBooking({ id, cells, onClose }: { id: string; cells: Cell[]; onClos
     <div className="alert" style={{ marginTop: 12, display: 'block' }}>
       <b>Move {db.customers.find((c) => c.id === b.customerId)?.name} from <span className="mono">{b.seatLabel}</span></b>
       <div className="row" style={{ margin: '8px 0', gap: 6 }}>
-        {free.length === 0 && <span className="muted">No free seat of the same product.</span>}
+        {free.length === 0 && <span className="muted">No free seat of the same workspace.</span>}
         {free.slice(0, 16).map((c) => (
           <button key={c.label} className="btn sm" onClick={() => {
             update((d) => { const x = d.bookings.find((y) => y.id === id)!; x.events.push({ at: new Date().toISOString().slice(0, 16), text: `Moved ${x.seatLabel} to ${c.label} for a map change; customer notified` }); x.seatLabel = c.label; });
@@ -204,10 +253,11 @@ export function Preview({ cells, cols, onClose }: { cells: Cell[]; cols: number;
   const price = (c: Cell) => { const p = db.products.find((x) => x.id === c.productId); return p ? (p.typePrices[c.seatTypeId ?? '']?.day ?? p.prices.day ?? p.prices.month ?? p.prices.hour) : undefined; };
   const isBooked = (c: Cell) => !!c.label && booked.has(c.label);
   return (
-    <Dialog title="Preview as customer" onClose={onClose}>
-      <p className="muted small">Today's availability with this draft, photos included. Colour shows only state; partition edges show seat type.</p>
+    <Dialog title="Preview as customer" onClose={onClose} wide>
+      <p className="muted small">Today's availability with this draft, photos included. Colour shows only state; partition edges show desk type.</p>
       <div className="gridwrap" style={{ padding: 8 }}>
         <div className="sgrid" style={{ gridTemplateColumns: `repeat(${cols}, 28px)` }}>
+          <BlockLayer cells={cells} cols={cols} px={28} booked={booked} />
           {cells.map((c, i) => {
             const st = db.seatTypes.find((t) => t.id === c.seatTypeId);
             return (

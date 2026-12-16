@@ -51,7 +51,8 @@ function groundMap(): SeatMap {
   }
   cells[0].tags = ['window', 'power'];
   // pods of 3 + 3 + 2 seats with aisles between, a cabin and a meeting room on the right
-  const nc = 13;
+  // the right-hand block is sized by capacity: a 4-person cabin is 2×2, 6 people 2×3, the 10-seat boardroom 3×5
+  const nc = 16;
   cells = podify(cells, rows, cols, [0, 1, 2, 4, 5, 6, 8, 9], nc);
   const place = (r: number, c: number, h: number, w: number, kind: 'cabin' | 'room', label: string, productId: string, capacity: number, tags: string[] = []) => {
     for (let dr = 0; dr < h; dr++)
@@ -59,9 +60,10 @@ function groundMap(): SeatMap {
         cells[(r + dr) * nc + c + dc] = { kind, label: dr === 0 && dc === 0 ? label : undefined, productId, blockId: label, capacity, tags };
   };
   place(0, 11, 2, 2, 'cabin', 'Cabin 1', 'p-cabin', 4, ['window']);
-  place(2, 11, 2, 2, 'cabin', 'Cabin 2', 'p-cabin', 6, ['window', 'whiteboard']);
-  place(4, 11, 2, 2, 'room', 'Boardroom', 'p-room', 10, ['screen', 'whiteboard']);
+  place(0, 13, 2, 3, 'cabin', 'Cabin 2', 'p-cabin', 6, ['window', 'whiteboard']);
+  place(3, 11, 3, 5, 'room', 'Boardroom', 'p-room', 10, ['screen', 'whiteboard']);
   place(6, 11, 2, 2, 'room', 'Huddle', 'p-room', 4, ['screen']);
+  cells[2 * nc + 13] = { kind: 'label', label: 'Pantry' };
   cells[7 * nc + 10] = { kind: 'entrance' };
   return {
     id: 'map-ground', floorId: 'fl-0', name: 'Ground floor · Main hall', rows, cols: nc, cells,
@@ -82,16 +84,43 @@ function firstFloorMap(): SeatMap {
   put(4, 'P', 'p-ded', () => types[1], 8); put(5, 'Q', 'p-ded', () => types[1], 8);
   cells[0].tags = ['window', 'power'];
   cells[0 * cols + 5].outOfService = true;
-  const nc = 12;
+  const nc = 13;
   cells = podify(cells, rows, cols, [0, 1, 2, 3, 5, 6, 7, 8], nc);
-  const room = (r: number, c: number, label: string) => { for (let dr = 0; dr < 2; dr++) for (let dc = 0; dc < 2; dc++) cells[(r + dr) * nc + c + dc] = { kind: 'room', label: dr === 0 && dc === 0 ? label : undefined, productId: 'p-room', blockId: label, capacity: 6, tags: ['screen'] }; };
+  const room = (r: number, c: number, label: string) => { for (let dr = 0; dr < 2; dr++) for (let dc = 0; dc < 3; dc++) cells[(r + dr) * nc + c + dc] = { kind: 'room', label: dr === 0 && dc === 0 ? label : undefined, productId: 'p-room', blockId: label, capacity: 6, tags: ['screen'] }; };
   room(0, 10, 'Neem');
   for (let dr = 0; dr < 2; dr++) for (let dc = 0; dc < 2; dc++) cells[(2 + dr) * nc + 10 + dc] = { kind: 'cabin', label: dr === 0 && dc === 0 ? 'Cabin 3' : undefined, productId: 'p-cabin', blockId: 'Cabin 3', capacity: 4, tags: ['quiet'] };
   cells[6 * nc + 10] = { kind: 'entrance' };
   return { id: 'map-first', floorId: 'fl-1', name: '1st floor · Quiet zone', rows, cols: nc, cells, publishedAt: addDays(todayIso(), -20) + 'T10:00', publishedCells: structuredClone(cells) };
 }
 
-const BRAND0 = { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#2457D6', secondary: '#0B1B3A', accent: '#F2B134', background: '#FFFFFF', backgroundDark: '#0B1220', fontPair: 'pro-a', logoText: 'LC', buttonShape: 'rounded' as const, mode: 'light' as const, baseFontPx: 16, headingScale: 100 };
+/** The second branch (Hitec City): one floor with two pods of desks and a meeting room. */
+function hitecMap(): SeatMap {
+  const rows = 6, cols = 12;
+  const cells: Cell[] = Array.from({ length: rows * cols }, empty);
+  const letters = ['H', 'J', 'K', 'L'];
+  [0, 1, 3, 4].forEach((r, i) => { for (let c = 0; c < 6; c++) cells[r * cols + c] = { kind: 'desk', label: letters[i] + (c + 1), productId: 'p2-hot', seatTypeId: 'st-open', tags: [] }; });
+  for (let c = 0; c < 7; c++) cells[2 * cols + c] = { kind: 'aisle' };
+  for (let dr = 0; dr < 3; dr++) for (let dc = 0; dc < 4; dc++) cells[(dr) * cols + 8 + dc] = { kind: 'room', label: dr === 0 && dc === 0 ? 'Banyan' : undefined, productId: 'p2-room', blockId: 'Banyan', capacity: 8, tags: ['screen'] };
+  cells[5 * cols + 7] = { kind: 'entrance' };
+  return { id: 'map-hitec', floorId: 'fl-2', name: '4th floor · Hitec City', rows, cols, cells, publishedAt: addDays(todayIso(), -8) + 'T10:00', publishedCells: structuredClone(cells) };
+}
+
+/** The default site with a hero photo and a few gallery photos, so the builder preview looks like a real site. */
+function seededSite() {
+  const s = defaultSite();
+  const hero = s.sections.find((x) => x.type === 'hero');
+  if (hero) Object.assign(hero.content, { image: 'images/hall.jpg', imageAlt: 'Open desks by tall windows' });
+  const gal = s.sections.find((x) => x.type === 'gallery');
+  if (gal) gal.content.images = [
+    { src: 'images/hot-1.jpg', alt: 'Shared desks in the main hall' }, { src: 'images/room-1.jpg', alt: 'Meeting room with a long table' },
+    { src: 'images/lounge-1.jpg', alt: 'Quiet corner with a plant' }, { src: 'images/desk-1.jpg', alt: 'A dedicated desk by the window' },
+    { src: 'images/hot-3.jpg', alt: 'Coworking floor with plants' }, { src: 'images/hall.jpg', alt: 'Open desks by tall windows' },
+  ];
+  return s;
+}
+
+const BRAND0 = { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#B45309', secondary: '#2B1A08', accent: '#0F766E', background: '#FFFBF2', // the Saffron colour set (owner, 2026-12-16)
+   backgroundDark: '#0B1220', fontPair: 'pro-a', logoText: 'LC', buttonShape: 'rounded' as const, mode: 'light' as const, baseFontPx: 16, headingScale: 100 };
 
 export function makeSeed(): Db {
   const today = todayIso();
@@ -117,14 +146,14 @@ export function makeSeed(): Db {
 
   return {
     tenant: {
-      brand: { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#2457D6', secondary: '#0B1B3A', accent: '#F2B134', background: '#FFFFFF', backgroundDark: '#0B1220', fontPair: 'pro-a', logoText: 'LC', buttonShape: 'rounded', mode: 'light', baseFontPx: 16, headingScale: 100 },
+      brand: { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#B45309', secondary: '#2B1A08', accent: '#0F766E', background: '#FFFBF2', backgroundDark: '#0B1220', fontPair: 'pro-a', logoText: 'LC', buttonShape: 'rounded', mode: 'light', baseFontPx: 16, headingScale: 100 },
       domain: { choice: 'cowos', slug: 'lakeside', ownDomain: '', status: 'Live' },
-      publishedBrand: { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#2457D6', secondary: '#0B1B3A', accent: '#F2B134', background: '#FFFFFF', backgroundDark: '#0B1220', fontPair: 'pro-a', logoText: 'LC', buttonShape: 'rounded', mode: 'light', baseFontPx: 16, headingScale: 100 },
-      site: defaultSite(), publishedSite: defaultSite(),
+      publishedBrand: { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#B45309', secondary: '#2B1A08', accent: '#0F766E', background: '#FFFBF2', backgroundDark: '#0B1220', fontPair: 'pro-a', logoText: 'LC', buttonShape: 'rounded', mode: 'light', baseFontPx: 16, headingScale: 100 },
+      site: seededSite(), publishedSite: seededSite(),
       versions: [
-        { id: 'v12', label: 'v12', at: addDays(today, -11) + 'T10:30', by: 'Suresh Kumar', note: 'Updated prices and hero photo', snapshot: { brand: structuredClone(BRAND0), site: defaultSite() } },
-        { id: 'v11', label: 'v11', at: addDays(today, -26) + 'T16:05', by: 'Suresh Kumar', note: 'Added FAQ', snapshot: { brand: structuredClone(BRAND0), site: defaultSite() } },
-        { id: 'v10', label: 'v10', at: addDays(today, -40) + 'T09:12', by: 'Lakshmi P', note: 'First publish', snapshot: { brand: structuredClone(BRAND0), site: defaultSite() } },
+        { id: 'v12', label: 'v12', at: addDays(today, -11) + 'T10:30', by: 'Suresh Kumar', note: 'Updated prices and hero photo', snapshot: { brand: structuredClone(BRAND0), site: seededSite() } },
+        { id: 'v11', label: 'v11', at: addDays(today, -26) + 'T16:05', by: 'Suresh Kumar', note: 'Added FAQ', snapshot: { brand: structuredClone(BRAND0), site: seededSite() } },
+        { id: 'v10', label: 'v10', at: addDays(today, -40) + 'T09:12', by: 'Lakshmi P', note: 'First publish', snapshot: { brand: structuredClone(BRAND0), site: seededSite() } },
       ],
       razorpay: { kyc: 'Pending', mode: 'Test' }, gstin: { value: '36AABCB1234F1Z9', status: 'Verified' }, termsAccepted: true,
       profile: { legalName: 'Lakeside Cowork Private Limited', tradeName: 'Lakeside Cowork', gstRegistered: true, pan: 'AABCB1234F', address: 'Plot 12, Lakeview Road, Madhapur, Hyderabad 500081', contactEmail: 'hello@lakeside.example', contactPhone: '+91 98480 00001' },
@@ -136,33 +165,43 @@ export function makeSeed(): Db {
     locations: [{
       id: 'loc-1', name: 'Madhapur', address: '3rd Floor, Lakeview Plaza, Madhapur', city: 'Hyderabad', hours: 'Mon–Sat 8:00–21:00',
       phone: '98480 10101', holidays: [{ date: addDays(today, 24), name: 'Diwali' }], checkInWindowMins: 30, selfCheckIn: true,
+    }, {
+      id: 'loc-2', name: 'Hitec City', address: '4th Floor, Cyber Towers Annexe, Hitec City', city: 'Hyderabad', hours: 'Mon–Fri 8:00–20:00',
+      phone: '98480 20202', holidays: [], checkInWindowMins: 15, selfCheckIn: false,
     }],
     floors: [
       { id: 'fl-0', locationId: 'loc-1', name: 'Ground floor', planFileName: 'ground-floor-plan.pdf', planImage: samplePlan().image, planAspect: samplePlan().aspect, planScale: 1, planX: 0, planY: 0, planOpacity: 0.5 },
       { id: 'fl-1', locationId: 'loc-1', name: '1st floor', planOpacity: 0.4 },
+      { id: 'fl-2', locationId: 'loc-2', name: '4th floor', planOpacity: 0.4 },
     ],
     seatTypes: [
       { id: 'st-open', name: 'Open desk', colour: '#4A8FD6', partition: 0, description: 'Shared bench, no partition' },
       { id: 'st-partition', name: 'Partition desk', colour: '#C9892B', partition: 2, description: 'Panels on two sides' },
       { id: 'st-cubicle', name: 'Cubicle', colour: '#8A5CC9', partition: 3, description: 'Three-sided, most privacy' },
     ],
-    maps: [groundMap(), firstFloorMap()],
+    maps: [groundMap(), firstFloorMap(), hitecMap()],
     products: [
       { id: 'p-hot', locationId: 'loc-1', name: 'Hot desk day pass', type: 'Hot desk', description: 'Any free desk, by the day', mode: 'Instant', visibility: 'Public', seatChoice: 'Optional', capacity: 0,
-        prices: { day: 400, week: 1800, month: 6000 }, typePrices: { 'st-partition': { day: 500, month: 7500 }, 'st-cubicle': { day: 650, month: 9500 } }, gstIncluded: false, gstRate: 18, policyId: 'pol-1' },
+        prices: { day: 400, week: 1800, month: 6000 }, typePrices: { 'st-partition': { day: 500, month: 7500 }, 'st-cubicle': { day: 650, month: 9500 } }, gstIncluded: false, gstRate: 18, policyId: 'pol-day', policyByPeriod: { day: 'pol-day', week: 'pol-week', month: 'pol-2' } },
       { id: 'p-ded', locationId: 'loc-1', name: 'Dedicated desk', type: 'Dedicated desk', description: 'Your own desk, lockable drawer, 24x7 access on the 1st floor', mode: 'Instant', visibility: 'Public', seatChoice: 'Required', capacity: 0,
-        prices: { month: 7500 }, typePrices: { 'st-partition': { month: 7500 } }, gstIncluded: false, gstRate: 18, policyId: 'pol-2' },
+        prices: { month: 7500 }, typePrices: { 'st-partition': { month: 7500 } }, gstIncluded: false, gstRate: 18, policyId: 'pol-2', policyByPeriod: { month: 'pol-2' } },
       { id: 'p-cabin', locationId: 'loc-1', name: 'Private cabins', type: 'Private cabin', description: '4-seat lockable cabins, monthly', mode: 'Request', visibility: 'Public', seatChoice: 'Off', capacity: 1,
-        prices: { month: 38000 }, typePrices: {}, gstIncluded: false, gstRate: 18, policyId: 'pol-2' },
+        prices: { week: 11000, month: 38000 }, typePrices: {}, gstIncluded: false, gstRate: 18, policyId: 'pol-2', policyByPeriod: { week: 'pol-week', month: 'pol-2' } },
       { id: 'p-room', locationId: 'loc-1', name: 'Meeting rooms', type: 'Meeting room', description: 'Boardroom for 10, huddle for 4', mode: 'Instant', visibility: 'Public', seatChoice: 'Off', capacity: 1,
-        prices: { hour: 600 }, typePrices: {}, gstIncluded: false, gstRate: 18, policyId: 'pol-1', minHours: 1,
+        prices: { hour: 600, halfDay: 2000, day: 3600 }, typePrices: {}, gstIncluded: false, gstRate: 18, policyId: 'pol-1', policyByPeriod: { hour: 'pol-1', halfDay: 'pol-day', day: 'pol-day' }, minHours: 1,
         addOns: [{ id: 'ao-lunch', name: 'Lunch for the room', price: 180, per: 'per person' }, { id: 'ao-proj', name: 'Projector', price: 200, per: 'per booking' }] },
       { id: 'p-virtual', locationId: 'loc-1', name: 'Virtual office', type: 'Virtual office', description: 'Registered address and mail handling', mode: 'Enquire', visibility: 'Public', seatChoice: 'Off', capacity: 50,
-        prices: { month: 1500 }, typePrices: {}, gstIncluded: false, gstRate: 18, policyId: 'pol-2' },
+        prices: { month: 1500 }, typePrices: {}, gstIncluded: false, gstRate: 18, policyId: 'pol-2', policyByPeriod: { month: 'pol-2' } },
+      { id: 'p2-hot', locationId: 'loc-2', name: 'Hot desk day pass', type: 'Hot desk', description: 'Any free desk at Hitec City, by the day', mode: 'Instant', visibility: 'Public', seatChoice: 'Optional', capacity: 0,
+        prices: { day: 450, month: 6500 }, typePrices: {}, gstIncluded: false, gstRate: 18, policyId: 'pol-day', policyByPeriod: { day: 'pol-day', month: 'pol-2' } },
+      { id: 'p2-room', locationId: 'loc-2', name: 'Meeting room', type: 'Meeting room', description: 'Banyan, seats 8, with a screen', mode: 'Instant', visibility: 'Public', seatChoice: 'Off', capacity: 1,
+        prices: { hour: 700 }, typePrices: {}, gstIncluded: false, gstRate: 18, policyId: 'pol-1', policyByPeriod: { hour: 'pol-1' }, minHours: 1 },
     ],
     policies: [
-      { id: 'pol-1', name: 'Flexible', tiers: [{ hoursBefore: 24, refundPct: 100 }, { hoursBefore: 2, refundPct: 50 }, { hoursBefore: 0, refundPct: 0 }] },
-      { id: 'pol-2', name: 'Monthly', tiers: [{ hoursBefore: 168, refundPct: 100 }, { hoursBefore: 0, refundPct: 0 }] },
+      { id: 'pol-1', name: 'Hourly', bestFor: 'Meeting rooms by the hour', tiers: [{ hoursBefore: 24, refundPct: 100 }, { hoursBefore: 2, refundPct: 50 }, { hoursBefore: 0, refundPct: 0 }] },
+      { id: 'pol-day', name: 'Daily', bestFor: 'Day passes and half days', tiers: [{ hoursBefore: 24, refundPct: 100 }, { hoursBefore: 6, refundPct: 50 }, { hoursBefore: 0, refundPct: 0 }] },
+      { id: 'pol-week', name: 'Weekly', bestFor: 'Week passes', tiers: [{ hoursBefore: 72, refundPct: 100 }, { hoursBefore: 24, refundPct: 50 }, { hoursBefore: 0, refundPct: 0 }] },
+      { id: 'pol-2', name: 'Monthly', bestFor: 'Monthly desks, cabins and virtual offices', tiers: [{ hoursBefore: 168, refundPct: 100 }, { hoursBefore: 72, refundPct: 50 }, { hoursBefore: 0, refundPct: 0 }] },
     ],
     amenities: [
       ['Wi-Fi', 'wifi', true, false, 'Fibre, 500 Mbps'], ['Pantry', 'utensils', true, false, ''], ['Coffee and tea', 'coffee', true, false, 'Free till 6 PM'],
@@ -185,6 +224,25 @@ export function makeSeed(): Db {
       mk(11, 'c1', 'p-room', 'Neem', 4, '10:00', '12:00', 1200, 'Confirmed'),
       mk(12, 'c1', 'p-room', 'Boardroom', -9, '10:00', '12:00', 1200, 'Completed'),
       mk(13, 'c1', 'p-room', 'Neem', -6, '15:00', '16:00', 600, 'Cancelled'),
+      // a full day of meeting rooms today, so the room timeline has something to show
+      mk(14, 'c5', 'p-room', 'Boardroom', 0, '09:00', '10:30', 900, 'Checked in'),
+      mk(15, 'c4', 'p-room', 'Boardroom', 0, '11:00', '12:00', 600, 'Confirmed', 'Phone'),
+      mk(16, 'c6', 'p-room', 'Huddle', 0, '10:00', '11:00', 600, 'Confirmed'),
+      mk(17, 'c2', 'p-room', 'Huddle', 0, '13:00', '15:30', 1500, 'Confirmed'),
+      mk(18, 'c1', 'p-room', 'Huddle', 0, '17:00', '18:00', 600, 'Pending'),
+      mk(19, 'c3', 'p-room', 'Neem', 0, '09:30', '12:30', 1800, 'Confirmed'),
+      mk(20, 'c5', 'p-room', 'Neem', 0, '16:00', '18:00', 1200, 'Confirmed'),
+      mk(21, 'c6', 'p-room', 'Boardroom', 1, '10:00', '13:00', 1800, 'Confirmed'),
+      mk(22, 'c2', 'p-room', 'Huddle', 1, '15:00', '16:00', 600, 'Confirmed'),
+      mk(23, 'c4', 'p-hot', 'A2', 3, '09:00', '18:00', 400, 'Confirmed'),
+      mk(24, 'c3', 'p-hot', 'B4', 6, '09:00', '18:00', 400, 'Confirmed'),
+      mk(25, 'c6', 'p-hot', 'C1', -12, '09:00', '18:00', 400, 'Completed'),
+      mk(26, 'c5', 'p-room', 'Huddle', -15, '14:00', '15:00', 600, 'No-show'),
+      mk(27, 'c4', 'p-hot', 'A1', 9, '09:00', '18:00', 400, 'Cancelled'),
+      // Hitec City
+      mk(28, 'c3', 'p2-hot', 'H2', 0, '09:00', '18:00', 450, 'Confirmed'),
+      mk(29, 'c5', 'p2-room', 'Banyan', 0, '11:00', '13:00', 1400, 'Confirmed'),
+      mk(30, 'c2', 'p2-room', 'Banyan', 0, '15:00', '16:00', 700, 'Confirmed'),
     ],
     promos: [
       { id: 'pr1', code: 'WELCOME10', kind: 'percent', value: 10, validTill: addDays(today, 60), usedCount: 7, active: true, public: true, productIds: ['p-hot', 'p-ded'], note: '10% off your first day pass or desk' },
@@ -195,6 +253,9 @@ export function makeSeed(): Db {
       { id: 'e1', kind: 'Tour', name: 'Sandeep Varma', phone: '98490 55012', when: addDays(today, 1) + ' 11:00', message: 'Team of 6, looking for a cabin from next month.', status: 'New', createdAt: addDays(today, 0) + 'T08:40' },
       { id: 'e2', kind: 'Request to book', name: 'Pooja Menon', phone: '90001 23456', productId: 'p-cabin', message: 'Cabin 1 for 3 months starting the 1st.', status: 'Contacted', createdAt: addDays(today, -2) + 'T16:05' },
       { id: 'e3', kind: 'Enquiry', name: 'Vikram Singh', phone: '99999 11111', productId: 'p-virtual', message: 'Do you provide GST registration address?', status: 'New', createdAt: addDays(today, -1) + 'T12:30' },
+      { id: 'e4', kind: 'Tour', name: 'Neha Gupta', phone: '98480 33445', when: addDays(today, 2) + ' 16:00', message: 'Freelancer, wants to see the quiet zone first.', status: 'Tour booked', createdAt: addDays(today, -3) + 'T10:15' },
+      { id: 'e5', kind: 'Enquiry', name: 'Arjun Das', phone: '99123 45678', productId: 'p-ded', message: 'Two dedicated desks for my team.', status: 'Won', createdAt: addDays(today, -12) + 'T11:00' },
+      { id: 'e6', kind: 'Enquiry', name: 'Farah Khan', phone: '90909 80808', productId: 'p-cabin', message: 'Cabin for 8 under ₹30,000?', status: 'Lost', createdAt: addDays(today, -20) + 'T17:40' },
     ],
     invoices: [
       { id: 'i1', number: 'LC/26-27/0101', bookingId: 'b7', customerId: 'c6', date: addDays(today, -1), amount: 400, gst: 72, paid: true, kind: 'Invoice' },
@@ -206,7 +267,7 @@ export function makeSeed(): Db {
       { id: 'i3', number: 'LC/26-27/CN-0007', bookingId: 'b8', customerId: 'c2', date: addDays(today, -3), amount: 400, gst: 72, paid: true, kind: 'Credit note' },
     ],
     staff: [
-      { id: 's1', name: 'Suresh Kumar', email: 'suresh@lakeside.example', role: 'Owner', locationIds: ['loc-1'], invited: false, active: true, phone: '+91 98480 00001' },
+      { id: 's1', name: 'Suresh Kumar', email: 'suresh@lakeside.example', role: 'Owner', locationIds: ['loc-1', 'loc-2'], invited: false, active: true, phone: '+91 98480 00001' },
       { id: 's2', name: 'Lakshmi P', email: 'lakshmi@lakeside.example', role: 'Front desk', locationIds: ['loc-1'], invited: false, active: true, phone: '+91 98480 00002' },
     ],
     companies: [
