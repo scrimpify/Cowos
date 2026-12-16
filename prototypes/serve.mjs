@@ -4,16 +4,13 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { home } from './demo-home.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const apps = { '/admin': join(root, 'tenant-admin', 'dist'), '/booking': join(root, 'booking-app', 'dist') };
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.woff2': 'font/woff2' };
 const port = Number(process.env.PORT ?? 5180);
 
-const home = `<!doctype html><meta charset=utf-8><title>Cowos prototypes</title><body style="font:16px system-ui;max-width:520px;margin:48px auto;padding:0 16px">
-<h1>Cowos prototypes</h1><p>Both apps share one mock database in this browser.</p>
-<p><a href="/admin/">Tenant Admin</a> (sign in as Suresh, see the demo accounts box)</p>
-<p><a href="/booking/">Booking app</a> (customer: 98480 11223, code 123456)</p></body>`;
 
 createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://x');

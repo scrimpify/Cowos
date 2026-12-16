@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "cd prototypes && npm ci",
+  "buildCommand": "cd prototypes && npm run build:site",
+  "outputDirectory": "prototypes/site",
+  "framework": null,
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- prototypes/ vercel.json"
+}
