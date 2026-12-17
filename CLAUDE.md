@@ -12,7 +12,7 @@ SSPL's product: a white-label website + booking app platform for independent cow
 - `docs/original-brief.md`: the product owner's original brief and later clarifications.
 - `docs/requirements/`: requirements pack v0.7 (start with `00-start-here.md`).
 - `docs/requirements/features/`: one document per feature area (F01 to F18), each holding its functional requirements, user stories and flows. 04, 05 and 06 keep only the shared rules and say where each item went.
-- `docs/requirements/changes/`: one document per requirements change (C1 to C36). A new requirement gets the next number (C37 onwards) as a new file from `template.md` there, listed in its README and in 00 §2.
+- `docs/requirements/changes/`: one document per requirements change (C1 to C37). A new requirement gets the next number (C38 onwards) as a new file from `template.md` there, listed in its README and in 00 §2.
 - `docs/adr/`: Architecture Decision Records, one per decision D1 onwards.
 
 ## Ground rules from the product owner

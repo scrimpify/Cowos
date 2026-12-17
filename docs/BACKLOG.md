@@ -22,10 +22,10 @@
 
 | Order | Story | Title | Approval | Status |
 |:-:|-------|-------|----------|--------|
-| 1 | US-1.1 | Sign up and start a trial | Approved | Not started |
-| 2 | US-1.2 | Choose my goal | Approved | Not started |
+| 1 | US-1.1 | Sign up and start a trial (reworded by C37) | Draft | Not started |
+| 2 | US-1.2 | Choose my goal (reworded by C37) | Draft | Not started |
 | 3 | US-1.3 | Enter business details with GSTIN | Approved | Not started |
-| 4 | US-1.4 | Resume onboarding later | Approved | Not started |
+| 4 | US-1.4 | Resume onboarding later (reworded by C37) | Draft | Not started |
 | 5 | US-1.6 | Invite my staff and give them a role | Draft | Not started |
 | 6 | US-1.7 | Set my location and try with sample inventory | Draft | Not started |
 | 7 | US-8.13 | See who changed what | Draft | Not started |
