@@ -2,9 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { PartitionGlyph } from '../Scene';
 import { Check, User, Image as ImageIcon, List, Map as MapIcon } from 'lucide-react';
-import { inr, longDay, publishedMaps, seatsOf, spanFor, takenLabels, unitPrice, useDb, type Cell, type SeatType } from '@cowos/proto-shared';
+import { inr, longDay, periodsOf, publishedMaps, seatsOf, spanFor, takenLabels, unitPrice, useDb, type Cell, type Product, type SeatType } from '@cowos/proto-shared';
 import { Bar, Banner, Header, Progress, Sheet, SupportLine, flowSteps, getDraft, patchDraft } from '../lib';
-import { draftQuote } from '../flow';
+import { draftQuote, sellsFor } from '../flow';
+
+const PER: Record<string, string> = { hour: 'the hour', halfDay: 'half day', day: 'the day', week: 'the week', month: 'the month' };
 
 const partitionOf = (t?: SeatType) => (!t || t.partition === 0 ? '' : t.partition === 1 ? 'l' : t.partition === 2 ? 'l t' : 'l t r');
 
@@ -18,6 +20,7 @@ export function Seats() {
   const [floorId, setFloorId] = useState('');
   const [typeId, setTypeId] = useState<string | undefined>(draft?.seatTypeId);
   const [picked, setPicked] = useState<string[]>(draft?.seats ?? []);
+  const [extras, setExtras] = useState<{ productId: string; unit: string }[]>(() => (draft?.extras ?? []).filter((e) => sellsFor(db.products.find((x) => x.id === e.productId), draft!.period)));
   const [list, setList] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [open, setOpen] = useState<{ label: string; cell: Cell; state: string; floor: string } | null>(null);
@@ -50,18 +53,32 @@ export function Seats() {
       return [...cur, label];
     });
   }
+  // cabins and rooms on the same map can be added to the desks, if they are sold for this length
+  function toggleExtra(unit: string, bp: Product | undefined) {
+    setWarn('');
+    if (!bp) return;
+    if (extras.some((e) => e.unit === unit)) return setExtras(extras.filter((e) => e.unit !== unit));
+    if (!sellsFor(bp, draft!.period)) {
+      const by = periodsOf(bp).filter((k) => k !== 'halfDay').map((k) => PER[k]);
+      return setWarn(`${unit} is booked by ${by.join(' or ')}, not by ${PER[draft!.period]}. Change the length to add it, or book it on its own from ${bp.name}.`);
+    }
+    setExtras([...extras, { productId: bp.id, unit }]);
+  }
+  const extraNeedsOk = extras.some((e) => db.products.find((x) => x.id === e.productId)?.mode === 'Request');
   const typeName = typeId ? db.seatTypes.find((t) => t.id === typeId)?.name : undefined;
   const pickedTypes = picked.map((l) => all.find((s) => s.cell.label === l)?.cell.seatTypeId);
-  const dq = draftQuote(db, { ...draft, seats: picked, anySeat: !picked.length, seatTypeId: typeId, qty: picked.length || qty });
+  const dq = draftQuote(db, { ...draft, seats: picked, anySeat: !picked.length, seatTypeId: typeId, qty: picked.length || qty, extras });
   const total = dq.q.total;
 
   let label = '', canGo = true;
-  if (picked.length) label = picked.length === 1 ? `Next with ${picked[0]}` : `Next with ${picked.length} seats`;
+  const plus = extras.length ? ` + ${extras.map((e) => e.unit).join(', ')}` : '';
+  if (picked.length) label = (picked.length === 1 ? `Next with ${picked[0]}` : `Next with ${picked.length} seats`) + plus;
+  else if (extras.length) { label = 'Pick at least one desk too'; canGo = false; }
   else if (required) { label = 'Pick a seat'; canGo = false; }
   else { const any = qty > 1 ? `${qty} free seats` : 'any free seat'; label = typeName ? `Skip, give me ${qty > 1 ? qty : 'any'} ${typeName.toLowerCase()}${qty > 1 ? 's' : ''}` : `Skip, give me ${any}`; }
 
   function go() {
-    patchDraft({ seats: picked, qty: picked.length || qty, anySeat: picked.length === 0, seatTypeId: picked.length ? undefined : typeId, lost: undefined });
+    patchDraft({ seats: picked, extras, qty: picked.length || qty, anySeat: picked.length === 0, seatTypeId: picked.length ? undefined : typeId, lost: undefined });
     nav('/checkout');
   }
 
@@ -96,7 +113,17 @@ export function Seats() {
     cells.forEach((c, i) => { if ((c.kind === 'room' || c.kind === 'cabin') && c.blockId) { const r = Math.floor(i / cols), k = i % cols; const b = seen.get(c.blockId); if (!b) seen.set(c.blockId, { r0: r, r1: r, c0: k, c1: k, cell: c }); else { b.r1 = Math.max(b.r1, r); b.c1 = Math.max(b.c1, k); b.c0 = Math.min(b.c0, k); } } });
     return [...seen.entries()].map(([name, b]) => {
       const t = takenLabels(db, b.cell.productId ?? '', draft.date, span!.start, span!.end, span!.endDate).has(name);
-      return <div key={name} className={`sblock ${t ? 'booked' : ''}`} style={{ gridRow: `${b.r0 + 1} / span ${b.r1 - b.r0 + 1}`, gridColumn: `${b.c0 + 1} / span ${b.c1 - b.c0 + 1}` }} aria-label={`${name}, ${b.cell.kind}, ${t ? 'booked' : 'free'}`}><span>{name}<br /><small>{b.cell.kind === 'room' ? 'Room' : 'Cabin'}{t ? ' · booked' : ''}</small></span></div>;
+      const bp = db.products.find((x) => x.id === b.cell.productId);
+      const sells = sellsFor(bp, draft.period);
+      const on = extras.some((e) => e.unit === name);
+      const kindName = b.cell.kind === 'room' ? 'Room' : 'Cabin';
+      return (
+        <button key={name} className={`sblock ${t ? 'booked' : ''} ${on ? 'picked' : ''} ${!sells && !t ? 'nosale' : ''}`} disabled={t} aria-pressed={on} onClick={() => toggleExtra(name, bp)}
+          style={{ gridRow: `${b.r0 + 1} / span ${b.r1 - b.r0 + 1}`, gridColumn: `${b.c0 + 1} / span ${b.c1 - b.c0 + 1}` }}
+          aria-label={`${name}, ${kindName.toLowerCase()}, ${t ? 'booked' : on ? 'added to your booking' : sells ? `free, ${inr(unitPrice(bp!, draft.period))}` : 'not sold for this length'}`}>
+          <span>{on && <Check size={14} style={{ display: 'block', margin: '0 auto 2px' }} />}{name}<br /><small>{t ? `${kindName} · booked` : on ? 'Added' : sells ? `${kindName} · ${inr(unitPrice(bp!, draft.period))}` : kindName}</small></span>
+        </button>
+      );
     });
   };
 
@@ -125,7 +152,8 @@ export function Seats() {
       <main className="page wide">
         <Progress steps={flowSteps(db, p.id)} at="Seat" />
         <div className="showline"><b>{db.locations.find((l) => l.id === p.locationId)?.name}</b><span>{longDay(draft.date)}{draft.period === 'week' || draft.period === 'month' ? ` · ${draft.period === 'week' ? '1 week' : '1 month'}` : draft.period === 'day' ? ' · full day' : ''}</span><span>{picked.length || qty} {(picked.length || qty) > 1 ? 'seats' : 'seat'}</span><Link to={`/find/${encodeURIComponent(p.type)}?date=${draft.date}&period=${draft.period}`}>Change</Link></div>
-        <p className="muted" style={{ margin: '0 0 14px' }}>Tap free seats to pick them; tap again to remove. You can pick several for your team.{required ? '' : ' Or skip and we give you any free one.'}</p>
+        <p className="muted" style={{ margin: '0 0 14px' }}>Tap free seats to pick them; tap again to remove. You can pick several for your team, and add a cabin or room on the map to the same booking.{required ? '' : ' Or skip and we give you any free desk.'}</p>
+        {extraNeedsOk && <Banner kind="info"><b>Cabins need {db.tenant.brand.name}'s OK.</b> This booking goes as a request; nothing is charged until it is approved.</Banner>}
         {lost && <Banner kind="bad"><b>{lost} was just taken.</b> Pick another seat; your date and time are kept.</Banner>}
         {warn && <Banner kind="warn" onClose={() => setWarn('')}>{warn}</Banner>}
         <div className="seatgrid">
@@ -140,7 +168,7 @@ export function Seats() {
           </div>
         )}
         <div className="row sg-ctl" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '0 0 8px' }}>
-          <span className="small muted">{picked.length ? <>{picked.length} picked: <b>{picked.join(', ')}</b> · <button className="linkbtn" onClick={() => setPicked([])}>Clear</button></> : 'Tap one or more seats'}</span>
+          <span className="small muted">{picked.length || extras.length ? <>{picked.length + extras.length} picked: <b>{[...picked, ...extras.map((e) => e.unit)].join(', ')}</b> · <button className="linkbtn" onClick={() => { setPicked([]); setExtras([]); }}>Clear</button></> : 'Tap one or more seats'}</span>
           <span style={{ display: 'flex', gap: 6 }}>{!list && <><button className="btn sm" aria-label="Zoom out" onClick={() => setZoom(Math.max(1, zoom - 0.4))}>−</button><button className="btn sm" aria-label="Zoom in" onClick={() => setZoom(Math.min(2.2, zoom + 0.4))}>+</button></>}<button className="btn sm" onClick={() => setList(!list)}>{list ? <><MapIcon size={14} /> Map</> : <><List size={14} /> List</>}</button></span>
         </div>
 

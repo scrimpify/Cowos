@@ -26,6 +26,7 @@ export interface Draft {
   start?: string;
   unit?: string; // a chosen room; blank = any free room
   units?: string[]; // several chosen rooms or cabins, booked together
+  extras?: { productId: string; unit: string }[]; // cabins or rooms picked on a desk map, booked with the desks
   qty: number;
   seats: string[];
   seatTypeId?: string;

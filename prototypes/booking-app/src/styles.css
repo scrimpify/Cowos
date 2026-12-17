@@ -546,3 +546,10 @@ input:disabled { opacity:.6; } .err { color:var(--bad); font-size:.875rem; margi
 .sheetx { position:absolute; top:12px; right:12px; width:36px; height:36px; border-radius:50%; border:0; background:var(--soft); color:var(--text); display:grid; place-items:center; cursor:pointer; }
 .sheetx:hover { background:var(--tint); }
 body { font-family:var(--font-body); }
+
+/* Cabins and rooms on a desk map can be added to the booking */
+button.sblock { color:var(--text); cursor:pointer; line-height:1.25; }
+button.sblock:hover:not(:disabled):not(.picked) { border-color:var(--primary); background:var(--tint); }
+.sblock.picked { background:var(--primary); border-color:var(--primary); color:var(--on-primary); }
+.sblock.nosale { border-style:dashed; color:var(--muted); }
+.sblock:disabled { cursor:default; }
