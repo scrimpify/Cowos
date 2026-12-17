@@ -7,7 +7,7 @@ import { Empty, Page, Tabs, Tag, useToast } from '../ui';
 import { NewBooking } from './NewBooking';
 import { CalendarView } from './Calendar';
 import { CheckInDialog, codeOf, validate } from './Today';
-import { CancelDialog, NoShowDialog, RecordPaymentDialog, RescheduleDialog, noShowDue, paidFor } from './booking-actions';
+import { CancelDialog, NoShowDialog, RecordPaymentDialog, RescheduleDialog, noShowDue, owedOf, paidFor } from './booking-actions';
 
 /** "16 Dec, 6:20 pm" for a stored event time. */
 const when = (at: string) => new Date(at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -134,7 +134,7 @@ function List() {
                 <span className="money" style={{ minWidth: 76, textAlign: 'right' }}>{inr(b.amount + b.gst)}</span>
                 <span style={{ minWidth: 104, display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
                   {b.status === 'Confirmed' && b.date === today && validate(db, b).ok && <button className="btn sm primary" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setAsk(b); }}>Check in</button>}
-                  {noShowDue(b) && <button className="btn sm" title="Nobody checked in" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setNoShow(b); }}>No-show</button>}
+        {noShowDue(b) && <button className="btn sm" title="Nobody checked in" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setNoShow(b); }}>No-show</button>}
                   {b.status !== 'Confirmed' && <Tag kind={kind(b.status)}>{b.status}</Tag>}
                 </span>
               </Link>
@@ -169,6 +169,7 @@ function Detail() {
         {b.status === 'Pending' && <><button className="btn primary" onClick={() => { setStatus(b.id, 'Awaiting payment', 'Request approved. Payment link sent'); toast('Approved. The customer is asked to pay.'); }}>Approve</button><button className="btn" onClick={() => { setStatus(b.id, 'Cancelled', 'Request declined'); toast('Request declined'); }}>Decline</button></>}
         {b.status === 'Confirmed' && <button className="btn primary" title={v.ok ? undefined : v.reason} onClick={() => setAsk(true)}>Check in</button>}
         {b.status === 'Awaiting payment' && <><button className="btn primary" onClick={() => setAct('pay')}>Record payment</button><button className="btn" onClick={() => { update((d) => { d.bookings.find((y) => y.id === b.id)!.events.push({ at: new Date().toISOString().slice(0, 16), text: 'Payment link sent again on WhatsApp' }); }); toast(`Payment link sent to ${c.name} again`); }}>Resend payment link</button></>}
+        {b.owed && b.status === 'Confirmed' && <button className="btn primary" onClick={() => setAct('pay')}>Record {inr(owedOf(b))} difference</button>}
         {noShowDue(b) && <button className="btn" onClick={() => setAct('noshow')}>Mark no-show</button>}
         {(b.status === 'Confirmed' || b.status === 'Pending' || b.status === 'Awaiting payment') && <button className="btn" onClick={() => setAct('move')}>Move or change seat</button>}
         {(b.status === 'Confirmed' || b.status === 'Awaiting payment') && <button className="btn danger" onClick={() => setAct('cancel')}>Cancel</button>}
@@ -185,7 +186,7 @@ function Detail() {
             <tr><td className="muted">Status</td><td><Tag kind={kind(b.status)}>{b.status}</Tag></td></tr>
             <tr><td className="muted">Booked through</td><td>{b.source}</td></tr>
             <tr><td className="muted">Check-in code</td><td className="mono">{codeOf(b)}</td></tr>
-            <tr><td className="muted">{paidFor(db, b).paid ? 'Paid' : 'Price'}</td><td><b className="money">{inr(b.amount + b.gst)}</b> <span className="small muted">({inr(b.amount)} + {inr(b.gst)} GST){b.payMethod ? ` · ${b.payMethod}` : ''}{!paidFor(db, b).paid && b.status !== 'Cancelled' ? ' · not paid yet' : ''}</span>{paidFor(db, b).refunded > 0 && <div className="small">Refunded {inr(paidFor(db, b).refunded)}</div>}</td></tr>
+            <tr><td className="muted">{paidFor(db, b).paid && !b.owed ? 'Paid' : 'Price'}</td><td><b className="money">{inr(b.amount + b.gst)}</b> <span className="small muted">({inr(b.amount)} + {inr(b.gst)} GST){b.payMethod ? ` · ${b.payMethod}` : ''}{!paidFor(db, b).paid && b.status !== 'Cancelled' ? ' · not paid yet' : ''}</span>{b.owed && b.status !== 'Cancelled' && <div className="small"><b>{inr(owedOf(b))}</b> still to pay by the link sent after a move</div>}{paidFor(db, b).refunded > 0 && <div className="small">Refunded {inr(paidFor(db, b).refunded)}</div>}</td></tr>
           </tbody></table>
         </div>
         <div className="panel">
