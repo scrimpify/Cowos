@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, ChevronRight, XCircle, QrCode, Hash, UserPlus } from 'lucide-react';
-import { audit, inr, todayIso, uid, update, useDb, type Booking, type Customer, type Db } from '@cowos/proto-shared';
+import { audit, checkInGuest, inr, todayIso, uid, update, useDb, type Booking, type Customer, type Db } from '@cowos/proto-shared';
 import { useAuth } from '../auth';
 import { Dialog, Empty, Field, Tag, useToast } from '../ui';
 import { bookingsAt, productsAt, useLoc } from '../loc';
@@ -121,7 +121,8 @@ export function FrontDesk() {
     if (v.ok && b) checkIn(b.id, how);
     setResult({ ...v, b });
   }
-  const rows = show === 'All today' ? todays : todays.filter((b) => b.status === 'Confirmed' || b.status === 'Pending' || b.status === 'Awaiting payment');
+  // a booking whose guests haven't all arrived is still to come, even when the booker has checked in (C40)
+  const rows = show === 'All today' ? todays : todays.filter((b) => b.status === 'Confirmed' || b.status === 'Pending' || b.status === 'Awaiting payment' || (b.status === 'Checked in' && b.guests?.some((g) => !g.arrivedAt)));
 
   return (
     <>
@@ -141,11 +142,12 @@ export function FrontDesk() {
           const c = db.customers.find((x) => x.id === b.customerId)!;
           const p = db.products.find((x) => x.id === b.productId)!;
           return (
-            <div className="lrow" key={b.id}>
+            <Fragment key={b.id}>
+            <div className="lrow">
               <span className="timechip">{b.start === '00:00' ? 'All day' : b.start}</span>
               <div className="grow">
-                <div className="t">{c.name}</div>
-                <div className="s">{p.name}{b.seatLabel ? ` · ${b.seatLabel}` : ''}{b.start !== '00:00' ? ` · until ${b.end}` : ''}</div>
+                <div className="t">{c.name}{b.packPurchaseId && <span className="muted" style={{ fontWeight: 400 }}> · day pass from a pack</span>}</div>
+                <div className="s">{p.name}{b.seatLabel ? ` · ${b.seatLabel}` : ''}{b.start !== '00:00' ? ` · until ${b.end}` : ''}{b.guests?.length ? ` · ${b.guests.length} guest${b.guests.length > 1 ? 's' : ''}` : ''}</div>
               </div>
               <span className="rowend">
                 <Tag kind={b.status === 'Checked in' ? 'ok' : b.status === 'Pending' ? 'warn' : 'info'}>{b.status}</Tag>
@@ -153,6 +155,21 @@ export function FrontDesk() {
                 <Link className="iconbtn sm" aria-label="Open booking" title="Open booking" to={`/bookings/${b.id}`}><ChevronRight size={16} /></Link>
               </span>
             </div>
+            {/* C40: meeting-room guests, each checked in on their own; the booker is told on WhatsApp */}
+            {(b.guests ?? []).filter((g) => show === 'All today' || !g.arrivedAt).map((g) => (
+              <div className="lrow" key={g.id} style={{ paddingLeft: 40 }}>
+                <span className="timechip" style={{ visibility: 'hidden' }}>{b.start}</span>
+                <div className="grow">
+                  <div className="t">{g.name} <span className="muted" style={{ fontWeight: 400 }}>· guest of {c.name.split(' ')[0]}</span></div>
+                  <div className="s">{b.seatLabel} · {g.phone}</div>
+                </div>
+                <span className="rowend">
+                  <Tag kind={g.arrivedAt ? 'ok' : 'info'}>{g.arrivedAt ? `Arrived ${g.arrivedAt}` : 'Expected'}</Tag>
+                  <span className="rowact">{!g.arrivedAt && (b.status === 'Confirmed' || b.status === 'Checked in') && <button className="btn sm" onClick={() => { checkInGuest(b.id, g.id, 'front desk'); toast(`${g.name} checked in. ${c.name.split(' ')[0]} was told on WhatsApp.`); }}>Check in</button>}</span>
+                </span>
+              </div>
+            ))}
+            </Fragment>
           );
         })}
       </div>

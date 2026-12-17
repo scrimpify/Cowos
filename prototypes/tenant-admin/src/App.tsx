@@ -7,7 +7,7 @@ import { Sidebar, Topbar, type NavSection as Section } from './Topbar';
 import { Home } from './pages/Home';
 import { Reports } from './pages/Reports';
 import { Policies } from './pages/Policies';
-import { Billing } from './pages/Billing';
+import { AccountBanner, Billing } from './pages/Billing';
 import { Invite, SignIn } from './pages/SignIn';
 import { SignUp } from './pages/SignUp';
 import { useAuth } from './auth';
@@ -17,6 +17,7 @@ import { Products } from './pages/Products';
 import { Floors } from './pages/Floors';
 import { Amenities } from './pages/Amenities';
 import { Promos } from './pages/Promos';
+import { Packs } from './pages/Packs';
 import { Customers } from './pages/Customers';
 import { Enquiries } from './pages/Enquiries';
 import { Payments } from './pages/Payments';
@@ -34,7 +35,7 @@ function sections(pending: number, newEnq: number): Section[] {
     { label: 'Bookings', to: '/bookings', icon: <CalendarDays size={19} strokeWidth={1.8} />, badge: pending },
     { label: 'Customers', to: '/customers', icon: <Users size={19} strokeWidth={1.8} /> },
     { label: 'Enquiries', to: '/enquiries', icon: <Inbox size={19} strokeWidth={1.8} />, badge: newEnq },
-    { label: 'Workspaces', to: '/products', icon: <Armchair size={19} strokeWidth={1.8} />, sub: [['Workspaces and prices', '/products'], ['Seat maps', '/seat-maps'], ['Floors and desk types', '/floors'], ['Facilities', '/amenities'], ['Cancellation rules', '/policies']] },
+    { label: 'Workspaces', to: '/products', icon: <Armchair size={19} strokeWidth={1.8} />, sub: [['Workspaces and prices', '/products'], ['Seat maps', '/seat-maps'], ['Floors and desk types', '/floors'], ['Facilities', '/amenities'], ['Cancellation rules', '/policies'], ['Day-pass packs', '/packs']] },
     { label: 'Website', to: '/site', icon: <Palette size={19} strokeWidth={1.8} />, sub: [['Edit website', '/site'], ['Discount codes', '/promos']] },
     { label: 'Payments', to: '/payments', icon: <Wallet size={19} strokeWidth={1.8} />, sub: [['Customer payments', '/payments'], ['Reports', '/reports'], ['Your Cowos plan', '/billing']] },
     { label: 'Settings', to: '/settings', icon: <Settings size={19} strokeWidth={1.8} />, sub: [['Business and branch', '/settings'], ['Team', '/team']] },
@@ -81,6 +82,7 @@ function Routed() {
         <Route path="/floors" element={<Floors />} />
         <Route path="/amenities" element={<Amenities />} />
         <Route path="/promos" element={<Promos />} />
+        <Route path="/packs" element={<Packs />} />
         <Route path="/site" element={<Site />} />
         <Route path="/payments" element={<Payments />} />
         <Route path="/payments/kyc" element={<RazorpayKyc />} />
@@ -128,6 +130,7 @@ export function App() {
                 {cur.sub.map(([label, to]) => <NavLink key={to} to={to} end={to !== '/payments'} className={({ isActive }) => (isActive ? 'active' : '')}>{label}</NavLink>)}
               </nav>
             )}
+            {!studio && <AccountBanner />}
             <Routed />
           </main>
         </div>

@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { AlertTriangle, Download, Search } from 'lucide-react';
+import { Download, Search } from 'lucide-react';
 import { inr, niceDate, todayIso, uid, update, useDb, type Invoice } from '@cowos/proto-shared';
 import { Dialog, Empty, Page, Tabs, Tag, useToast } from '../ui';
+import { RazorpayAccount } from './RazorpayAccount';
 
-/** Customer payments (F09): money in, refunds out, and the one setup step that matters (Razorpay KYC) shown only until it is done. */
+/** Customer payments (F09): money in, refunds out, and the tenant's own Razorpay account they are paid into, and the ways customers can pay (C41). */
 export function Payments() {
   const db = useDb();
   const toast = useToast();
@@ -29,14 +29,8 @@ export function Payments() {
   }
 
   return (
-    <Page title="Customer payments" help={['Money your customers paid you online. Each payment has a GST invoice, sent to the customer.', 'When you refund someone, Cowos makes the credit note for you.', 'Cowos takes 0% commission. Razorpay sends the money to your bank.']} sub="What customers paid you. Cowos takes 0% commission." feat="F09 payments, invoices and credit notes">
-      {rp.kyc !== 'Verified' && (
-        <div className="alert warn" style={{ alignItems: 'center' }}>
-          <AlertTriangle size={18} />
-          <span style={{ flex: 1 }}><b>Finish the Razorpay check to get paid.</b> Until then payments are in test mode and no money reaches your bank. It takes about 10 minutes.</span>
-          <Link className="btn sm primary" to="/payments/kyc">{rp.kyc === 'Pending' ? 'Start the check' : 'See the check'}</Link>
-        </div>
-      )}
+    <Page title="Customer payments" help={['Money your customers paid you online. Each payment has a GST invoice, sent to the customer.', 'When you refund someone, Cowos makes the credit note for you.', 'Connect your own Razorpay account: sign in to it, paste its API keys, or create one here. Customers pay into it and Razorpay sends the money to your bank. Cowos takes 0% commission.']} sub="What customers paid you. Cowos takes 0% commission." feat="F09 payments, invoices and credit notes">
+      <RazorpayAccount />
       <div className="statrow">
         <div className="stat"><div className="v money">{inr(received)}</div><div className="k">received, incl. GST</div></div>
         <div className="stat"><div className="v money">{inr(back)}</div><div className="k">refunded</div></div>
@@ -60,7 +54,7 @@ export function Payments() {
           </div>
         ))}
       </div>
-      <p className="hint">Business details on invoices: GSTIN <span className="mono">{db.tenant.gstin.value}</span> ({db.tenant.gstin.status.toLowerCase()}) · Razorpay {rp.kyc === 'Verified' ? 'verified' : `check ${rp.kyc.toLowerCase()}`}, {rp.mode.toLowerCase()} mode. <Link to="/payments/kyc">Razorpay details</Link></p>
+      <p className="hint">Business details on invoices: GSTIN <span className="mono">{db.tenant.gstin.value}</span> ({db.tenant.gstin.status.toLowerCase()}) · Razorpay {rp.connectedVia || rp.kyc === 'Verified' ? 'connected' : 'not connected'}, {rp.mode.toLowerCase()} mode.</p>
 
       {refund && (
         <Dialog title={`Refund ${name(refund)}?`} onClose={() => setRefund(null)}>

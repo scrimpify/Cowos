@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, Check, ChevronDown, Clock, FileText, Home, MapPin, MessageCircle, Palette, Phone, User, X } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Check, ChevronDown, Clock, FileText, Home, Wallet, MapPin, MessageCircle, Palette, Phone, User, X } from 'lucide-react';
 import { Scene } from './Scene';
 import { FONT_PAIRS, PALETTES, rolesFor, seatsOf, todayIso, useDb, type Brand, type Customer, type Db, type Period } from '@cowos/proto-shared';
 
@@ -185,7 +185,8 @@ export function Header({ title, back = true, to }: { title?: string; back?: bool
   const me = useCustomer();
   const db = useDb();
   const branch = useBranch();
-  const tabs = [['/spaces', 'Book a space'], ['/bookings', 'My bookings'], ['/invoices', 'Invoices'], ['/profile', 'Profile']] as const;
+  // C41: four places; Payments holds what is due, refunds, payment history with invoices, and day-pass packs
+  const tabs = [['/spaces', 'Book a space'], ['/bookings', 'My bookings'], ['/payments', 'Payments'], ['/profile', 'Profile']] as const;
   return (
     <header className="topbar">
       <div className="topin">
@@ -230,14 +231,17 @@ export function Bar({ children, note }: { children: ReactNode; note?: ReactNode 
   );
 }
 
-export function Tabbar({ active }: { active: 'book' | 'bookings' | 'invoices' | 'profile' }) {
+export function Tabbar({ active }: { active: 'book' | 'bookings' | 'payments' | 'profile' }) {
   const me = useCustomer();
+  const db = useDb();
   if (!me) return null;
-  const items = [['book', '/spaces', Home, 'Home'], ['bookings', '/bookings', CalendarDays, 'Bookings'], ['invoices', '/invoices', FileText, 'Invoices'], ['profile', '/profile', User, 'Profile']] as const;
+  // C41: a dot on Payments when something is waiting to be paid
+  const due = db.bookings.filter((b) => b.customerId === me.id && b.status === 'Awaiting payment' && (b.holdUntil == null || b.holdUntil > Date.now())).length;
+  const items = [['book', '/spaces', Home, 'Home'], ['bookings', '/bookings', CalendarDays, 'Bookings'], ['payments', '/payments', Wallet, 'Payments'], ['profile', '/profile', User, 'Profile']] as const;
   return (
     <nav className="tabbar" aria-label="Main">
       {items.map(([k, to, Ic, label]) => (
-        <Link key={k} to={to} className={active === k ? 'on' : ''} aria-current={active === k ? 'page' : undefined}><span className="ti"><Ic size={21} /></span><span>{label}</span></Link>
+        <Link key={k} to={to} className={active === k ? 'on' : ''} aria-current={active === k ? 'page' : undefined}><span className="ti" style={{ position: 'relative' }}><Ic size={21} />{k === 'payments' && due > 0 && <i aria-label={`${due} to pay`} style={{ position: 'absolute', top: -2, right: -4, width: 9, height: 9, borderRadius: 9, background: 'var(--bad, #c0392b)' }} />}</span><span>{label}</span></Link>
       ))}
     </nav>
   );

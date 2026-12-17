@@ -1,9 +1,8 @@
 // The mock "API" the booking app calls: quote, hold, pay, cancel. Everything writes to the shared mock database,
 // so a booking made here shows up in the Tenant Admin Today view and bookings calendar.
 import {
-  checkInCode, checkPromo, nextInvoiceNumber, periodOfBooking, quote, refundPct, seatsOf, spanFor, takenLabels, todayIso, uid, unitsOf, update, unitPrice, getDb,
-  type Booking, type Company, type Customer, type Db, type Product, type Quote,
-} from '@cowos/proto-shared';
+  checkInCode, checkPromo, nextInvoiceNumber, returnPass, periodOfBooking, policyIdFor, quote, refundPct, seatsOf, spanFor, takenLabels, todayIso, uid, unitsOf, update, unitPrice, getDb,
+  type Booking, type Company, type Customer, type Db, type Period, type Product, type Quote, addDays } from '@cowos/proto-shared';
 import type { Draft } from './lib';
 
 export const HOLD_MS = 10 * 60 * 1000;
@@ -188,6 +187,8 @@ export function cancelBooking(id: string) {
     const { back, pct } = refundFor(d, b);
     b.status = 'Cancelled';
     b.events.push({ at: nowIso(), text: `Cancelled by customer. Refund ${pct}%` });
+    // C40: a booking paid with a day pass gets the pass back instead of money
+    if (b.packPurchaseId) { returnPass(d, b, pct === 100); return; }
     if (back > 0) {
       const share = back / (b.amount + b.gst);
       d.invoices.push({ id: uid('i'), number: nextInvoiceNumber(d, true), bookingId: b.id, customerId: b.customerId, date: todayIso(), amount: Math.round(b.amount * share), gst: Math.round(b.gst * share), paid: true, kind: 'Credit note' });
@@ -202,7 +203,7 @@ export function rescheduleBooking(id: string, date: string, start: string, end: 
     const was = `${b.date} ${b.start}`;
     const span = periodOfBooking(b) === 'month' ? 29 : 0;
     b.date = date; b.start = start; b.end = end;
-    if (span) b.endDate = new Date(new Date(date + 'T00:00:00').getTime() + span * 86400000 + 5.5 * 3600000).toISOString().slice(0, 10);
+    if (span) b.endDate = addDays(date, span);
     if (seat) b.seatLabel = seat;
     b.events.push({ at: nowIso(), text: `Rescheduled by customer from ${was} to ${date} ${start}. New check-in code and pass` });
   });
@@ -213,3 +214,18 @@ export function checkInNow(id: string, how: string) {
 }
 
 export { checkInCode };
+
+/**
+ * C39: the last moment a booking can be cancelled for a full refund, as a date and time the customer can act on
+ * ("Free cancellation until Thu 18 Dec, 9:00 am"), the way WeWork and myHQ state it. Undefined when the policy
+ * never gives a full refund; `passed` when that moment has gone.
+ */
+export function freeCancelUntil(db: Db, productId: string, period: Period, date: string, start: string, now = new Date()): { text: string; passed: boolean } | undefined {
+  const p = db.products.find((x) => x.id === productId);
+  const pol = db.policies.find((x) => x.id === policyIdFor(p, period));
+  const full = pol?.tiers.filter((t) => t.refundPct === 100).sort((a, b) => a.hoursBefore - b.hoursBefore)[0];
+  if (!full) return undefined;
+  const at = new Date(new Date(`${date}T${start === '00:00' ? '09:00' : start}:00`).getTime() - full.hoursBefore * 3600000);
+  const text = `${at.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}, ${at.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}`;
+  return { text, passed: at.getTime() <= now.getTime() };
+}

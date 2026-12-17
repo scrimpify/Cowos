@@ -17,6 +17,8 @@ import { DoorCheckin } from './pages/DoorCheckin';
 import { AuthScreen } from './pages/AuthScreen';
 import { useCustomer } from './lib';
 import { Find } from './pages/Find';
+import { Packs } from './pages/Packs';
+import { Payments } from './pages/Payments';
 
 export function App() {
   const { pathname } = useLocation();
@@ -48,8 +50,10 @@ export function App() {
           <Route path="/pass/:ref" element={<PassPage />} />
           <Route path="/bookings" element={<BookingsList />} />
           <Route path="/bookings/:id" element={<BookingDetail />} />
+          <Route path="/payments" element={<Payments />} />
           <Route path="/invoices" element={<Invoices />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/packs" element={<Packs />} />
           <Route path="/signin" element={<AuthScreen mode="signin" />} />
           <Route path="/signup" element={<AuthScreen mode="signup" />} />
           <Route path="/tour" element={<Tour />} />

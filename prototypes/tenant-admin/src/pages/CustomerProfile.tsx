@@ -90,7 +90,7 @@ function Profile() {
               {list.map((b) => (
                 <Link key={b.id} to={`/bookings/${b.id}`} className="lrow click" style={{ color: 'inherit', textDecoration: 'none' }}>
                   <div className="grow"><div className="t">{prod(b.productId)}{b.seatLabel ? ` · ${b.seatLabel}` : ''}</div><div className="s">{niceDate(b.date)}{b.endDate ? ` to ${niceDate(b.endDate)}` : b.start === '00:00' ? ' · all day' : ` · ${b.start}–${b.end}`}</div></div>
-                  <span className="money">{inr(b.amount + b.gst)}</span>{b.status !== 'Confirmed' && <Tag kind={kind(b.status)}>{b.status}</Tag>}
+                  <span className="money">{b.packPurchaseId ? 'Day pass' : inr(b.amount + b.gst)}</span>{b.status !== 'Confirmed' && <Tag kind={kind(b.status)}>{b.status}</Tag>}
                 </Link>
               ))}
             </div>

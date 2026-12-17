@@ -3,8 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Clock, Info, MapPin, Users } from 'lucide-react';
 import {
   addDays, closedReason, inr, periodsOf, seatsOf, spanFor, startTimes, takenLabels, todayIso, unitsOf, unitPrice, useDb,
-  type Period, type Product, type ProductType,
-} from '@cowos/proto-shared';
+  type Period, type Product, type ProductType, isoDate } from '@cowos/proto-shared';
 import { Header, Progress, SupportLine, flowSteps, getNow, newDraft, setDraft, useBranch } from '../lib';
 import { ICONS, typeIcon } from './Home';
 
@@ -65,7 +64,7 @@ export function Find() {
         <div className="findin">
           <div className="dstrip" role="group" aria-label="Date">
             {days.map((d) => {
-              const dt = new Date(d + 'T00:00:00');
+              const dt = isoDate(d);
               return (
                 <button key={d} className="dchip" aria-pressed={d === date} onClick={() => setDate(d)}>
                   <small>{dt.toLocaleDateString('en-IN', { weekday: 'short' }).toUpperCase()}</small>

@@ -25,8 +25,8 @@ export function ProductPage() {
   const p = db.products.find((x) => x.id === id && x.visibility !== 'Hidden');
   const [slide, setSlide] = useState(0);
   const strip = useRef<HTMLDivElement>(null);
-  const go2 = (d: number) => { const el = strip.current; if (el) el.scrollTo({ left: Math.max(0, Math.min(2, Math.round(el.scrollLeft / el.clientWidth) + d)) * el.clientWidth, behavior: 'smooth' }); };
   const [addOns, setAddOns] = useState<string[]>([]);
+  const go2 = (d: number) => { const el = strip.current; if (el) el.scrollTo({ left: Math.max(0, Math.min(2, Math.round(el.scrollLeft / el.clientWidth) + d)) * el.clientWidth, behavior: 'smooth' }); };
   if (!p) return <Navigate to="/" replace />;
   const Ic = typeIcon(p.type);
   const periods = periodsOf(p);

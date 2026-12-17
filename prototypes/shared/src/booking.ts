@@ -1,7 +1,7 @@
 // Booking rules shared by the customer booking app prototype (F06) and anything else that
 // needs to ask "is it free?" or "what does it cost?". Mock rules, not the real API.
 import type { Booking, Cell, Db, Product, PromoCode, SeatMap } from './types';
-import { addDays, todayIso } from './format';
+import { addDays, isoDate, todayIso } from './format';
 
 export type Period = 'hour' | 'halfDay' | 'day' | 'week' | 'month';
 export const PERIOD_LABEL: Record<Period, string> = { hour: 'hour', halfDay: 'half day', day: 'day', week: 'week', month: 'month' };
@@ -96,13 +96,13 @@ export function spanFor(period: Period, date: string, start?: string, hours?: nu
 }
 
 export function dayName(iso: string): string {
-  return new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short' });
+  return isoDate(iso).toLocaleDateString('en-IN', { weekday: 'short' });
 }
 export function longDay(iso: string): string {
-  return new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+  return isoDate(iso).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 }
 export function shortDate(iso: string): string {
-  return new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  return isoDate(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 }
 
 /** Why a branch is closed on a date: its holidays, Sundays, and Saturdays for a branch open Mon–Fri. Without a branch, the first one. */
@@ -110,7 +110,7 @@ export function closedReason(db: Db, date: string, locationId?: string): string 
   const loc = db.locations.find((l) => l.id === locationId) ?? db.locations[0];
   const h = loc.holidays.find((x) => x.date === date);
   if (h) return `Closed for ${h.name}`;
-  const wd = new Date(date + 'T00:00:00').getDay();
+  const wd = isoDate(date).getDay();
   if (wd === 0) return 'Closed on Sundays';
   if (wd === 6 && /^Mon.Fri/.test(loc.hours)) return 'Closed on Saturdays';
   return undefined;
@@ -254,7 +254,7 @@ export function checkInOpensAt(db: Db, b: Booking): string {
 /** The booking's end as a Date, for "ends in 2 days". */
 export function endsOn(b: Booking): string { return b.endDate ?? b.date; }
 export function daysLeft(b: Booking): number {
-  const a = new Date(todayIso() + 'T00:00:00').getTime(), e = new Date(endsOn(b) + 'T00:00:00').getTime();
+  const a = isoDate(todayIso()).getTime(), e = isoDate(endsOn(b)).getTime();
   return Math.round((e - a) / 86400000);
 }
 

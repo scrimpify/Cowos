@@ -57,7 +57,7 @@ export function RazorpayKyc() {
                   <li><Clock size={16} color="var(--warning)" />Razorpay verifies PAN, GSTIN and bank account (penny drop)</li>
                   <li style={{ color: 'var(--muted)' }}><Lock size={16} color="var(--faint)" />Live payments switch on</li>
                 </ol>
-                <button className="btn dark" onClick={() => { update((d) => { d.tenant.razorpay = { ...d.tenant.razorpay, kyc: 'Verified', mode: 'Live' }; }); toast('Prototype: Razorpay approval simulated. Live payments on.'); }}>Simulate approval</button>
+                <button className="btn dark" onClick={() => { update((d) => { d.tenant.razorpay = { ...d.tenant.razorpay, kyc: 'Verified', mode: 'Live', connectedVia: 'KYC', accountName: d.tenant.profile.legalName, accountId: 'acc_' + Math.random().toString(36).slice(2, 16) }; }); toast('Prototype: Razorpay approval simulated. Live payments on.'); }}>Simulate approval</button>
               </>
             ) : (
               <>

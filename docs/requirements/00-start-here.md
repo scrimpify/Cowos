@@ -88,6 +88,10 @@ Each change now has its own document in [changes/](changes/README.md), one file 
 | [C35](changes/C35-check-in-always-needs-the-code-or-qr.md) | Check-in always needs the code or the QR | added 2026-12-17, v0.7 |
 | [C36](changes/C36-the-booking-app-as-redesigned-in-the-prototype.md) | The booking app as redesigned in the prototype | added 2026-12-17, v0.7 |
 | [C37](changes/C37-shorter-owner-sign-up-and-a-4-step-setup-wizard.md) | Shorter owner sign-up and a 4-step setup wizard | added 2026-12-17, v0.7 |
+| [C38](changes/C38-a-shorter-booking-path-like-cinema-apps.md) | A shorter booking path, like cinema and coworking apps [withdrawn 2026-12-17] | added 2026-12-17, v0.7 |
+| [C39](changes/C39-ideas-from-wework-and-myhq.md) | Ideas from WeWork and myHQ: deadlines, refunds and arrival [proposed, OQ76] | added 2026-12-17, v0.7 |
+| [C40](changes/C40-day-pass-packs-and-meeting-room-guests.md) | Day-pass packs and meeting-room guests [proposed, OQ77] | added 2026-12-17, v0.7 |
+| [C41](changes/C41-a-payments-tab-and-the-tenants-own-razorpay-account.md) | A Payments tab, and the tenant's own Razorpay account [proposed, OQ78] | added 2026-12-17, v0.7 |
 
 ---
 

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Check } from 'lucide-react';
-import { addDays, closedReason, dayName, inr, longDay, todayIso, uid, update, useDb, validIndianPhone, periodsOf, quote, unitPrice, unitsOf } from '@cowos/proto-shared';
+import { addDays, closedReason, dayName, inr, longDay, todayIso, uid, update, useDb, validIndianPhone, periodsOf, quote, unitPrice, unitsOf, isoDate } from '@cowos/proto-shared';
 import { Bar, Banner, Header, SupportLine, useBrand, useCustomer, useBranch } from '../lib';
 import { RoomPicker } from './RoomPicker';
 import { fromPrice } from './Home';
@@ -23,7 +23,7 @@ export function Tour() {
     for (let i = 1; i < 14 && out.length < 6; i++) {
       const d = addDays(todayIso(), i);
       if (closedReason(db, d)) continue;
-      const times = new Date(d + 'T00:00:00').getDay() === 6 ? ['11:00', '12:00', '16:00'] : ['10:30', '15:00', '11:00'];
+      const times = isoDate(d).getDay() === 6 ? ['11:00', '12:00', '16:00'] : ['10:30', '15:00', '11:00'];
       times.slice(0, out.length < 3 ? 2 : 1).forEach((t) => out.length < 6 && out.push({ key: `${d} ${t}`, label: `${dayName(d)} ${t}` }));
     }
     return out;

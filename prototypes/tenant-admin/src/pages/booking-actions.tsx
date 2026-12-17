@@ -4,8 +4,7 @@
 import { useMemo, useState } from 'react';
 import {
   audit, hoursBefore, inr, nextInvoiceNumber, niceDate, periodOfBooking, refundPct, startTimes, takenLabels, todayIso, uid, unitPrice, unitsOf, update, useDb,
-  type Booking, type Db, type Product,
-} from '@cowos/proto-shared';
+  type Booking, type Db, type Product, isoDate } from '@cowos/proto-shared';
 import { Dialog, Field } from '../ui';
 import { useAuth } from '../auth';
 
@@ -221,8 +220,8 @@ export function NoShowDialog({ b, onClose, onDone }: { b: Booking; onClose: () =
 
 /* ---------------- Reschedule (FR-TA-095) ---------------- */
 
-const addDaysIso = (iso: string, n: number) => { const t = new Date(iso + 'T00:00:00'); t.setDate(t.getDate() + n); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
-const daysBetween = (a: string, b2: string) => Math.round((new Date(b2 + 'T00:00:00').getTime() - new Date(a + 'T00:00:00').getTime()) / 86400000);
+const addDaysIso = (iso: string, n: number) => { const t = isoDate(iso); t.setDate(t.getDate() + n); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+const daysBetween = (a: string, b2: string) => Math.round((isoDate(b2).getTime() - isoDate(a).getTime()) / 86400000);
 
 /** Free places of the same workspace for the new date and time: desks for desk products, rooms or cabins otherwise. */
 function freePlaces(db: Db, p: Product, b: Booking, date: string, start: string, end: string, endDate?: string): string[] {

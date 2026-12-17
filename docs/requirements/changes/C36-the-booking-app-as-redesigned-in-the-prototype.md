@@ -76,7 +76,7 @@
   - The link back to the website stays (FR-BA-045).
 - **Smaller additions:**
   - The pass has a Share button that copies its link.
-  - Invoices filter by All, Invoices and Credit notes.
+  - Invoices and credit notes are one list, newest first, with no filter (simplified 2026-12-17: a customer has few documents and rarely a refund). A credit note shows a minus amount and "Refund of <invoice number>".
   - A cabin request takes a start date, 1 to 12 months, one or more cabins, a note, and shows an estimate (FR-BA-020).
 
 **Prototype mistakes, fixed in the prototype on 2026-12-17 (the requirements stay as written):**

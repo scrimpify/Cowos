@@ -1,4 +1,4 @@
-import type { Cell, Db, SeatMap } from './types';
+import type { Cell, Db, PassPack, SeatMap } from './types';
 import { addDays, rowLetter, todayIso } from './format';
 import { samplePlan } from './plan';
 import { defaultSite } from './site';
@@ -122,6 +122,14 @@ function seededSite() {
 const BRAND0 = { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#B45309', secondary: '#2B1A08', accent: '#0F766E', background: '#FFFBF2', // the Saffron colour set (owner, 2026-12-16)
    backgroundDark: '#0B1220', fontPair: 'pro-a', logoText: 'LC', buttonShape: 'rounded' as const, mode: 'light' as const, baseFontPx: 16, headingScale: 100 };
 
+/** C40: the sample day-pass packs (also added to saved demo data by the store). */
+export function seedPacks(): PassPack[] {
+  return [
+    { id: 'pk-5', name: '5 day passes', productId: 'p-hot', passes: 5, price: 2100, validDays: 30, active: true },
+    { id: 'pk-10', name: '10 day passes', productId: 'p-hot', passes: 10, price: 3800, validDays: 60, active: true },
+  ];
+}
+
 export function makeSeed(): Db {
   const today = todayIso();
   const customers = [
@@ -166,6 +174,9 @@ export function makeSeed(): Db {
     locations: [{
       id: 'loc-1', name: 'Madhapur', address: '3rd Floor, Lakeview Plaza, Madhapur', city: 'Hyderabad', hours: 'Mon–Sat 8:00–21:00',
       phone: '98480 10101', holidays: [{ date: addDays(today, 24), name: 'Diwali' }], checkInWindowMins: 30, selfCheckIn: true,
+      wifi: { name: 'Workloft-Members', password: 'loft@2026' },
+      arrival: 'Take the lift to the 3rd floor and turn left. Reception is behind the glass doors. Visitor parking is in basement 1.',
+      houseRules: ['Phone calls in the phone booths, please', 'Leave the desk clear when you go', 'Coffee and tea are free till 6 PM'],
     }, {
       id: 'loc-2', name: 'Hitec City', address: '4th Floor, Cyber Towers Annexe, Hitec City', city: 'Hyderabad', hours: 'Mon–Fri 8:00–20:00',
       phone: '98480 20202', holidays: [], checkInWindowMins: 15, selfCheckIn: false,
@@ -266,7 +277,11 @@ export function makeSeed(): Db {
       { id: 'i6', number: 'LC/26-27/0092', bookingId: 'b13', customerId: 'c1', date: addDays(today, -7), amount: 600, gst: 108, paid: true, kind: 'Invoice' },
       { id: 'i7', number: 'LC/26-27/CN-0009', bookingId: 'b13', customerId: 'c1', date: addDays(today, -6), amount: 600, gst: 108, paid: true, kind: 'Credit note' },
       { id: 'i3', number: 'LC/26-27/CN-0007', bookingId: 'b8', customerId: 'c2', date: addDays(today, -3), amount: 400, gst: 72, paid: true, kind: 'Credit note' },
+      { id: 'i8', number: 'LC/26-27/0079', customerId: 'c1', date: addDays(today, -12), amount: 3220, gst: 580, paid: true, kind: 'Invoice', packPurchaseId: 'pp1' },
     ],
+    // C40: day-pass packs for the Madhapur hot desk (₹472 a day with GST), and one Ananya bought
+    passPacks: seedPacks(),
+    packPurchases: [{ id: 'pp1', packId: 'pk-10', customerId: 'c1', bought: addDays(today, -12), expires: addDays(today, 48), passes: 10, usedBookingIds: ['seed-used-1', 'seed-used-2', 'seed-used-3'], invoiceId: 'i8' }],
     staff: [
       { id: 's1', name: 'Suresh Kumar', email: 'suresh@lakeside.example', role: 'Owner', locationIds: ['loc-1', 'loc-2'], invited: false, active: true, phone: '+91 98480 00001' },
       { id: 's2', name: 'Lakshmi P', email: 'lakshmi@lakeside.example', role: 'Front desk', locationIds: ['loc-1'], invited: false, active: true, phone: '+91 98480 00002' },
@@ -305,4 +320,24 @@ export function makeSeed(): Db {
       { id: 'n5', event: 'New enquiry (to staff)', email: true, whatsapp: false, sms: true },
     ],
   };
+}
+
+/**
+ * C39 and C40: sample data for the newer features. Added to saved demo data on load, so the features show without
+ * "Reset demo data"; anything already there is kept.
+ */
+export function sampleExtras(d: Db): Db {
+  const today = todayIso();
+  d.passPacks ??= seedPacks();
+  d.packPurchases ??= [{ id: 'pp1', packId: 'pk-10', customerId: 'c1', bought: addDays(today, -12), expires: addDays(today, 48), passes: 10, usedBookingIds: ['seed-used-1', 'seed-used-2', 'seed-used-3'] }];
+  const loc = d.locations.find((l) => l.id === 'loc-1');
+  if (loc && !loc.wifi && !loc.arrival && !loc.houseRules) {
+    loc.wifi = { name: 'Workloft-Members', password: 'loft@2026' };
+    loc.arrival = 'Take the lift to the 3rd floor and turn left. Reception is behind the glass doors. Visitor parking is in basement 1.';
+    loc.houseRules = ['Phone calls in the phone booths, please', 'Leave the desk clear when you go', 'Coffee and tea are free till 6 PM'];
+  }
+  // Ananya's Boardroom booking in two days already has one guest invited
+  const b6 = d.bookings.find((b) => b.id === 'b6');
+  if (b6 && !b6.guests) b6.guests = [{ id: 'g-seed-1', name: 'Rahul Menon', phone: '+91 98665 43210', addedAt: addDays(today, -1) }];
+  return d;
 }

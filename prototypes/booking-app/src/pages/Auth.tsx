@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Loader2, Mail, MessageCircle, Smartphone } from 'lucide-react';
-import { getDb, phoneKey, uid, update, useDb, type Customer } from '@cowos/proto-shared';
+import { getDb, phoneKey, uid, update, useDb, type Customer, todayIso } from '@cowos/proto-shared';
 import { Logo, Sheet, useBrand } from '../lib';
 
 /* The code-based sign-in used at checkout (FR-BA-001, 002, 003, US-6.2), and the pieces the signed-out screen (AuthScreen.tsx)
@@ -135,7 +135,7 @@ export function AuthFlow({ mode, onDone, idExtra, codeExtra, demoExtra }: AuthFl
     setErrs({ name: ne, extra: xe });
     if (ne || xe) return;
     run(() => {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = todayIso();
       const ph = via === 'mobile' ? (cc === '+91' ? local.replace(/(\d{5})(\d{5})/, '$1 $2') : `${cc} ${local}`) : extra.replace(/\D/g, '').slice(-10).replace(/(\d{5})(\d{5})/, '$1 $2');
       const c: Customer = { id: uid('c'), name: name.trim(), phone: ph, email: via === 'email' ? email.trim() : extra.trim(), joined: today, notes: '', emailReceipts: true,
         consent: { marketing: consent, whatsapp: true, at: today, via: 'Booking app' } }; // booking updates are service messages; offers need the unticked box
