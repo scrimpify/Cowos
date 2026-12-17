@@ -1,9 +1,10 @@
 ---
 # gstack: design-md-format=spec
 name: Cowos
-description: Dense and professional. Compact Inter type, flat white panels on a cool grey ground, a navy sidebar and one blue accent, quiet enough that each coworking space's own brand is the loudest thing on every tenant screen.
+description: Two looks. Tenant Admin is "Ink and teal" (2026-12-17) - Plus Jakarta Sans, a deep ink-green sidebar, a warm paper ground, white panels, one teal accent and an amber signal. Super Admin and the marketing site stay "Dense and professional" - compact Inter, a cool grey ground, a navy sidebar and one blue accent. Both stay quiet enough that each coworking space's own brand is the loudest thing on every tenant screen.
 colors:
-  # Platform (Tenant Admin chrome, Super Admin, marketing). Light / dark pairs.
+  # Platform: Super Admin and the marketing site ("Dense and professional"). Light / dark pairs.
+  # Tenant Admin uses its own "ta-" set below (2026-12-17).
   ground: "#F7F8FA"
   ground-dark: "#0B1220"
   surface: "#FFFFFF"
@@ -72,6 +73,37 @@ colors:
   checkin-ok: "#0E7A3E"
   checkin-no: "#B42318"
   on-checkin: "#FFFFFF"
+  # Tenant Admin, "Ink and teal" (owner decision 2026-12-17). Light mode; dark pairs still to be designed.
+  ta-ground: "#F6F4EF"
+  ta-surface: "#FFFFFF"
+  ta-soft: "#F4F2ED"
+  ta-sunken: "#ECE9E2"
+  ta-text: "#17201D"
+  ta-ink: "#12302B"
+  ta-text-muted: "#5E6A65"
+  ta-text-faint: "#8D9792"
+  ta-border: "#E7E3DA"
+  ta-border-strong: "#D3CEC3"
+  ta-input-border: "#8F897D"
+  ta-primary: "#0F766E"
+  ta-primary-hover: "#0B5F58"
+  ta-primary-tint: "#E2F1EE"
+  ta-primary-soft: "#F0F8F6"
+  ta-on-primary: "#FFFFFF"
+  ta-signal: "#E8A33D"
+  ta-signal-tint: "#FCF1DE"
+  ta-on-signal: "#12302B"
+  ta-nav: "#12302B"
+  ta-nav-text: "#B7C9C3"
+  ta-nav-muted: "#7F9890"
+  ta-success: "#137537"
+  ta-success-tint: "#E5F4EA"
+  ta-warning: "#9A5B00"
+  ta-warning-tint: "#FDF1DC"
+  ta-error: "#B42318"
+  ta-error-tint: "#FCEBE9"
+  ta-info: "#1D5FAF"
+  ta-info-tint: "#E6EFFA"
 typography:
   display:
     fontFamily: Inter
@@ -112,12 +144,53 @@ typography:
     fontFamily: IBM Plex Mono
     fontWeight: 500
     letterSpacing: 0.08em
+  # Tenant Admin (2026-12-17)
+  ta-h1:
+    fontFamily: Plus Jakarta Sans
+    fontWeight: 700
+    fontSize: 1.625rem
+    lineHeight: 1.2
+    letterSpacing: -0.02em
+  ta-h2:
+    fontFamily: Plus Jakarta Sans
+    fontWeight: 700
+    fontSize: 1.1875rem
+    lineHeight: 1.3
+    letterSpacing: -0.015em
+  ta-h3:
+    fontFamily: Plus Jakarta Sans
+    fontWeight: 700
+    fontSize: 1rem
+    lineHeight: 1.35
+  ta-body:
+    fontFamily: Plus Jakarta Sans
+    fontWeight: 400
+    fontSize: 0.90625rem
+    lineHeight: 1.55
+  ta-small:
+    fontFamily: Plus Jakarta Sans
+    fontWeight: 400
+    fontSize: 0.8125rem
+    lineHeight: 1.45
+  ta-label:
+    fontFamily: Plus Jakarta Sans
+    fontWeight: 600
+    fontSize: 0.8125rem
+  ta-money:
+    fontFamily: Plus Jakarta Sans
+    fontWeight: 700
+    fontFeature: tnum
 rounded:
   sm: 6px
   md: 8px
   lg: 10px
   xl: 14px
   full: 9999px
+  # Tenant Admin (2026-12-17)
+  ta-sm: 8px
+  ta-md: 10px
+  ta-lg: 14px
+  ta-xl: 18px
 spacing:
   xs: 4px
   sm: 8px
@@ -131,6 +204,40 @@ spacing:
   row: 56px
   row-dense: 36px
 components:
+  ta-button-primary:
+    backgroundColor: "{colors.ta-primary}"
+    textColor: "{colors.ta-on-primary}"
+    rounded: "{rounded.ta-md}"
+    height: 40px
+  ta-button-secondary:
+    backgroundColor: "{colors.ta-surface}"
+    textColor: "{colors.ta-text}"
+    borderColor: "{colors.ta-border-strong}"
+    rounded: "{rounded.ta-md}"
+    height: 40px
+  ta-input:
+    backgroundColor: "{colors.ta-surface}"
+    borderColor: "{colors.ta-input-border}"
+    rounded: "{rounded.ta-md}"
+    height: 40px
+  ta-panel:
+    backgroundColor: "{colors.ta-surface}"
+    borderColor: "{colors.ta-border}"
+    rounded: "{rounded.ta-lg}"
+  ta-list-row:
+    backgroundColor: "{colors.ta-surface}"
+    borderColor: "{colors.ta-border}"
+    height: 60px
+  ta-dialog:
+    backgroundColor: "{colors.ta-surface}"
+    rounded: "{rounded.ta-xl}"
+    shadow: 0 1px 2px rgba(18,48,43,.05), 0 10px 30px rgba(18,48,43,.10)
+  ta-sidebar:
+    backgroundColor: "{colors.ta-nav}"
+    textColor: "{colors.ta-nav-text}"
+    width: 248px
+  ta-topbar:
+    height: 64px
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
@@ -196,7 +303,11 @@ components:
 
 ## Overview
 
-**Creative North Star:** Dense and professional: a compact, data-first workspace in the manner of a modern SaaS dashboard. Flat white panels on a cool grey ground, small Inter type, a navy sidebar and one blue accent, with no colour personality beyond that so the tenant's brand owns every screen it appears on. (Revised 2026-12-09 after the Plaster and Ink, terracotta, signage and light-and-airy looks were tried in the prototypes and the owner chose this direction.)
+**Tenant Admin, "Ink and teal" (owner decision 2026-12-17):** calm and warm. A deep ink-green sidebar, a warm paper ground, white panels with a 1px border, one teal accent and an amber signal for counts and attention, in Plus Jakarta Sans. Rounded but square-ish controls (10px), underlined tabs, tinted selections. The owner chose it after using the prototype redesign of 2026-12-16 (commit 889a19c); it replaces "Dense and professional" in Tenant Admin only. Its values are the `ta-` tokens above and the **Tenant Admin** notes in each section below; where a section says nothing about Tenant Admin, its rule applies to Tenant Admin too.
+
+**Booking app structure, "Soft app" (owner decision 2026-12-17):** a friendly phone app that wears the tenant's brand (D19). Colours, fonts, the button corner and light or dark all come from the tenant's published brand; the structure below is the same for every tenant. Rounded white cards with a soft shadow on the tenant's background, a 720px column, 16px body text, 46px buttons and 48px inputs, rounded chips and tags, a translucent top bar and a four-tab bottom bar. Seat, check-in and status colours stay fixed. It replaces the flat "plain rows" booking app of Design Reviews 1 to 4 (see the Decisions Log).
+
+**Creative North Star (Super Admin and the marketing site):** Dense and professional: a compact, data-first workspace in the manner of a modern SaaS dashboard. Flat white panels on a cool grey ground, small Inter type, a navy sidebar and one blue accent, with no colour personality beyond that so the tenant's brand owns every screen it appears on. (Revised 2026-12-09 after the Plaster and Ink, terracotta, signage and light-and-airy looks were tried in the prototypes and the owner chose this direction.)
 
 **The one thing to remember:** "It looks like my own brand." Every decision below is tested against it (owner answer, design consultation 2026-11-30).
 
@@ -212,12 +323,12 @@ components:
 **Reference sites:** none; competitive research was skipped by the owner.
 
 **Key characteristics:**
-- Cool grey ground, white panels with a 1px border and no shadow, a navy sidebar in Tenant Admin; the only strong colour on a tenant surface is the tenant's.
-- Plain rows and columns inside flat 10px panels, never stacked card grids (32A). Booking app photo cards are 16:9 with a 1px border.
-- Compact: 14px body, 34px controls in Tenant Admin and 40px in the booking app, 52px top bar.
+- Super Admin and marketing: cool grey ground, white panels with a 1px border and no shadow, a navy sidebar. Tenant Admin: warm paper ground, white 14px panels with a 1px border, an ink-green sidebar. The only strong colour on a tenant surface is the tenant's.
+- Super Admin and Tenant Admin: plain rows and columns inside flat panels, never stacked card grids (32A). Booking app (2026-12-17): rounded cards are allowed; Home shows product photo cards (16:10) in a one- to three-column grid, and My bookings shows one card per booking.
+- Super Admin: compact, 14px body, 34px controls, 52px top bar. Tenant Admin: 14.5px body, 40px controls (44px tap targets on phones), 64px top bar, 248px sidebar. Booking app: 16px body, 46px buttons, 48px inputs, 40px chips.
 - Money is always tabular and always says whether GST is included.
 - Codes and seat labels are set in IBM Plex Mono so 0/O and 1/I/l never get confused.
-- One marigold fill marks Cowos itself (count badges, active builder tool, marketing emphasis).
+- One warm fill marks Cowos itself: marigold on Super Admin and marketing, the amber `ta-signal` in Tenant Admin (count badges, the trial meter, the active builder tool).
 
 ## Colors
 
@@ -227,9 +338,11 @@ components:
 
 **Platform primary is blue (#2457D6).** Buttons, the selected floor tab and focus outlines on Cowos's own surfaces use `primary`; the Tenant Admin sidebar and phone bottom navigation use `nav` navy (#0B1B3A). Focus rings are a 2px outline with 2px offset.
 
+**Tenant Admin colours (2026-12-17).** Primary is teal `ta-primary` #0F766E (5.47:1 with white, both as button fill and as text on white). The sidebar is ink-green `ta-nav` #12302B with `ta-nav-text` (8.2:1) and `ta-nav-muted` (4.6:1). Counts, the trial meter and the brand tile use the amber `ta-signal` #E8A33D behind ink (6.6:1); amber is a fill, never text and never a warning. Selected rows, chips and hover states use `ta-primary-tint` and `ta-primary-soft`; primary text on the tint is 4.7:1. Focus is a 3px ring of the primary at 35% with 2px offset. Inputs use `ta-input-border` #8F897D (3.5:1 on white, 3.2:1 on the ground) so their edges meet the 3:1 rule; `ta-border-strong` is for button outlines and dividers only. `ta-text-faint` (3.0:1) is for icons and placeholders, never for text that must be read. Semantic text on its tint: success 5.1:1, warning 4.9:1, error 5.7:1, info 5.5:1. The owner's colour, when set, replaces the teal as below; the teal is the default.
+
 **Tenant Admin wears the owner's colour (risk R1, approved 2026-11-30).** In Tenant Admin, primary buttons, the selected navigation item, switches and focus rings use the owner's derived `primary` role from 23A (OKLCH derivation, 4.5:1 text and 3:1 UI checked in both modes, lightness auto-adjusted). Exception: when the owner's colour is saturated (chroma high enough to read as a signal) and its hue is within 20° of error red or success green, Tenant Admin falls back to ink and the owner's website and booking app still use their colour. Super Admin and the marketing site always use the platform blue.
 
-**Booking app colour.** All colour roles come from the tenant's branding tokens (23A), the owner's background colour included (pack 00 §C20), except the fixed seat-state, check-in and semantic tokens. On the seat picker the tenant colour appears only on the sticky bar's button (DR3-10A).
+**Booking app colour.** All colour roles come from the tenant's branding tokens (23A), the owner's background colour included (pack 00 §C20), except the fixed seat-state, check-in and semantic tokens. On the seat picker the tenant colour appears only on the sticky bar's button (DR3-10A): picked seats, cabins and rooms, their hover and the legend use the fixed `seat-*` tokens. Offer cards may use a tint of the tenant colour; no gradients on buttons.
 
 **Marigold (`accent`) is a fill, never text.** It sits behind ink text (10.1:1) for the Cowos mark, the active builder tool and marketing emphasis. It never signals a warning; warnings use `warning`.
 
@@ -245,7 +358,9 @@ components:
 
 ## Typography
 
-**Platform faces (verified on Google Fonts 2026-11-30, ₹ glyph checked in each):**
+**Tenant Admin face (2026-12-17):** **Plus Jakarta Sans** (weight 400 to 800) for every Tenant Admin heading, label and body line. It has ₹ and tabular figures; the ₹ subset rule below applies to it. Scale: h1 26px (24px on phones), h2 19px, h3 16px, all 700 with slightly tight tracking; body 14.5px with 1.55 line height; small and labels 13px; money 700 with tabular figures. Codes, references and seat labels stay in IBM Plex Mono.
+
+**Platform faces (Super Admin and marketing; verified on Google Fonts 2026-11-30, ₹ glyph checked in each):**
 - **Inter** (weight 400 to 700): every platform face, display, titles, UI and body. Chosen for density and legibility at small sizes under any tenant colour. It has tabular figures (`tnum`) and ₹. Display and titles are 600 with tight tracking (-0.02em to -0.03em). Archivo and Public Sans are retired from the platform (2026-12-09).
 - **IBM Plex Mono** (weight 400/500): check-in codes, OTP displays, booking references and seat labels in admin lists. It has no ₹ glyph, so it never sets money.
 - The booking app's default brand font pair is `pro-a` (Inter), added to the catalogue below; tenants may pick any pair.
@@ -266,7 +381,6 @@ components:
 | Loft | B | Anek Latin 800 at width 75 | Anek Latin 400 at width 100 | Anek Telugu / Anek Devanagari (width matched) |
 | Metro | A | Schibsted Grotesk 700 | Hind 400/600 | Hind Guntur / Hind |
 | Pro | A | Inter 600 | Inter 400/500 | Noto Sans Telugu / Noto Sans Devanagari |
-| Pro | A | Inter 600 | Inter 400/500 | Noto Sans Telugu / Noto Sans Devanagari |
 | Metro | B | Red Hat Display 700 | Red Hat Text 400/500 | Noto Sans Telugu / Noto Sans Devanagari |
 | Courtyard | A | Alegreya Sans 800 | Alegreya Sans 400/500 | Noto Sans Telugu / Noto Sans Devanagari (proposed) |
 | Courtyard | B | Mukta 700 | Mukta 400/500 | Noto Sans Telugu / Mukta (proposed) |
@@ -280,32 +394,41 @@ The proposed pairs must be checked on Google Fonts for the ₹ glyph and their I
 ## Layout
 
 - **Breakpoints:** 390 / 768 / 1280 (26A). Phone screens are designed at 390px first.
-- **Apps:** strict columns, plain rows. Tenant Admin rows and controls are compact (34px controls, 36px section rows) on desktop; on phones every tap target is at least 44px and list rows wrap so names never squeeze. Desktop admin: 216px navy left navigation, content up to 1200px. Phone admin: navy bottom navigation. The website builder is three columns (230 / flexible / 320px) above 960px and stacks below it.
+- **Booking app (2026-12-17):** one centred column up to 720px with 18px side padding; a sticky translucent top bar (back, title, help); a sticky four-tab bottom bar (Home, Book, Bookings, Profile) with the active tab in the tenant colour on a tint; on booking steps a sticky bottom bar with the summary and one full-width button; sheets rise from the bottom (24px top corners). Home: a greeting, offers, then product photo cards, one column on phones and up to three on wide screens.
+- **Tenant Admin (2026-12-17):** a 248px ink-green left sidebar (brand tile, branch switcher, navigation, trial meter and the signed-in person at the foot), a 64px top bar on the paper ground with search and notifications, content up to 1280px with 32px side padding (16px on phones). List rows are at least 60px; buttons and inputs 40px (34px small, 46px large). Below 900px the sidebar becomes a white bottom navigation with five items, the active one in teal, and every tap target is at least 44px. Tabs are underlined text tabs.
+- **Apps:** strict columns, plain rows. Super Admin rows and controls are compact (34px controls, 36px section rows) on desktop; on phones every tap target is at least 44px and list rows wrap so names never squeeze. Desktop admin: 216px navy left navigation, content up to 1200px. Phone admin: navy bottom navigation. The website builder is three columns (230 / flexible / 320px) above 960px and stacks below it.
 - **Spacing rhythm:** 4px base; 16px gutters on phones, 24px on tablet, 32px on desktop; 24 to 48px between groups, 8 to 12px inside a group.
 - **Marketing:** editorial; asymmetric first screen with the "0% commission" headline, one supporting line and "Start free trial" on the left, and one sample monthly figure on the right, then one comparison table (DR3-1A as amended by DR5-1A). The figure is the comparison table's middle row from the same SlabCalculator, labelled "Sample" in words ("Sample: a 60-seat space on the Usage plan, about ₹X a month + GST"); it never claims a real tenant paid it. No feature-icon grid.
 - **Tenant themes** follow their own density (24A) but must meet the theme contract below.
 
 ## Elevation & Depth
 
-Flat. Depth comes from 1px borders and tint steps (ground, surface, sunken). The only shadow is on sheets, dialogs, popovers and menus: `0 8px 24px rgba(16,18,20,.16)` light, `rgba(0,0,0,.5)` dark. No glow, no frosted glass, no shadow on panels, rows or buttons.
+**Tenant Admin (2026-12-17):** flat panels with 1px borders; dialogs, popovers, menus and the toast use the soft ink shadow `0 1px 2px rgba(18,48,43,.05), 0 10px 30px rgba(18,48,43,.10)`; the primary button has a 1px shadow and a faint inner highlight; the selected item of a segmented control has a 1px shadow. Nothing else has a shadow.
+
+**Booking app (2026-12-17):** cards, lists and the floor and segment tracks use a soft shadow `0 1px 2px rgba(16,24,32,.04), 0 10px 30px -16px rgba(16,24,32,.18)`; a product card lifts 2px and its photo zooms 3% on hover (pointer devices only, never on touch, 250ms at most, instant with reduced motion); sheets use `0 -12px 40px rgba(0,0,0,.2)`; the top and bottom bars are translucent with a blur.
+
+**Super Admin and marketing:** flat. Depth comes from 1px borders and tint steps (ground, surface, sunken). The only shadow is on sheets, dialogs, popovers and menus: `0 8px 24px rgba(16,18,20,.16)` light, `rgba(0,0,0,.5)` dark. No glow, no frosted glass, no shadow on panels, rows or buttons.
 
 ## Shapes
 
-Radius hierarchy: 6px for seat cells, chips, segmented-control items and status tags; 8px for buttons, inputs and tabs; 10px for panels and photo cards; 14px for sheets and dialogs. No pill buttons; `full` is for avatars, switch thumbs and radio dots only. Nested radius = outer radius minus the gap.
+**Tenant Admin (2026-12-17):** 6px for status tags; 8px for small buttons, chips and menu items; 10px for buttons, inputs, alerts, navigation items and segmented controls; 14px for panels and cards; 18px for dialogs. Count badges and avatars are round.
+
+**Booking app (2026-12-17):** the tenant's button corner (`--radius`, 12px by default) for buttons and inputs; 16px for banners, notes, offers and segmented tracks; 20px for cards and lists; 24px for sheet tops and the confirmation image; chips, tags, toggles and the active bottom-tab marker are fully rounded. Seat cells stay 8px.
+
+**Super Admin and marketing:** radius hierarchy 6px for seat cells, chips, segmented-control items and status tags; 8px for buttons, inputs and tabs; 10px for panels and photo cards; 14px for sheets and dialogs. No pill buttons; `full` is for avatars, switch thumbs and radio dots only. Nested radius = outer radius minus the gap.
 
 ## Components
 
 Base: shadcn/ui on Radix, React + TypeScript, CSS-variable tokens (08 §3, §9). Every component ships loading, empty, error, success and partial states where they apply (13A, DR4-3A), with Playwright empty and error cases.
 
-- **Button:** primary (platform blue, or the owner's colour in Tenant Admin), secondary (outlined), ghost, danger (outlined red). 34px high in Tenant Admin on desktop, 40px in the booking app, 44px on phones in Tenant Admin. Hover darkens 15%; focus-visible 2px outline with 2px offset; pressed uses the 23A pressed role; disabled at 45% opacity with the reason in text where a limit applies (DR3-6A).
-- **Input:** 34px (44px on phones), 1px `border-strong`, focus outline in the primary role, error border plus a linked message (`aria-describedby`). OTP is one input with `autocomplete="one-time-code"` (27A). The check-in code is six large digit boxes on a number keypad that submits on the sixth digit (DR4-6A).
+- **Button:** primary (teal or the owner's colour in Tenant Admin, platform blue in Super Admin), secondary (outlined), ghost, danger (outlined red), and in Tenant Admin a dark ink button. 40px high in Tenant Admin (34px small, 46px large) and the booking app, 34px in Super Admin, at least 44px on phones. Hover darkens 15%; focus-visible 2px outline with 2px offset; pressed uses the 23A pressed role; disabled at 45% opacity with the reason in text where a limit applies (DR3-6A).
+- **Input:** 40px in Tenant Admin with 1px `ta-input-border`, 48px in the booking app, 34px in Super Admin with 1px `border-strong` (44px on phones everywhere); focus outline in the primary role, error border plus a linked message (`aria-describedby`). OTP: in the booking app six digit boxes, the first with `autocomplete="one-time-code"` so a pasted or auto-filled code fills all six (2026-12-17, replaces the single input of 27A); one input elsewhere. The check-in code is six large digit boxes on a number keypad that submits on the sixth digit (DR4-6A).
 - **Icons (DR5-2A):** Lucide (ISC licence, the shadcn/ui default), 2px stroke, 20px in rows and buttons, 24px in navigation. Amenities and navigation always pair the icon with a text label. Seat-state icons (check, person) are filled shapes drawn at 16px or more. A missing amenity icon is drawn in the same grid and stroke, never taken from another set.
 - **List row:** title 14px/600, secondary line 13px muted, trailing action or status tag. Status tags are text on a tint, never colour alone.
 - **Alert / inline message:** tint background, icon, bold first clause, one next action (29A).
 - **Switch, radio group, tabs, sheet, dialog, menu, toast:** shadcn/Radix defaults with these tokens. Prefer a sheet or inline panel to a modal (DR3-14A).
 - **SeatGrid** (builder and picker modes): seat cell at least 32px in the builder (DR3-11A), picked only at a 44px target in the picker (DR3-12A); states and partition edges as in Colors; motion only as in Motion.
-- **Segmented control:** a `sunken` track with 3px padding and 6px items; the selected item is white with a 1px `border-strong` ring.
-- **Segmented control:** a `sunken` track with 3px padding and 6px items; the selected item is white with a 1px `border-strong` ring.
+- **Segmented control:** a `sunken` track with 3px padding; the selected item is white with a 1px `border-strong` ring (Super Admin) or a 1px shadow (Tenant Admin).
 - **ToolPalette:** bottom bar on phones (Desk, Cabin, Room, Aisle, Wall, Entrance, Label, Select), 44px buttons; the active tool is an `accent` fill with ink icon.
 - **FloorTabs:** equal-width tabs with free counts ("1st · 9 free"); selected is ink fill. Keyboard and screen reader (DR5-5A): `role="tablist"`, arrow keys move between floors, Enter or Space selects, each tab reads "1st floor, 9 seats free".
 - **TypeChip:** partition shape, name, price; acts as legend, highlighter and chooser (DR4-2A); selected has a 2px ink border. Keyboard and screen reader (DR5-5A): toggle buttons with `aria-pressed`, at most one pressed and all may be off, each reading "Cubicle, ₹650 a day, partition on 3 sides"; the sticky bar's text is announced through a polite live region when it changes.
@@ -324,7 +447,7 @@ Base: shadcn/ui on Radix, React + TypeScript, CSS-variable tokens (08 §3, §9).
 - Do write every customer-facing line as the tenant, with the tenant's WhatsApp as the help route (29A); utility language, no blame, one next action per error.
 - Do keep section copy inside the 21A word limits and the banned-phrase list ("vibrant", "unlock", "all-in-one", "welcome to").
 - Do test every screen in light and dark at 390px before it is accepted.
-- Don't build app screens from stacked cards or card grids (32A); use rows.
+- Don't build Tenant Admin or Super Admin screens from stacked cards or card grids (32A); use rows. The booking app may use cards (2026-12-17).
 - Don't use the tenant's colour on seats, or a seat colour for seat type.
 - Don't use marigold as text or as a warning colour.
 - Don't use a monospace for money.
@@ -358,4 +481,6 @@ Base: shadcn/ui on Radix, React + TypeScript, CSS-variable tokens (08 §3, §9).
 | 2026-12-07 | One booking app for every tenant; it wears the tenant's logo, colours, background colour and font pair (D19) | Owner decision; replaces the 16A per-theme booking shell |
 | 2026-12-07 | Font pairs become one shared catalogue; Courtyard, Campus and Suite pairs proposed, ₹ check pending | Owners pick any pair; pack 13 OQ52 |
 | 2026-12-07 | Owner background colour with derived surface, text and border roles; SeatSheet and PhotoField components | Pack v0.6 00 §C20, §C21 |
+| 2026-12-17 | Booking app structure is "Soft app": rounded 20px cards with a soft shadow, 16px body, 46px buttons, 48px inputs, rounded chips and tags, photo cards on Home, a card per booking, six OTP boxes | Owner kept the booking app redesign of 2026-12-16 and asked the docs to follow the prototypes. Supersedes for the booking app only: 32A (no cards), 19A's plain-list Home, 27A's single OTP input and the 40px booking app controls above. Colours and fonts still come from the tenant (D19). Fixed in the prototype at the same time: seat colours no longer use the tenant colour, the booked seat is #858C93 (it was #CDD2D8, 1.9:1), the sign-in photos no longer change on their own (20A), floor tabs are an ARIA tab list (DR5-5A), and "Welcome to" is gone (21A) |
+| 2026-12-17 | Tenant Admin look is "Ink and teal": Plus Jakarta Sans, ink-green #12302B sidebar 248px, warm #F6F4EF ground, teal #0F766E primary, amber #E8A33D signal, 40px controls, 64px top bar, radii 6/8/10/14/18 | Owner kept the prototype redesign of 2026-12-16 (commit 889a19c) over the 2026-12-09 look. Tenant Admin only; Super Admin and marketing keep "Dense and professional". Two values changed for contrast: input border #8F897D (was #D3CEC3, 1.6:1) and success #137537 (was #15803D, 4.4:1 on its tint). Still to do in the prototype: the owner's colour (R1), dark mode, 44px phone targets, sheets on phones (DR3-14A), the fixed seat colours and the amber active builder tool |
 | 2026-12-09 | Look revised to "Dense and professional": Inter and IBM Plex Mono, blue #2457D6 primary, navy #0B1B3A sidebar, flat 10px panels, compact controls, radii 6/8/10/14 | Owner rejected four prototype looks (terracotta, signage, light and airy) and chose this direction; prototypes in `prototypes/` implement it. Supersedes the Plaster and Ink palette, the Archivo, Public Sans and JetBrains Mono faces and the 3/6/10 radii above |

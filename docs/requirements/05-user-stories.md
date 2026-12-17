@@ -128,7 +128,7 @@ Moved to the feature documents on 2026-12-08:
 Moved to the feature documents on 2026-12-08:
 
 - US-6.1 Book a meeting room and pay by UPI → [F06 · Customer booking app](features/F06-customer-booking-app.md)
-- US-6.2 Log in at checkout with phone OTP → [F06 · Customer booking app](features/F06-customer-booking-app.md)
+- US-6.2 Sign in with a code → [F06 · Customer booking app](features/F06-customer-booking-app.md)
 - US-6.3 Apply a coupon → [F10 · Promo codes, memberships and credits](features/F10-promo-codes-memberships-and-credits.md)
 - US-6.4 Pick my seat like a movie ticket → [F06 · Customer booking app](features/F06-customer-booking-app.md)
 - US-6.5 Choose a floor and a seat type → [F06 · Customer booking app](features/F06-customer-booking-app.md)

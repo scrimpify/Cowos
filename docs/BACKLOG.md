@@ -46,7 +46,7 @@
 | Order | Story | Title | Approval | Status |
 |:-:|-------|-------|----------|--------|
 | 14 | US-6.7 | Find what to book | Draft | Not started |
-| 15 | US-6.2 | Log in at checkout with phone OTP | Approved | Not started |
+| 15 | US-6.2 | Sign in with a code (reworded by C36) | Draft | Not started |
 | 16 | US-5.1 | Connect Razorpay | Approved | Not started |
 | 17 | US-6.1 | Book a meeting room and pay by UPI | Approved | Not started |
 | 18 | US-6.6 | Show my desk pass at the door | Draft | Not started |
