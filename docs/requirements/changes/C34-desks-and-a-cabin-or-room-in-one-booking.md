@@ -8,7 +8,7 @@
 - **One checkout for desks plus cabins and rooms (FR-BA-014, changed).**
   - On the seat map (FR-BA-013), cabin and meeting-room blocks can be tapped and added to the same booking as the desks.
   - A picked block shows "Added", and the bottom bar reads, for example, "Next with 2 seats + Cabin 1".
-  - At least one desk must be picked; a cabin or room alone is booked from its own product.
+  - Desks, cabins and rooms are different kinds of space, and each can be booked on its own. A cabin or room picked on the map without any desk becomes a booking for that cabin or room, with its own price and its own booking mode (Request to book or Instant). Amended 2026-12-17: the first version required at least one desk, which the owner rejected.
 - **Only what is sold for the same length can be added.**
   - A cabin or room can be added only when its product is public, not "Enquire only", and has a price for the length being booked (hour, day, week or month).
   - A block that isn't sold for that length warns, for example "Cabin 1 is booked by the week or the month", and isn't added.

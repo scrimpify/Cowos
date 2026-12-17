@@ -5,7 +5,7 @@ Each change to the Cowos requirements has its own document here: what was asked,
 ## Rules
 
 - **One change per file**, named `CNN-short-title.md` (two digits, so the files sort in order), using [template.md](template.md). The ID inside the file is written without the zero: `C31`.
-- **A new requirement takes the next number** (C37 onwards). Add the file, add its row to the index below and to the table in [00-start-here.md §2](../00-start-here.md), and make the pack edits it lists (FRs in 04, stories in 05, flows in 06 and so on) in the same commit.
+- **A new requirement takes the next number** (C38 onwards). Add the file, add its row to the index below and to the table in [00-start-here.md §2](../00-start-here.md), and make the pack edits it lists (FRs in 04, stories in 05, flows in 06 and so on) in the same commit.
 - **The heading ends with `(added YYYY-MM-DD, vX.Y)`.** `scripts/readme-status.mjs` reads it to list the latest changes in the README project status.
 - **A decision the change needs** gets an ADR and a row in pack 13 §3 in the same commit ([ADR rules](../../adr/README.md)).
 - **Don't rewrite a decided change to reverse it.** Write a new change that amends it and add a one-line "Amended by Cnn" note to the old one, as C5 has for C29.
@@ -51,3 +51,4 @@ Each change to the Cowos requirements has its own document here: what was asked,
 | [C34](C34-desks-and-a-cabin-or-room-in-one-booking.md) | Desks and a cabin or room in one booking | added 2026-12-17, v0.7 |
 | [C35](C35-check-in-always-needs-the-code-or-qr.md) | Check-in always needs the code or the QR | added 2026-12-17, v0.7 |
 | [C36](C36-the-booking-app-as-redesigned-in-the-prototype.md) | The booking app as redesigned in the prototype | added 2026-12-17, v0.7 |
+| [C37](C37-shorter-owner-sign-up-and-a-4-step-setup-wizard.md) | Shorter owner sign-up and a 4-step setup wizard | added 2026-12-17, v0.7 |

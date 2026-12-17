@@ -67,18 +67,27 @@ export function Seats() {
   const extraNeedsOk = extras.some((e) => db.products.find((x) => x.id === e.productId)?.mode === 'Request');
   const typeName = typeId ? db.seatTypes.find((t) => t.id === typeId)?.name : undefined;
   const pickedTypes = picked.map((l) => all.find((s) => s.cell.label === l)?.cell.seatTypeId);
-  const dq = draftQuote(db, { ...draft, seats: picked, anySeat: !picked.length, seatTypeId: typeId, qty: picked.length || qty, extras });
+  // with no desk picked, the first cabin or room is the booking (see go below), so the price has no desk in it
+  const dq = !picked.length && extras.length
+    ? draftQuote(db, { ...draft, productId: extras[0].productId, units: [extras[0].unit], unit: extras[0].unit, extras: extras.slice(1), seats: [], anySeat: false, qty: 1, seatTypeId: undefined })
+    : draftQuote(db, { ...draft, seats: picked, anySeat: !picked.length, seatTypeId: typeId, qty: picked.length || qty, extras });
   const total = dq.q.total;
 
   let label = '', canGo = true;
   const plus = extras.length ? ` + ${extras.map((e) => e.unit).join(', ')}` : '';
   if (picked.length) label = (picked.length === 1 ? `Next with ${picked[0]}` : `Next with ${picked.length} seats`) + plus;
-  else if (extras.length) { label = 'Pick at least one desk too'; canGo = false; }
+  else if (extras.length) label = `Next with ${extras.map((e) => e.unit).join(' + ')}`;
   else if (required) { label = 'Pick a seat'; canGo = false; }
   else if (multi && !typeId) { label = 'Choose a seat type above to skip'; canGo = false; }
   else { const any = qty > 1 ? `${qty} free seats` : 'any free seat'; label = typeName ? `Skip, give me ${qty > 1 ? qty : 'any'} ${typeName.toLowerCase()}${qty > 1 ? 's' : ''}` : `Skip, give me ${any}`; }
 
   function go() {
+    // desks, cabins and rooms each book on their own: with no desk picked, the first cabin or room becomes the booking
+    if (!picked.length && extras.length) {
+      const [first, ...rest] = extras;
+      patchDraft({ productId: first.productId, units: [first.unit], unit: first.unit, extras: rest, seats: [], anySeat: false, qty: 1, seatTypeId: undefined, lost: undefined });
+      return nav('/checkout');
+    }
     patchDraft({ seats: picked, extras, qty: picked.length || qty, anySeat: picked.length === 0, seatTypeId: picked.length ? undefined : typeId, lost: undefined });
     nav('/checkout');
   }
