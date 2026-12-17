@@ -79,7 +79,7 @@
   - Invoices filter by All, Invoices and Credit notes.
   - A cabin request takes a start date, 1 to 12 months, one or more cabins, a note, and shows an estimate (FR-BA-020).
 
-**Prototype mistakes to fix (the requirements stay as written):**
+**Prototype mistakes, fixed in the prototype on 2026-12-17 (the requirements stay as written):**
 - The product page shows "Up to 10 people" for every product instead of its capacity (FR-BA-011).
 - "Skip, give me any free seat" doesn't ask the seat type first, so the price can differ from the seat given (R5-2).
 - One consent box sets both marketing consent and booking messages on WhatsApp. These must be separate, and marketing stays unticked (FR-BA-003).
