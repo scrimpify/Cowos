@@ -1,15 +1,15 @@
-/* Tenant Admin prototype: "Ink and teal".
+/* Tenant Admin prototype: "Ink and teal" (DESIGN.md, owner decision 2026-12-17).
    A deep ink-green sidebar, warm paper ground, white cards, one teal accent and an amber signal colour.
    Plus Jakarta Sans. Calm, square-ish controls (10px), underlined tabs, tinted selections. */
 :root {
   color-scheme: light;
   --ground:#F6F4EF; --bg:var(--ground); --surface:#FFFFFF; --soft:#F4F2ED; --sunken:#ECE9E2;
   --text:#17201D; --ink:#12302B; --muted:#5E6A65; --faint:#8D9792;
-  --border:#E7E3DA; --border-strong:#D3CEC3;
+  --border:#E7E3DA; --border-strong:#D3CEC3; --input-border:#8F897D;
   --primary:#0F766E; --primary-hover:#0B5F58; --primary-tint:#E2F1EE; --primary-soft:#F0F8F6; --on-primary:#FFFFFF;
   --signal:#E8A33D; --signal-tint:#FCF1DE;
   --accent:var(--primary); --on-accent:#FFFFFF;
-  --success:#15803D; --success-tint:#E5F4EA; --warning:#9A5B00; --warning-tint:#FDF1DC;
+  --success:#137537; --success-tint:#E5F4EA; --warning:#9A5B00; --warning-tint:#FDF1DC;
   --error:#B42318; --error-tint:#FCEBE9; --info:#1D5FAF; --info-tint:#E6EFFA; --link:var(--primary);
   --seat-free:#55625D; --seat-picked:#0F766E; --seat-booked:#B8BFBB; --partition:#17201D;
   --cabin:#EAF2FB; --cabin-line:#4F7DB8; --room:#FCF0E3; --room-line:#C9802F;
@@ -129,7 +129,7 @@ p { margin:0 0 10px; }
 .hint { font-size:.8125rem; color:var(--muted); }
 .err { font-size:.8125rem; color:var(--error); }
 input[type=text], input[type=password], input[type=number], input[type=date], input[type=time], input[type=email], input[type=tel], input[type=search], input:not([type]), select, textarea {
-  min-height:40px; padding:8px 12px; border:1px solid var(--border-strong); border-radius:var(--r-md); background:#fff; color:var(--text); font:inherit; width:100%; transition:border-color .15s, box-shadow .15s;
+  min-height:40px; padding:8px 12px; border:1px solid var(--input-border); border-radius:var(--r-md); background:#fff; color:var(--text); font:inherit; width:100%; transition:border-color .15s, box-shadow .15s;
 }
 input:focus, select:focus, textarea:focus { outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(15,118,110,.14); }
 textarea { min-height:92px; resize:vertical; }

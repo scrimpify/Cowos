@@ -75,6 +75,7 @@ export function Seats() {
   if (picked.length) label = (picked.length === 1 ? `Next with ${picked[0]}` : `Next with ${picked.length} seats`) + plus;
   else if (extras.length) { label = 'Pick at least one desk too'; canGo = false; }
   else if (required) { label = 'Pick a seat'; canGo = false; }
+  else if (multi && !typeId) { label = 'Choose a seat type above to skip'; canGo = false; }
   else { const any = qty > 1 ? `${qty} free seats` : 'any free seat'; label = typeName ? `Skip, give me ${qty > 1 ? qty : 'any'} ${typeName.toLowerCase()}${qty > 1 ? 's' : ''}` : `Skip, give me ${any}`; }
 
   function go() {
@@ -158,8 +159,9 @@ export function Seats() {
         {warn && <Banner kind="warn" onClose={() => setWarn('')}>{warn}</Banner>}
         <div className="seatgrid">
         {maps.length > 1 && (
-          <div className="floors sg-floors" role="group" aria-label="Floor">
-            {maps.map((m) => <button key={m.map.id} aria-pressed={fid === m.map.floorId} onClick={() => setFloorId(m.map.floorId)}>{m.floor?.name} · {free(m.map.floorId)} free</button>)}
+          <div className="floors sg-floors" role="tablist" aria-label="Floor"
+            onKeyDown={(e) => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; const k = maps.findIndex((m) => m.map.floorId === fid); const n = maps[(k + (e.key === 'ArrowRight' ? 1 : maps.length - 1)) % maps.length]; setFloorId(n.map.floorId); (e.currentTarget.querySelectorAll('button')[maps.indexOf(n)] as HTMLButtonElement | undefined)?.focus(); }}>
+            {maps.map((m) => <button key={m.map.id} role="tab" aria-selected={fid === m.map.floorId} aria-pressed={fid === m.map.floorId} tabIndex={fid === m.map.floorId ? 0 : -1} aria-label={`${m.floor?.name}, ${free(m.map.floorId)} seats free`} onClick={() => setFloorId(m.map.floorId)}>{m.floor?.name} · {free(m.map.floorId)} free</button>)}
           </div>
         )}
         {multi && (

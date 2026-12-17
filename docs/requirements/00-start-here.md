@@ -47,7 +47,7 @@ v0.6 (2026-12-07) adds three requested changes, C20 to C22 in section 2. First, 
 
 Each change lists the original idea, the problem, and the better alternative. All later documents assume these changes. If you reject one, the affected sections are listed so you know what to rework.
 
-Each change now has its own document in [changes/](changes/README.md), one file per change, like the ADRs. A new requirement is added there as the next number (C36 onwards), never inside this file.
+Each change now has its own document in [changes/](changes/README.md), one file per change, like the ADRs. A new requirement is added there as the next number (C37 onwards), never inside this file.
 
 | ID | Change | Added |
 |----|--------|-------|
@@ -86,6 +86,7 @@ Each change now has its own document in [changes/](changes/README.md), one file 
 | [C33](changes/C33-walk-ins-verify-the-phone-with-an-otp.md) | Walk-ins verify their phone with an OTP | added 2026-12-17, v0.7 |
 | [C34](changes/C34-desks-and-a-cabin-or-room-in-one-booking.md) | Desks and a cabin or room in one booking | added 2026-12-17, v0.7 |
 | [C35](changes/C35-check-in-always-needs-the-code-or-qr.md) | Check-in always needs the code or the QR | added 2026-12-17, v0.7 |
+| [C36](changes/C36-the-booking-app-as-redesigned-in-the-prototype.md) | The booking app as redesigned in the prototype | added 2026-12-17, v0.7 |
 
 ---
 

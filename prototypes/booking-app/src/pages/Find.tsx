@@ -119,7 +119,7 @@ export function Find() {
                             {u.label && <div className="sname"><b>{u.label}</b>{u.capacity ? <span className="small muted"><Users size={12} /> up to {u.capacity}</span> : null}<span className="small muted">{inr(price)} incl. GST</span></div>}
                             {times.length === 0 ? <span className="small muted">{date === todayIso() ? 'No more free times today.' : `Fully booked for ${hours === 8 ? 'a full day' : `${hours} h`} on this date.`}</span> : (
                               <div className="times">
-                                {times.map((t) => <button key={t.start} className={`time ${t.left === 1 && !u.label ? 'warn' : 'ok'}`} onClick={() => goTime(p, t.start, u.label || t.unit)} aria-label={`${t.start} to ${t.end}`}>{t.start}<small>to {t.end}</small></button>)}
+                                {times.map((t) => <button key={t.start} className={`time ${t.left === 1 && !u.label ? 'warn' : 'ok'}`} onClick={() => goTime(p, t.start, u.label || t.unit)} aria-label={`${t.start} to ${t.end}${t.left === 1 && !u.label ? ', last room free' : ''}`}>{t.start}{t.left === 1 && !u.label && <small className="last">Last room</small>}<small>to {t.end}</small></button>)}
                               </div>
                             )}
                           </div>

@@ -132,6 +132,7 @@ Likelihood (L) and Impact (I): H / M / L.
 | OQ70 | Should a new customer created in "Book for a customer" (FR-TA-092) also verify the phone by OTP, as walk-ins do (C33)? | FR-TA-091a, FR-TA-092, US-8.11 | Not decided. The prototype asks only in "Add a walk-in" |
 | OQ71 | Walk-in OTP limits and cost (C33): 3 wrong tries and 3 sends per number in 10 minutes? Does the OTP message count toward the tenant's message allowance (D27), or is it free because it protects the tenant? | FR-TA-091a, D27 | Assumed: 3 tries, 10 minutes, counts toward the allowance [proposed] |
 | OQ72 | When desks and a cabin or room are booked together (C34), does a promo code discount the cabin or room too, or only the desks? | FR-BA-015, FR-BA-016 | Assumed: desks only [proposed] |
+| OQ73 | Customer reschedule in the booking app (C36): is the cutoff the booking's cancellation policy window, or a fixed 24 hours before the start as in the prototype? | FR-BA-032 | Assumed: the policy window, 24 hours by default [proposed] |
 
 ## 3. Decision log
 

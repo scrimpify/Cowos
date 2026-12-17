@@ -5,7 +5,9 @@
   --secondary:#0B1B3A; --accent:#F2B134; --on-accent:#1A1D1F; --radius:12px; --dim:rgba(0,0,0,.05);
   --font-display:'Inter',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
   --ok:#17703F; --ok-tint:#E3F2E8; --warn:#8F5600; --warn-tint:#FFF1D6; --bad:#B3261E; --bad-tint:#FBE6E4; --info:#1F5A99; --info-tint:#E4EEF9;
-  --ink:var(--text); --seat-free:#7A838D; --seat-booked:#CDD2D8;
+  --ink:var(--text);
+  /* seat states are fixed, never the tenant colour (DESIGN.md, DR3-10A, DR4-1A) */
+  --seat-free:#4A545E; --seat-booked:#858C93; --seat-picked:#2457D6; --seat-tint:#EAF0FD;
   --card-r:20px; --shadow:0 1px 2px rgba(16,24,32,.04), 0 10px 30px -16px rgba(16,24,32,.18); --shadow-lift:0 2px 4px rgba(16,24,32,.06), 0 18px 40px -18px rgba(16,24,32,.28);
 }
 * { box-sizing:border-box; }
@@ -172,9 +174,9 @@ input:disabled { opacity:.6; } .err { color:var(--bad); font-size:.875rem; margi
 .sechead h2.sec { margin:0; }
 .pcards { display:grid; grid-template-columns:1fr; gap:16px; }
 .pcard { display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--line); border-radius:var(--card-r); overflow:hidden; box-shadow:var(--shadow); text-decoration:none; color:var(--text); transition:transform .18s, box-shadow .18s; }
-.pcard:hover { transform:translateY(-2px); box-shadow:var(--shadow-lift); }
+@media (hover: hover) { .pcard:hover { transform:translateY(-2px); box-shadow:var(--shadow-lift); } }
 .pimg { position:relative; aspect-ratio:16/10; overflow:hidden; background:var(--tint); }
-.pimg > :first-child { display:block; width:100%; height:100%; object-fit:cover; transition:transform .4s; } .pcard:hover .pimg > :first-child { transform:scale(1.03); }
+.pimg > :first-child { display:block; width:100%; height:100%; object-fit:cover; transition:transform .25s; } @media (hover: hover) { .pcard:hover .pimg > :first-child { transform:scale(1.03); } }
 .ptype { position:absolute; left:12px; top:12px; display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:999px; background:rgba(255,255,255,.94); color:#1A1D1F; font:650 .75rem var(--font-display); }
 .pbody { padding:14px 16px 16px; display:flex; flex-direction:column; flex:1; }
 .pbody .t { font:700 1.125rem/1.25 var(--font-display); letter-spacing:-.01em; }
@@ -235,10 +237,10 @@ input:disabled { opacity:.6; } .err { color:var(--bad); font-size:.875rem; margi
 .mapwrap { --cell-px:32px; --aisle-px:10px; position:relative; background:var(--surface); border:1px solid var(--line); border-radius:var(--card-r); padding:18px 12px; overflow:auto; max-height:60vh; box-shadow:var(--shadow); }
 .grid { display:grid; gap:5px; width:max-content; margin:0 auto; }
 .seat { position:relative; width:100%; height:100%; min-width:0; display:grid; place-items:center; font:600 .6875rem var(--mono); border:1.5px solid var(--seat-free); border-radius:8px; background:var(--surface); color:var(--text); padding:0; transition:background-color .1s, border-color .1s; }
-.seat:hover:not(.booked):not(.out):not(.other):not(.picked) { border-color:var(--primary); background:var(--tint); }
+.seat:hover:not(.booked):not(.out):not(.other):not(.picked) { border-color:var(--seat-picked); background:var(--seat-tint); }
 .seat.booked { background:var(--seat-booked); border-color:var(--seat-booked); color:#fff; cursor:default; }
 .seat.out { background:repeating-linear-gradient(135deg, var(--surface) 0 4px, var(--seat-booked) 4px 6px); color:var(--muted); cursor:default; }
-.seat.picked { background:var(--primary); border-color:var(--primary); color:var(--on-primary); }
+.seat.picked { background:var(--seat-picked); border-color:var(--seat-picked); color:#fff; }
 .seat.dim { opacity:.3; } .seat.other { background:var(--dim); border-color:var(--line); color:var(--muted); cursor:default; }
 .seat.pulse { animation:pulse .5s 2; } @keyframes pulse { 50% { box-shadow:0 0 0 4px var(--bad); } }
 .seat[data-p~=l] { border-left:5px solid var(--text); } .seat[data-p~=t] { border-top:5px solid var(--text); } .seat[data-p~=r] { border-right:5px solid var(--text); }
@@ -246,11 +248,11 @@ input:disabled { opacity:.6; } .err { color:var(--bad); font-size:.875rem; margi
 .sblock.booked { background:var(--seat-booked); color:#fff; border-color:var(--seat-booked); }
 .legend { display:flex; flex-wrap:wrap; gap:10px 18px; margin:14px 0; font-size:.875rem; align-items:center; } .legend span { display:inline-flex; align-items:center; gap:6px; }
 .legend i { width:18px; height:18px; border:1.5px solid var(--seat-free); border-radius:5px; display:inline-block; background:var(--surface); }
-.legend i.p { background:var(--primary); border-color:var(--primary); } .legend i.b { background:var(--seat-booked); border-color:var(--seat-booked); } .legend i.o { background:repeating-linear-gradient(135deg, var(--surface) 0 3px, var(--seat-booked) 3px 5px); }
+.legend i.p { background:var(--seat-picked); border-color:var(--seat-picked); } .legend i.b { background:var(--seat-booked); border-color:var(--seat-booked); } .legend i.o { background:repeating-linear-gradient(135deg, var(--surface) 0 3px, var(--seat-booked) 3px 5px); }
 .zoom { position:absolute; right:10px; bottom:10px; display:flex; gap:6px; }
 .seatrow { display:flex; flex-wrap:wrap; gap:8px; }
 .seatbtn { min-height:44px; min-width:64px; padding:0 12px; border-radius:12px; border:1px solid var(--border); background:var(--surface); color:var(--text); font:600 .875rem var(--mono); }
-.seatbtn[aria-pressed=true] { background:var(--primary); border-color:var(--primary); color:var(--on-primary); } .seatbtn:disabled { opacity:.4; }
+.seatbtn[aria-pressed=true] { background:var(--seat-picked); border-color:var(--seat-picked); color:#fff; } .seatbtn:disabled { opacity:.4; }
 .photo { height:150px; border-radius:16px; background:var(--tint); display:grid; place-items:center; color:var(--muted); font-size:.875rem; padding:12px; text-align:center; margin-bottom:8px; }
 .seatgrid { display:block; }
 
@@ -549,7 +551,7 @@ body { font-family:var(--font-body); }
 
 /* Cabins and rooms on a desk map can be added to the booking */
 button.sblock { color:var(--text); cursor:pointer; line-height:1.25; }
-button.sblock:hover:not(:disabled):not(.picked) { border-color:var(--primary); background:var(--tint); }
-.sblock.picked { background:var(--primary); border-color:var(--primary); color:var(--on-primary); }
+button.sblock:hover:not(:disabled):not(.picked) { border-color:var(--seat-picked); background:var(--seat-tint); }
+.sblock.picked { background:var(--seat-picked); border-color:var(--seat-picked); color:#fff; }
 .sblock.nosale { border-style:dashed; color:var(--muted); }
 .sblock:disabled { cursor:default; }

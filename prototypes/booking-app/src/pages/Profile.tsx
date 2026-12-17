@@ -90,7 +90,7 @@ export function Profile() {
         <h2 className="sec">Messages from {brand.name}</h2>
         <div className="list">
           <div className="lrow"><span className="grow" style={{ flex: 1 }}>Booking updates on WhatsApp</span><Switch on={me.consent.whatsapp} onChange={(v) => setConsent({ whatsapp: v })} label="Booking updates on WhatsApp" /></div>
-          <div className="lrow"><span className="grow" style={{ flex: 1 }}>Email receipts</span><Switch on={me.emailReceipts !== false} onChange={(v) => set({ emailReceipts: v })} label="Email receipts" /></div>
+          <div className="lrow"><span className="grow" style={{ flex: 1 }}>Invoices and receipts by email<span className="small muted" style={{ display: "block" }}>Always on, so you have them for your accounts</span></span></div>
           <div className="lrow"><span className="grow" style={{ flex: 1 }}>Offers and events</span><Switch on={me.consent.marketing} onChange={(v) => setConsent({ marketing: v })} label="Offers and events" /></div>
         </div>
         <p className="small muted">Consent saved {me.consent.at} via {me.consent.via}.</p>

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams, Navigate } from 'react-router-dom';
 import { Check, ChevronLeft, ChevronRight, MapPin, ShieldCheck, Tag as TagIcon, Users } from 'lucide-react';
-import { inr, periodsOf, unitPrice, useDb, type CancellationPolicy, type Period } from '@cowos/proto-shared';
+import { inr, periodsOf, unitPrice, unitsOf, useDb, type CancellationPolicy, type Period } from '@cowos/proto-shared';
 import { Scene, sceneFor } from '../Scene';
 import { Bar, Header, SupportLine, flowSteps, newDraft, setDraft } from '../lib';
 import { ICONS, fromPrice, goodFor, typeIcon } from './Home';
@@ -65,7 +65,7 @@ export function ProductPage() {
             <span className="typechip"><Ic size={14} /> {p.type}</span>
             <h1 className="pagetitle">{p.name}</h1>
             <p className="lead">{goodFor(p)}</p>
-            {p.type === 'Meeting room' && <p className="muted inl" style={{ marginTop: 4 }}><Users size={15} /> Up to 10 people</p>}
+            {(() => { const caps = unitsOf(db, p.id).map((u) => u.capacity ?? 0).filter(Boolean); if (!caps.length) return null; const lo = Math.min(...caps), hi = Math.max(...caps); return <p className="muted inl" style={{ marginTop: 4 }}><Users size={15} /> {lo === hi ? `Up to ${hi} people` : `${lo} to ${hi} people, by room`}</p>; })()}
 
             {offers.map((o) => <div key={o.id} className="offer"><TagIcon size={18} /><div><b>Use code {o.code}</b> · {o.note ?? `${o.kind === 'percent' ? o.value + '%' : inr(o.value)} off`}, until {new Date(o.validTill + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</div></div>)}
 
