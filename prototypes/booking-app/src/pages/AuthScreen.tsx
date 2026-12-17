@@ -31,11 +31,9 @@ function useCountdown(): [number, (s: number) => void] {
   return [left, setLeft];
 }
 
-/** Photos one after another, cross-fading. Still for anyone who prefers reduced motion. */
+/** The tenant's photos; the customer moves between them with the dots. They never change on their own (no autoplay, 20A). */
 function Slides({ images }: { images: AuthPageConfig['images'] }) {
   const [i, setI] = useState(0);
-  const still = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  useEffect(() => { if (still || images.length < 2) return; const t = setInterval(() => setI((x) => (x + 1) % images.length), 5000); return () => clearInterval(t); }, [images.length, still]);
   if (!images.length) return <div className="authslides empty" />;
   return (
     <div className="authslides">
@@ -76,7 +74,7 @@ export function AuthScreen({ mode }: { mode: 'signin' | 'signup' }) {
     done.current = true;
     signInAs(c.id);
     const first = c.name.split(' ')[0];
-    toast(isNew ? `Welcome to ${brand.name}, ${first}` : `Welcome back, ${first}`);
+    toast(isNew ? `You're signed up, ${first}` : `Signed in as ${first}`);
     nav(next, { replace: true });
   };
 
@@ -235,7 +233,7 @@ function SignUpForm({ cfg, prefill, onDone }: { cfg: AuthPageConfig; prefill: Pr
     const today = new Date().toISOString().slice(0, 10);
     const l = localOf(cc, phone);
     const c: Customer = { id: uid('c'), name: name.trim(), phone: cc === '+91' ? l.replace(/(\d{5})(\d{5})/, '$1 $2') : `${cc} ${l}`, email: email.trim(), company: company.trim() || undefined, joined: today, notes: '', emailReceipts: true,
-      consent: { marketing: consent, whatsapp: consent, at: today, via: 'Booking app' } };
+      consent: { marketing: consent, whatsapp: true, at: today, via: 'Booking app' } }; // booking updates are service messages; offers need the unticked box
     update((d) => { d.customers.push(c); });
     onDone(c, true);
   }

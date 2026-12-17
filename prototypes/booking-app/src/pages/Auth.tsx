@@ -138,7 +138,7 @@ export function AuthFlow({ mode, onDone, idExtra, codeExtra, demoExtra }: AuthFl
       const today = new Date().toISOString().slice(0, 10);
       const ph = via === 'mobile' ? (cc === '+91' ? local.replace(/(\d{5})(\d{5})/, '$1 $2') : `${cc} ${local}`) : extra.replace(/\D/g, '').slice(-10).replace(/(\d{5})(\d{5})/, '$1 $2');
       const c: Customer = { id: uid('c'), name: name.trim(), phone: ph, email: via === 'email' ? email.trim() : extra.trim(), joined: today, notes: '', emailReceipts: true,
-        consent: { marketing: consent, whatsapp: consent, at: today, via: 'Booking app' } };
+        consent: { marketing: consent, whatsapp: true, at: today, via: 'Booking app' } }; // booking updates are service messages; offers need the unticked box
       update((d) => { d.customers.push(c); });
       onDone(c, true);
     });
@@ -215,7 +215,7 @@ export function AuthFlow({ mode, onDone, idExtra, codeExtra, demoExtra }: AuthFl
 
       {step === 'profile' && (
         <form onSubmit={create} noValidate>
-          <h1 className="big">Welcome to {brand.name}</h1>
+          <h1 className="big">What should we call you?</h1>
           <p className="muted authsub">{via === 'mobile' ? 'Your number is verified.' : 'Your email is verified.'} One more thing for your pass and invoice.</p>
           <label className="label" htmlFor="nm">Your name</label>
           <input id="nm" autoComplete="name" value={name} autoFocus onChange={(e) => { setName(e.target.value); setErrs({ ...errs, name: '' }); }} aria-invalid={!!errs.name} aria-describedby={errs.name ? 'nm-err' : undefined} />

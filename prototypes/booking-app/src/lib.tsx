@@ -363,8 +363,8 @@ export function BranchPicker({ onClose, first }: { onClose: () => void; first?: 
     return ps.length ? Math.min(...ps.map((p) => p.prices[per]!)) : undefined;
   };
   return (
-    <Sheet title={first ? `Welcome to ${b.name}` : 'Choose a branch'} onClose={() => (chosen ? onClose() : pick(cur.id))}>
-      <p className="muted" style={{ marginTop: 0 }}>{first ? `${b.name} has ${db.locations.length} branches. Where do you want to work?` : 'Prices, free desks and times change with the branch.'}</p>
+    <Sheet title={first ? 'Where do you want to work?' : 'Choose a branch'} onClose={() => (chosen ? onClose() : pick(cur.id))}>
+      <p className="muted" style={{ marginTop: 0 }}>{first ? `${b.name} has ${db.locations.length} branches. Pick one; you can change it any time.` : 'Prices, free desks and times change with the branch.'}</p>
       <div className="branchlist">
         {db.locations.map((l, i) => {
           const n = db.products.filter((p) => p.locationId === l.id && p.visibility === 'Public').length;
