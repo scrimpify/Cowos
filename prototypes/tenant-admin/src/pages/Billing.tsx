@@ -1,18 +1,16 @@
 import { useState } from 'react';
-import { AlertTriangle, Check, Download, Gift, Info } from 'lucide-react';
-import { addDays, audit, estimateOn, inr, messageLines, niceDate, requestSlabs, serverUsageEstimate, storageSlabs, todayIso, uid, update, useDb, type Plan } from '@cowos/proto-shared';
+import { AlertTriangle, Check, Download, Gift, Info, PauseCircle } from 'lucide-react';
+import { addDays, audit, checkOfferCode, estimateOn, inr, messageLines, niceDate, opsAudit, requestSlabs, serverUsageEstimate, storageSlabs, todayIso, uid, update, updatePlatform, useDb, usePlatform, type Plan } from '@cowos/proto-shared';
 import { Dialog, Field, Page, Tabs, Tag, useToast } from '../ui';
 
 const GST = 0.18;
 const gst = (n: number) => Math.round(n * GST);
 const nextFirst = (iso: string) => { const d = new Date(iso + 'T00:00'); return new Date(d.getFullYear(), d.getMonth() + 1, 2).toISOString().slice(0, 8) + '01'; };
 const CHANNEL: Record<string, string> = { whatsapp: 'WhatsApp', sms: 'SMS', email: 'Email' };
-const OFFERS: Record<string, { ok: boolean; why?: string; text?: string; months?: number }> = {
-  WELCOME6: { ok: true, text: '100% off the plan fee and server usage for 6 months, and ₹500 of messages each month', months: 6 },
-  OLD2025: { ok: false, why: 'This code has expired.' },
-  USEDUP1: { ok: false, why: 'This code has been used up.' },
-  PAUSED1: { ok: false, why: 'This code is paused.' },
-};
+/*
+ * Offer codes come from Super Admin, Offer codes (FR-SA-059), through the shared platform store,
+ * so a code SSPL creates or pauses there is accepted or refused here at once.
+ */
 
 /** Plan and billing: what the tenant pays SSPL (F13). Phase 2 per D22/C27: at launch SSPL runs billing in Super Admin. No wallet (D27). */
 export function Billing() {
@@ -29,7 +27,7 @@ export function Billing() {
 
   const plan = b.plans.find((p) => p.id === b.planId);
   const offerable = b.plans.filter((p) => p.active && p.visibility === 'Public' && (p.type === 'Fixed fee' || b.usagePlanEnabled));
-  const trial = t.status === 'Trial';
+  const trial = t.status === 'Trial' || t.status === 'TrialEnded';
   const unpaid = b.invoices.filter((i) => !i.paid);
   const due = unpaid.slice().sort((a, c) => a.due.localeCompare(c.due))[0];
   const dueAmt = (i: { lines: { amount: number }[] }) => { const s = i.lines.reduce((n, l) => n + l.amount, 0); return s + gst(s); };
@@ -52,12 +50,13 @@ export function Billing() {
   function applyCode() {
     if (b.offer) return setCodeMsg({ ok: false, text: 'You already have a code. One code per business.' });
     if (b.offerAttempts >= 5) return setCodeMsg({ ok: false, text: 'Too many attempts. Try again in an hour.' });
-    const o = OFFERS[code.trim().toUpperCase()];
+    const r = checkOfferCode(code);
     update((d) => { d.billing.offerAttempts += 1; });
-    if (!o) return setCodeMsg({ ok: false, text: 'We could not find that code.' });
-    if (!o.ok) return setCodeMsg({ ok: false, text: o.why! });
-    update((d) => { d.billing.offer = { code: code.trim().toUpperCase(), text: o.text!, monthsLeft: o.months! }; audit(d, 'Pricing', `Entered offer code ${code.trim().toUpperCase()}`); });
-    setCodeMsg({ ok: true, text: o.text! }); setCode('');
+    if (!r.ok) return setCodeMsg({ ok: false, text: r.why });
+    const o = r.offer;
+    update((d) => { d.billing.offer = { code: o.code, text: o.text, monthsLeft: o.freeMonths }; audit(d, 'Pricing', `Entered offer code ${o.code}`); });
+    updatePlatform((p) => { const x = p.offers.find((y) => y.id === o.id)!; x.used += 1; x.usedBy.push(t.brand.name); opsAudit(p, `${t.brand.name} (owner)`, `${t.brand.name}: entered offer code ${o.code} in Tenant Admin`); });
+    setCodeMsg({ ok: true, text: o.text }); setCode('');
   }
   function saveAlert() {
     const n = Number(alertText);
@@ -85,7 +84,7 @@ export function Billing() {
             <input type="text" style={{ width: 200 }} aria-label="Offer code" placeholder="e.g. WELCOME6" value={code} onChange={(e) => { setCode(e.target.value); setCodeMsg(null); }} />
             <button className="btn" disabled={!code.trim()} onClick={applyCode}>Apply</button>
           </div>
-          <p className="hint">Prototype: WELCOME6 works. OLD2025, USEDUP1 and PAUSED1 show why a code is refused.</p>
+          <p className="hint">Prototype: codes are made in Super Admin, Offer codes. WELCOME6 works; OLD2025 and PAUSED1 show why a code is refused.</p>
         </>
       )}
       {codeMsg && <p className="small" style={{ color: codeMsg.ok ? 'var(--success)' : 'var(--error)' }}>{codeMsg.text}</p>}
@@ -295,4 +294,30 @@ function ChoosePlan({ plans, current, trial, initial, onClose }: { plans: Plan[]
       <div className="row"><button className="btn primary" disabled={!chosen} onClick={confirm}>{trial ? 'Choose plan and continue' : 'Schedule switch'}</button><button className="btn" onClick={onClose}>Cancel</button></div>
     </Dialog>
   );
+}
+
+/**
+ * What needs action on the account, set by SSPL in Super Admin (US-9.11, FR-TA-184, FR-SA-011).
+ * Shown above every Tenant Admin page; nothing shows when nothing needs action.
+ */
+export function AccountBanner() {
+  const db = useDb();
+  const p = usePlatform();
+  const t = db.tenant;
+  const today = todayIso();
+  const late = db.billing.invoices.filter((i) => !i.paid && i.due < today).sort((a, b) => a.due.localeCompare(b.due))[0];
+  const contact = <a href="mailto:support@scrimpifysoftware.com">Contact Cowos</a>;
+  if (t.status === 'Suspended') {
+    const why = p.tenants.find((x) => x.id === 'lakeside')?.suspendedReason;
+    return <div className="alert bad" role="status"><PauseCircle size={18} /><div><b>Your account is suspended by Cowos.</b> Your website and booking app show a paused page and you cannot publish.{why ? ` Reason: ${why}.` : ''} {contact}</div></div>;
+  }
+  if (late || t.status === 'PastDue') {
+    const amt = late ? late.lines.reduce((n, l) => n + l.amount, 0) : 0;
+    return <div className="alert bad" role="status"><AlertTriangle size={18} /><div><b>Your Cowos invoice is overdue.</b>{late ? <> {inr(amt + gst(amt))} incl. GST was due on {niceDate(late.due)}. <a href="#/billing">Pay with the payment link</a></> : <> {contact}</>}</div></div>;
+  }
+  if (t.status === 'TrialEnded') {
+    const grace = p.tenants.find((x) => x.id === 'lakeside')?.trial?.graceDays ?? p.settings.graceDays;
+    return <div className="alert warn" role="status"><AlertTriangle size={18} /><div><b>Your trial has ended.</b> Your site stays live until {niceDate(addDays(today, grace))}. Agree a plan with us to keep taking bookings. {contact}</div></div>;
+  }
+  return null;
 }

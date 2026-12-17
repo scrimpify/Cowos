@@ -1,0 +1,50 @@
+/* The tenant website takes every colour and font from the tenant's brand (SitePreview, BrandPage).
+   Only the prototype bar and the theme comparison page have their own neutral look. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; }
+button { font: inherit; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* Prototype controls: neutral, clearly not the tenant's site */
+.pb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 16px; background: #1F2328; color: #E6E8EA; font: 13px/1.4 system-ui, sans-serif; }
+.pb a { color: #9CC7FF; min-height: 32px; display: inline-flex; align-items: center; }
+.pb label { display: inline-flex; align-items: center; gap: 6px; }
+.pb select { font: inherit; height: 30px; border-radius: 6px; border: 1px solid #5A626B; background: #2B3036; color: #fff; padding: 0 8px; }
+.pb-tag { background: #F2B134; color: #1A1D1F; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+.pb-host { font-family: 'IBM Plex Mono', ui-monospace, monospace; color: #B8BEC4; }
+.pb-state { color: #FFB4AB; }
+.pb-close { margin-left: auto; background: none; border: 1px solid #5A626B; color: #E6E8EA; border-radius: 6px; height: 30px; padding: 0 10px; cursor: pointer; }
+.pb-reopen { position: fixed; left: 12px; bottom: 76px; z-index: 50; background: #1F2328; color: #fff; border: 0; border-radius: 6px; padding: 8px 12px; font: 600 12px system-ui, sans-serif; cursor: pointer; opacity: .85; }
+
+/* Compare the five themes */
+.cmp { max-width: 1320px; margin: 0 auto; padding: 32px 24px 64px; font: 15px/1.55 system-ui, sans-serif; color: #17201D; background: #F6F7F8; }
+.cmp h1 { font-size: 28px; margin: 0 0 8px; letter-spacing: -0.02em; }
+.cmp > p { max-width: 760px; color: #4A545E; margin: 0 0 28px; }
+.cmp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 24px; }
+.cmp-card { background: #fff; border: 1px solid #E1E4EA; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+.cmp-shot { display: block; width: 100%; padding: 0; border: 0; border-bottom: 1px solid #E1E4EA; background: #fff; cursor: pointer; }
+.cmp-shot:hover { opacity: .92; }
+.scaled { width: 100%; overflow: hidden; }
+.cmp-meta { padding: 16px 18px 18px; }
+.cmp-meta h2 { font-size: 18px; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+.cmp-meta p { margin: 0 0 8px; color: #4A545E; }
+.cmp-meta .cmp-facts { font-size: 13px; }
+.cmp-meta a { color: #1F4CC0; display: inline-flex; min-height: 44px; align-items: center; }
+.cmp-pub { font-size: 12px; font-weight: 600; background: #E3F2E8; color: #17703F; padding: 2px 8px; border-radius: 6px; }
+@media (max-width: 640px) { .cmp-grid { grid-template-columns: 1fr; } .cmp { padding: 20px 16px 48px; } }
+
+/* Plain brand page: suspended, 404, not published, booking app only */
+.bp { min-height: 100vh; display: flex; flex-direction: column; }
+.bp-head { display: flex; align-items: center; gap: 12px; padding: 14px 24px; border-bottom: 1px solid; font-family: var(--display); font-size: 18px; }
+.bp-logo { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px; font-weight: 700; font-size: 14px; }
+.bp-main { flex: 1; width: 100%; max-width: 640px; margin: 0 auto; padding: 64px 24px; }
+.bp-main h1 { font-family: var(--display); font-size: clamp(28px, 5vw, 40px); line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.01em; }
+.bp-lead { font-size: 1.15em; color: var(--muted); margin: 0 0 24px; }
+.bp-note { margin-top: 32px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 16px; }
+.bp-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.bp-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: var(--radius); background: var(--p); color: var(--op); border: 2px solid var(--p); font-weight: 600; text-decoration: none; }
+.bp-btn.ghost { background: transparent; color: inherit; border-color: currentColor; }
+.bp-foot { padding: 14px 24px; }
+.bp-foot a { color: #fff; opacity: .85; min-height: 44px; display: inline-flex; align-items: center; }

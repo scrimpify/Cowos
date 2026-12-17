@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Check } from 'lucide-react';
 import { FONT_PAIRS, rolesFor, type AuthPageConfig, type Brand } from '@cowos/proto-shared';
-import { useBrandFonts } from './SitePreview';
+import { useBrandFonts } from '@cowos/proto-shared';
 
 /** The booking app's signed-out screen as the tenant designed it, in their brand. Mirrors booking-app/src/pages/AuthScreen.tsx. */
 export function AuthPreview({ brand, cfg, dark, device }: { brand: Brand; cfg: AuthPageConfig; dark: boolean; device: 'phone' | 'desktop' }) {

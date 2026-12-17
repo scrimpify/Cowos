@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronRight, Columns2, Eye, EyeOff, Globe, Image as ImageIcon, Laptop, LayoutList, Lock, LogIn, Maximize2, Moon, Paintbrush, PanelTop, Settings2, Smartphone, Sun, Tablet, Trash2, Upload } from 'lucide-react';
 import { applyTheme, authPageOf, contrast, FONT_PAIRS, readImageFile, SECTION_META, THEMES, update, useDb, words, type AuthPageConfig, type Brand, type Section, type SectionStyle, type ThemeKey } from '@cowos/proto-shared';
 import { Field, OptionCards, Switch, Tag, useToast } from '../ui';
-import { DEVICE_W, SitePreview, type Device } from './SitePreview';
+import { DEVICE_W, SitePreview, type Device } from '@cowos/proto-shared';
 import { BookingPreview } from './BookingPreview';
 import { AuthPreview } from './AuthPreview';
 
@@ -60,7 +60,7 @@ export function SiteBuilder({ status, footer, address }: { status: ReactNode; fo
 
   const setSection = (id: string, fn: (s: Section) => void) => update((d) => { fn(d.tenant.site.sections.find((s) => s.id === id)!); });
   const section = site.sections.find((s) => s.id === sel);
-  const previewProps = { brand, dark, products: db.products, location: db.locations[0] };
+  const previewProps = { brand, dark, products: db.products, location: db.locations[0], locations: db.locations };
   const host = db.tenant.domain.choice === 'own' && db.tenant.domain.ownDomain ? `www.${db.tenant.domain.ownDomain}` : `${db.tenant.domain.slug}.sites.scrimpifysoftware.com`;
   const bookHost = db.tenant.domain.choice === 'own' && db.tenant.domain.ownDomain ? `booking.${db.tenant.domain.ownDomain}` : `${db.tenant.domain.slug}.booking.scrimpifysoftware.com`;
 

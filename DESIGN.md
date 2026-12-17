@@ -1,10 +1,10 @@
 ---
 # gstack: design-md-format=spec
 name: Cowos
-description: Two looks. Tenant Admin is "Ink and teal" (2026-12-17) - Plus Jakarta Sans, a deep ink-green sidebar, a warm paper ground, white panels, one teal accent and an amber signal. Super Admin and the marketing site stay "Dense and professional" - compact Inter, a cool grey ground, a navy sidebar and one blue accent. Both stay quiet enough that each coworking space's own brand is the loudest thing on every tenant screen.
+description: Each app has its own look (owner, 2026-12-17). Tenant Admin and the Cowos marketing site share "Ink and teal" - Plus Jakarta Sans, deep ink-green, a warm paper ground, white panels, one teal accent and an amber signal - so an owner moves from the marketing site into sign-up and Tenant Admin without a visual break. Super Admin is "Dense and professional" - compact Inter, a cool grey ground, a navy sidebar and one blue accent. The booking app and tenant websites wear the tenant's brand. Both stay quiet enough that each coworking space's own brand is the loudest thing on every tenant screen.
 colors:
-  # Platform: Super Admin and the marketing site ("Dense and professional"). Light / dark pairs.
-  # Tenant Admin uses its own "ta-" set below (2026-12-17).
+  # Super Admin ("Dense and professional"). Light / dark pairs.
+  # Tenant Admin and the marketing site use the "ta-" set below (2026-12-17).
   ground: "#F7F8FA"
   ground-dark: "#0B1220"
   surface: "#FFFFFF"
@@ -307,7 +307,9 @@ components:
 
 **Booking app structure, "Soft app" (owner decision 2026-12-17):** a friendly phone app that wears the tenant's brand (D19). Colours, fonts, the button corner and light or dark all come from the tenant's published brand; the structure below is the same for every tenant. Rounded white cards with a soft shadow on the tenant's background, a 720px column, 16px body text, 46px buttons and 48px inputs, rounded chips and tags, a translucent top bar and a four-tab bottom bar. Seat, check-in and status colours stay fixed. It replaces the flat "plain rows" booking app of Design Reviews 1 to 4 (see the Decisions Log).
 
-**Creative North Star (Super Admin and the marketing site):** Dense and professional: a compact, data-first workspace in the manner of a modern SaaS dashboard. Flat white panels on a cool grey ground, small Inter type, a navy sidebar and one blue accent, with no colour personality beyond that so the tenant's brand owns every screen it appears on. (Revised 2026-12-09 after the Plaster and Ink, terracotta, signage and light-and-airy looks were tried in the prototypes and the owner chose this direction.)
+**Cowos marketing site, "Ink and teal" (owner decision 2026-12-17):** the marketing site uses the Tenant Admin `ta-` tokens and Plus Jakarta Sans, so the owner's first look at Cowos is the same product they will work in. It is a Persuade surface, so it is roomier than Tenant Admin: 16px body, large tight display headings, ink-green bands for the header, dark sections and the footer, real photos of coworking spaces, teal for every action, amber only as a fill. Every page is written for a coworking owner who is not technical: one idea per section, plain words, prices with "+ GST", and one clear next step.
+
+**Creative North Star (Super Admin):** Dense and professional: a compact, data-first workspace in the manner of a modern SaaS dashboard. Flat white panels on a cool grey ground, small Inter type, a navy sidebar and one blue accent, with no colour personality beyond that so the tenant's brand owns every screen it appears on. (Revised 2026-12-09 after the Plaster and Ink, terracotta, signage and light-and-airy looks were tried in the prototypes and the owner chose this direction.)
 
 **The one thing to remember:** "It looks like my own brand." Every decision below is tested against it (owner answer, design consultation 2026-11-30).
 
@@ -323,12 +325,12 @@ components:
 **Reference sites:** none; competitive research was skipped by the owner.
 
 **Key characteristics:**
-- Super Admin and marketing: cool grey ground, white panels with a 1px border and no shadow, a navy sidebar. Tenant Admin: warm paper ground, white 14px panels with a 1px border, an ink-green sidebar. The only strong colour on a tenant surface is the tenant's.
+- Super Admin: cool grey ground, white panels with a 1px border and no shadow, a navy sidebar. Tenant Admin and marketing: warm paper ground, white 14px panels with a 1px border, an ink-green sidebar. The only strong colour on a tenant surface is the tenant's.
 - Super Admin and Tenant Admin: plain rows and columns inside flat panels, never stacked card grids (32A). Booking app (2026-12-17): rounded cards are allowed; Home shows product photo cards (16:10) in a one- to three-column grid, and My bookings shows one card per booking.
 - Super Admin: compact, 14px body, 34px controls, 52px top bar. Tenant Admin: 14.5px body, 40px controls (44px tap targets on phones), 64px top bar, 248px sidebar. Booking app: 16px body, 46px buttons, 48px inputs, 40px chips.
 - Money is always tabular and always says whether GST is included.
 - Codes and seat labels are set in IBM Plex Mono so 0/O and 1/I/l never get confused.
-- One warm fill marks Cowos itself: marigold on Super Admin and marketing, the amber `ta-signal` in Tenant Admin (count badges, the trial meter, the active builder tool).
+- One warm fill marks Cowos itself: marigold on Super Admin, the amber `ta-signal` in Tenant Admin and on the marketing site (count badges, the trial meter, the active builder tool).
 
 ## Colors
 
@@ -360,7 +362,7 @@ components:
 
 **Tenant Admin face (2026-12-17):** **Plus Jakarta Sans** (weight 400 to 800) for every Tenant Admin heading, label and body line. It has ₹ and tabular figures; the ₹ subset rule below applies to it. Scale: h1 26px (24px on phones), h2 19px, h3 16px, all 700 with slightly tight tracking; body 14.5px with 1.55 line height; small and labels 13px; money 700 with tabular figures. Codes, references and seat labels stay in IBM Plex Mono.
 
-**Platform faces (Super Admin and marketing; verified on Google Fonts 2026-11-30, ₹ glyph checked in each):**
+**Platform faces (Super Admin; the marketing site uses Plus Jakarta Sans as Tenant Admin does; verified on Google Fonts 2026-11-30, ₹ glyph checked in each):**
 - **Inter** (weight 400 to 700): every platform face, display, titles, UI and body. Chosen for density and legibility at small sizes under any tenant colour. It has tabular figures (`tnum`) and ₹. Display and titles are 600 with tight tracking (-0.02em to -0.03em). Archivo and Public Sans are retired from the platform (2026-12-09).
 - **IBM Plex Mono** (weight 400/500): check-in codes, OTP displays, booking references and seat labels in admin lists. It has no ₹ glyph, so it never sets money.
 - The booking app's default brand font pair is `pro-a` (Inter), added to the catalogue below; tenants may pick any pair.
@@ -407,7 +409,7 @@ The proposed pairs must be checked on Google Fonts for the ₹ glyph and their I
 
 **Booking app (2026-12-17):** cards, lists and the floor and segment tracks use a soft shadow `0 1px 2px rgba(16,24,32,.04), 0 10px 30px -16px rgba(16,24,32,.18)`; a product card lifts 2px and its photo zooms 3% on hover (pointer devices only, never on touch, 250ms at most, instant with reduced motion); sheets use `0 -12px 40px rgba(0,0,0,.2)`; the top and bottom bars are translucent with a blur.
 
-**Super Admin and marketing:** flat. Depth comes from 1px borders and tint steps (ground, surface, sunken). The only shadow is on sheets, dialogs, popovers and menus: `0 8px 24px rgba(16,18,20,.16)` light, `rgba(0,0,0,.5)` dark. No glow, no frosted glass, no shadow on panels, rows or buttons.
+**Super Admin and marketing:** flat (marketing follows the Tenant Admin rule above for dialogs). Depth comes from 1px borders and tint steps (ground, surface, sunken). The only shadow is on sheets, dialogs, popovers and menus: `0 8px 24px rgba(16,18,20,.16)` light, `rgba(0,0,0,.5)` dark. No glow, no frosted glass, no shadow on panels, rows or buttons.
 
 ## Shapes
 
@@ -415,7 +417,7 @@ The proposed pairs must be checked on Google Fonts for the ₹ glyph and their I
 
 **Booking app (2026-12-17):** the tenant's button corner (`--radius`, 12px by default) for buttons and inputs; 16px for banners, notes, offers and segmented tracks; 20px for cards and lists; 24px for sheet tops and the confirmation image; chips, tags, toggles and the active bottom-tab marker are fully rounded. Seat cells stay 8px.
 
-**Super Admin and marketing:** radius hierarchy 6px for seat cells, chips, segmented-control items and status tags; 8px for buttons, inputs and tabs; 10px for panels and photo cards; 14px for sheets and dialogs. No pill buttons; `full` is for avatars, switch thumbs and radio dots only. Nested radius = outer radius minus the gap.
+**Marketing:** the Tenant Admin radii (10px buttons and inputs, 14px panels and photos). **Super Admin:** radius hierarchy 6px for seat cells, chips, segmented-control items and status tags; 8px for buttons, inputs and tabs; 10px for panels and photo cards; 14px for sheets and dialogs. No pill buttons; `full` is for avatars, switch thumbs and radio dots only. Nested radius = outer radius minus the gap.
 
 ## Components
 
@@ -483,4 +485,5 @@ Base: shadcn/ui on Radix, React + TypeScript, CSS-variable tokens (08 §3, §9).
 | 2026-12-07 | Owner background colour with derived surface, text and border roles; SeatSheet and PhotoField components | Pack v0.6 00 §C20, §C21 |
 | 2026-12-17 | Booking app structure is "Soft app": rounded 20px cards with a soft shadow, 16px body, 46px buttons, 48px inputs, rounded chips and tags, photo cards on Home, a card per booking, six OTP boxes | Owner kept the booking app redesign of 2026-12-16 and asked the docs to follow the prototypes. Supersedes for the booking app only: 32A (no cards), 19A's plain-list Home, 27A's single OTP input and the 40px booking app controls above. Colours and fonts still come from the tenant (D19). Fixed in the prototype at the same time: seat colours no longer use the tenant colour, the booked seat is #858C93 (it was #CDD2D8, 1.9:1), the sign-in photos no longer change on their own (20A), floor tabs are an ARIA tab list (DR5-5A), and "Welcome to" is gone (21A) |
 | 2026-12-17 | Tenant Admin look is "Ink and teal": Plus Jakarta Sans, ink-green #12302B sidebar 248px, warm #F6F4EF ground, teal #0F766E primary, amber #E8A33D signal, 40px controls, 64px top bar, radii 6/8/10/14/18 | Owner kept the prototype redesign of 2026-12-16 (commit 889a19c) over the 2026-12-09 look. Tenant Admin only; Super Admin and marketing keep "Dense and professional". Two values changed for contrast: input border #8F897D (was #D3CEC3, 1.6:1) and success #137537 (was #15803D, 4.4:1 on its tint). Still to do in the prototype: the owner's colour (R1), dark mode, 44px phone targets, sheets on phones (DR3-14A), the fixed seat colours and the amber active builder tool |
+| 2026-12-17 | Each Sprint 2 app has its own look. The marketing site moves to Tenant Admin's "Ink and teal"; Super Admin keeps "Dense and professional"; tenant websites render through the same component as the website builder's preview, so the live site is exactly the builder's sample | Owner asked (2026-12-17) for Tenant Admin and the marketing site to match, everything clear for tenants, the tenant websites to match the builder's samples, and each Sprint 2 app to look different. Supersedes, for the marketing site only, the 2026-12-09 "Dense and professional" look |
 | 2026-12-09 | Look revised to "Dense and professional": Inter and IBM Plex Mono, blue #2457D6 primary, navy #0B1B3A sidebar, flat 10px panels, compact controls, radii 6/8/10/14 | Owner rejected four prototype looks (terracotta, signage, light and airy) and chose this direction; prototypes in `prototypes/` implement it. Supersedes the Plaster and Ink palette, the Archivo, Public Sans and JetBrains Mono faces and the 3/6/10 radii above |

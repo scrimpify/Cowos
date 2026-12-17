@@ -41,10 +41,10 @@ export function SignUp() {
   const [step, setStep] = useState<Step>('start');
   const [google, setGoogle] = useState(false);
   const [email, setEmail] = useState(sp.get('email') ?? '');
-  const [name, setName] = useState('');
+  const [name, setName] = useState(sp.get('name') ?? ''); // pre-filled from the marketing site's sign-up start (Sprint 2, P4)
   const [pw, setPw] = useState('');
   const [cc, setCc] = useState('+91');
-  const [mobile, setMobile] = useState('');
+  const [mobile, setMobile] = useState((sp.get('mobile') ?? '').replace(/\D/g, '').slice(-10));
   const [code, setCode] = useState('');
   const [tries, setTries] = useState(CODE_TRIES);
   const [viaWa, setViaWa] = useState(false);

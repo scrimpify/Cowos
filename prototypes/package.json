@@ -4,13 +4,19 @@
   "workspaces": [
     "shared",
     "tenant-admin",
-    "booking-app"
+    "booking-app",
+    "tenant-site",
+    "marketing",
+    "super-admin"
   ],
   "scripts": {
     "admin": "npm run dev -w tenant-admin",
     "booking": "npm run dev -w booking-app",
-    "typecheck": "npm run typecheck -w tenant-admin && npm run typecheck -w booking-app",
-    "build:demo": "npm run build -w tenant-admin -- --base=/admin/ && npm run build -w booking-app -- --base=/booking/",
+    "site": "npm run dev -w tenant-site",
+    "marketing": "npm run dev -w marketing",
+    "ops": "npm run dev -w super-admin",
+    "typecheck": "npm run typecheck -w tenant-admin && npm run typecheck -w booking-app && npm run typecheck -w tenant-site && npm run typecheck -w marketing && npm run typecheck -w super-admin",
+    "build:demo": "npm run build -w tenant-admin -- --base=/admin/ && npm run build -w booking-app -- --base=/booking/ && npm run build -w tenant-site -- --base=/site/ && npm run build -w marketing -- --base=/marketing/ && npm run build -w super-admin -- --base=/ops/",
     "demo": "npm run build:demo && node serve.mjs",
     "build:site": "npm run build:demo && node build-site.mjs"
   }
