@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { CalendarPlus, Check, Download, MapPin, QrCode } from 'lucide-react';
-import { inr, longDay, seatsOf, useDb, type Booking, type Db } from '@cowos/proto-shared';
+import { inr, longDay, passesLeft, seatsOf, useDb, type Booking, type Db } from '@cowos/proto-shared';
 import { Scene, sceneFor } from '../Scene';
 import { Bar, Header, Sheet, SupportLine, download, useBrand, useCustomer, locOf } from '../lib';
 import { groupOf, groupTotal } from '../flow';
@@ -44,6 +44,7 @@ export function Confirmed() {
   const p = db.products.find((x) => x.id === b.productId)!;
   const inv = db.invoices.find((i) => i.bookingId === b.id && i.kind === 'Invoice');
   const total = groupTotal(bs);
+  const pp = b.packPurchaseId ? db.packPurchases.find((x) => x.id === b.packPurchaseId) : undefined;
   const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locOf(db, b.productId).address + ' ' + locOf(db, b.productId).city)}`;
   const g = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(p.name + ' at ' + brand.name)}&dates=${b.date.replace(/-/g, '')}T${(b.start === '00:00' ? '0900' : b.start.replace(':', ''))}00/${(b.endDate ?? b.date).replace(/-/g, '')}T${(b.end === '23:59' ? '1800' : b.end.replace(':', ''))}00&location=${encodeURIComponent(locOf(db, b.productId).address)}`;
   return (
@@ -58,7 +59,9 @@ export function Confirmed() {
           <div className="kv"><span>Booking</span><span className="mono">{b.ref}{bs.length > 1 ? ` +${bs.length - 1}` : ''}</span></div>
           <div className="kv"><span>{bs.length > 1 ? 'Booked' : 'Seat'}</span><span>{bs.length > 1 ? bs.map((x) => x.seatLabel).join(', ') : placeText(db, b)}</span></div>
           <div className="kv"><span>When</span><span>{longDay(b.date)}{b.endDate ? ` to ${longDay(b.endDate)}` : ` · ${b.start}–${b.end}`}</span></div>
-          <div className="kv"><span>Paid</span><span>{inr(total)} <small className="muted" style={{ fontWeight: 400 }}>incl. GST</small></span></div>
+          {/* C40: paid with day passes from a pack, which was invoiced when bought */}
+          {pp ? <div className="kv"><span>Paid with</span><span>{bs.length === 1 ? '1 day pass' : `${bs.length} day passes`} <small className="muted" style={{ fontWeight: 400 }}>{passesLeft(pp)} left</small></span></div>
+            : <div className="kv"><span>Paid</span><span>{inr(total)} <small className="muted" style={{ fontWeight: 400 }}>incl. GST</small></span></div>}
         </div>
         <button className="btn primary block" onClick={() => nav(`/pass/${b.ref}`)}><QrCode size={18} /> Show entry pass</button>
         <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
@@ -69,7 +72,7 @@ export function Confirmed() {
           <a className="btn block" href={g} target="_blank" rel="noreferrer">Google Calendar</a>
           <button className="btn block" style={{ marginTop: 8 }} onClick={() => { download(`${b.ref}.ics`, ics(db, b, p.name), 'text/calendar'); setCal(false); }}>Download .ics file (Apple, Outlook)</button>
         </Sheet>}
-        <p style={{ marginTop: 16 }}>{prep || !inv ? <span className="muted">Invoice being prepared…</span> : <button className="linkbtn" onClick={() => download(`${inv.number.replace(/\//g, '-')}.html`, invoiceHtml(db, inv, b.billTo ? db.companies.find((c) => c.id === b.billTo)?.name ?? customer.name : customer.name, b.billTo ? db.companies.find((c) => c.id === b.billTo)?.gstin : undefined), 'text/html')}><Download size={14} style={{ verticalAlign: 'middle' }} /> Download GST invoice {inv.number}</button>}</p>
+        {!pp && <p style={{ marginTop: 16 }}>{prep || !inv ? <span className="muted">Invoice being prepared…</span> : <button className="linkbtn" onClick={() => download(`${inv.number.replace(/\//g, '-')}.html`, invoiceHtml(db, inv, b.billTo ? db.companies.find((c) => c.id === b.billTo)?.name ?? customer.name : customer.name, b.billTo ? db.companies.find((c) => c.id === b.billTo)?.gstin : undefined), 'text/html')}><Download size={14} style={{ verticalAlign: 'middle' }} /> Download GST invoice {inv.number}</button>}</p>}
         <p><Link to="/bookings">See all my bookings</Link></p>
         <SupportLine />
       </main>

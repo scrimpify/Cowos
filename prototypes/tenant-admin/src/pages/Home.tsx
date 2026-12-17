@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Armchair, ArrowRight, CalendarDays, Check, CheckCircle2, Copy, ExternalLink, FileText, Inbox, Landmark, LayoutGrid, Palette, Plus, ShieldCheck, Users, Wallet } from 'lucide-react';
-import { addDays, audit, blankCells, checkGstin, inr, periodsOf, PERIOD_LABEL, rowsOfDesks, THEMES, todayIso, uid, update, useDb, type Period, type ThemeKey } from '@cowos/proto-shared';
+import { addDays, audit, blankCells, checkGstin, inr, periodsOf, PERIOD_LABEL, rowsOfDesks, THEMES, todayIso, uid, update, useDb, type Period, type ThemeKey, isoDate } from '@cowos/proto-shared';
 import { Field, Tag, useToast } from '../ui';
 import { bookingsAt, mapsAt, floorsAt, productsAt, useLoc } from '../loc';
 import { FrontDesk } from './Today';
@@ -41,7 +41,7 @@ export function Home() {
     { id: 'seat', title: 'Seat map', sub: 'Desks, cabins and rooms', done: maps.some((m) => m.publishedAt) },
     { id: 'site', title: t.siteMode === 'bookingOnly' ? 'Booking app' : 'Website', sub: !t.siteMode ? 'Website or booking app only' : t.siteMode === 'bookingOnly' ? 'Colours, link for your site, publish' : 'Colours, theme, publish', done: !!t.siteMode && sitePublished },
     { id: 'gst', title: 'GST number', sub: 'For your tax invoices', done: t.gstin.status === 'Verified' },
-    { id: 'rzp', title: 'Get paid', sub: 'Razorpay check (KYC)', done: t.razorpay.kyc === 'Verified' },
+    { id: 'rzp', title: 'Get paid', sub: 'Connect your Razorpay account', done: t.razorpay.kyc === 'Verified' || !!t.razorpay.connectedVia },
     { id: 'terms', title: 'Go live', sub: 'Accept the terms', done: t.termsAccepted },
   ];
   const done = steps.filter((s) => s.done).length;
@@ -58,7 +58,7 @@ export function Home() {
   const desksBooked = todays.filter((b) => db.products.find((p) => p.id === b.productId)?.type === 'Hot desk').length;
   const week = Array.from({ length: 7 }, (_, i) => {
     const iso = addDays(today, i);
-    return { iso, label: new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short' }), n: here.filter((b) => b.date === iso && b.status !== 'Cancelled').length };
+    return { iso, label: isoDate(iso).toLocaleDateString('en-IN', { weekday: 'short' }), n: here.filter((b) => b.date === iso && b.status !== 'Cancelled').length };
   });
   const maxN = Math.max(1, ...week.map((d) => d.n));
   const activity = here.flatMap((b) => b.events.map((e) => ({ at: e.at, text: `${db.customers.find((c) => c.id === b.customerId)?.name}: ${e.text}` }))).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 6);
@@ -408,13 +408,13 @@ function StepKyc() {
   const r = db.tenant.razorpay;
   return (
     <>
-      <Head title="Razorpay KYC" text="Razorpay needs to verify your business before card and UPI payments settle to your bank. Until then the booking app runs in test mode." done={r.kyc === 'Verified'} />
+      <Head title="Connect Razorpay" text="Customers pay into your own Razorpay account, so the money goes to your bank, not to Cowos. Sign in to an account you already have, paste its API keys, or create one here. Until then the booking app runs in test mode." done={r.kyc === 'Verified' || !!r.connectedVia} />
       <div className="grid2" style={{ marginBottom: 6 }}>
-        <div className="card soft pad"><b>Have these ready</b><ul className="ticks small">{['PAN of the business and of one director or owner', 'Bank account number and IFSC', 'GST certificate or shop licence', 'Aadhaar of the signatory (OTP)'].map((x) => <li key={x}><Check size={15} />{x}</li>)}</ul></div>
-        <div className="card soft pad"><b>What happens</b><p className="small muted" style={{ marginTop: 8 }}>About 10 minutes to fill in. Razorpay usually verifies within 2 working days. We tell you by email and WhatsApp, and live payments switch on by themselves.</p><p className="small" style={{ margin: 0 }}>Status: <Tag kind={r.kyc === 'Verified' ? 'ok' : 'warn'}>{r.kyc === 'Verified' ? 'Verified · live payments on' : 'Not started · test mode'}</Tag></p></div>
+        <div className="card soft pad"><b>No Razorpay account yet? Have these ready</b><ul className="ticks small">{['PAN of the business and of one director or owner', 'Bank account number and IFSC', 'GST certificate or shop licence', 'Aadhaar of the signatory (OTP)'].map((x) => <li key={x}><Check size={15} />{x}</li>)}</ul></div>
+        <div className="card soft pad"><b>What happens</b><p className="small muted" style={{ marginTop: 8 }}>About 10 minutes to fill in. Razorpay usually verifies within 2 working days. We tell you by email and WhatsApp, and live payments switch on by themselves.</p><p className="small" style={{ margin: 0 }}>Status: <Tag kind={r.mode === 'Live' ? 'ok' : 'warn'}>{r.mode === 'Live' ? 'Connected · live payments on' : r.connectedVia ? 'Connected · test keys' : r.kyc === 'Under review' ? 'Razorpay is checking · test mode' : 'Not connected · test mode'}</Tag></p></div>
       </div>
       <Foot>
-        <Link className="btn primary" to="/payments/kyc"><Landmark size={16} />{r.kyc === 'Verified' ? 'View KYC details' : 'Start Razorpay KYC'}</Link>
+        <Link className="btn primary" to="/payments"><Landmark size={16} />{r.kyc === 'Verified' || r.connectedVia ? 'See your Razorpay account' : 'Connect Razorpay'}</Link>
       </Foot>
     </>
   );

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { Db } from './types';
-import { makeSeed } from './seed';
+import { makeSeed, sampleExtras } from './seed';
 
 // One mock database shared by every prototype app on the same browser origin.
 // Apps run on different ports in development, so each keeps its own copy until
@@ -13,9 +13,9 @@ const listeners = new Set<() => void>();
 function load(): Db {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return saffron(JSON.parse(raw) as Db);
+    if (raw) return sampleExtras(saffron(JSON.parse(raw) as Db));
   } catch { /* fall through to seed */ }
-  return makeSeed();
+  return sampleExtras(makeSeed());
 }
 
 /** One-time update (2026-12-16): demo data saved with the old blue look moves to the Saffron colour set the owner chose. */
@@ -32,6 +32,9 @@ function persist() {
   listeners.forEach((l) => l());
 }
 
+// Another app open in another tab on the same origin changed the data: pick it up.
+if (typeof window !== 'undefined') window.addEventListener('storage', (e) => { if (e.key === KEY) { db = load(); listeners.forEach((l) => l()); } });
+
 export function getDb(): Db { return db; }
 
 /** Change the database. The recipe may mutate the draft it is given. */
@@ -43,7 +46,7 @@ export function update(recipe: (draft: Db) => void): void {
 }
 
 export function resetDemoData(): void {
-  db = makeSeed();
+  db = sampleExtras(makeSeed());
   persist();
 }
 

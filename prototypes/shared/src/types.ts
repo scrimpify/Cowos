@@ -70,6 +70,9 @@ export interface Location {
   holidays: { date: string; name: string }[];
   checkInWindowMins: number; // C18: validate a booking this long before and after start
   selfCheckIn: boolean; // C28: customers scan the door QR
+  wifi?: { name: string; password: string }; // C39: shown on the pass once the customer is checked in
+  arrival?: string; // C39: how to find the space and get in, shown on the pass and the confirmation
+  houseRules?: string[]; // C39: up to 5 short rules, shown after check-in
 }
 
 export interface Floor {
@@ -186,6 +189,40 @@ export interface Booking {
   addOns?: { name: string; price: number }[];
   checkedInAt?: string;
   group?: string; // bookings paid together (several seats)
+  packPurchaseId?: string; // C40: paid with a day pass from this pack, not with money
+  guests?: Guest[]; // C40: people the booker invited to a meeting room
+}
+
+/** C40: someone invited to a meeting-room booking. They get their own pass and check in with it. */
+export interface Guest {
+  id: string;
+  name: string;
+  phone: string;
+  addedAt: string;
+  arrivedAt?: string; // HH:mm; the booker is told on WhatsApp
+}
+
+/** C40: a bundle of day passes the tenant sells, for one workspace, used within a number of days. */
+export interface PassPack {
+  id: string;
+  name: string;
+  productId: string; // the day product the passes are for
+  passes: number;
+  price: number; // what the customer pays, including GST
+  validDays: number;
+  active: boolean;
+}
+
+/** C40: a pack a customer bought. One pass is used per desk per day. */
+export interface PackPurchase {
+  id: string;
+  packId: string;
+  customerId: string;
+  bought: string; // yyyy-mm-dd
+  expires: string; // last day a pass can be used for
+  passes: number;
+  usedBookingIds: string[];
+  invoiceId?: string;
 }
 
 export interface Customer {
@@ -278,6 +315,7 @@ export interface Invoice {
   gst: number;
   paid: boolean;
   kind: 'Invoice' | 'Credit note';
+  packPurchaseId?: string; // C40: invoice for a day-pass pack, not a booking
 }
 
 export interface Staff {
@@ -343,13 +381,19 @@ export interface Tenant {
   site: SiteConfig;
   publishedSite?: SiteConfig;
   versions: SiteVersion[]; // publish history, newest first (FR-TA-044)
-  razorpay: { kyc: 'Pending' | 'Under review' | 'Verified'; mode: 'Test' | 'Live'; submittedAt?: string };
+  razorpay: {
+    kyc: 'Pending' | 'Under review' | 'Verified'; mode: 'Test' | 'Live'; submittedAt?: string;
+    // C41 (FR-TA-130, 131): how the tenant's own Razorpay account is linked. 'KYC' = a new account made through Cowos.
+    connectedVia?: 'Razorpay sign-in' | 'API keys' | 'KYC';
+    accountName?: string; accountId?: string; keyId?: string;
+  };
+  payMethods?: string[]; // C41: methods customers can pay with; undefined means all of PAY_METHODS
   gstin: { value: string; status: 'Verified' | 'Pending' };
   termsAccepted: boolean;
   profile: BusinessProfile;
   invoiceSettings: InvoiceSettings;
   planName: string;
-  status: 'Trial' | 'Active';
+  status: 'Trial' | 'TrialEnded' | 'Active' | 'PastDue' | 'Suspended'; // set by sign-up, plan choice and SSPL in Super Admin (FR-PL-062)
   trial: { bookingsSoFar: number; milestone: number; dayOf: number; days: number };
   dedicatedHosting: 'Off' | 'Requested';
   onboardingDone: boolean;
@@ -411,4 +455,6 @@ export interface Db {
   billing: Billing;
   companies: Company[];
   dpdp: DpdpRequest[];
+  passPacks: PassPack[]; // C40
+  packPurchases: PackPurchase[]; // C40
 }

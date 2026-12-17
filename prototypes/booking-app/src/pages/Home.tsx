@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight, Armchair, Bell, Building2, Car, Check, Clock, Coffee, CalendarCheck, DoorOpen, Lock, MapPin, MessageCircle, Microwave, Phone, Printer, QrCode, Snowflake, Users, Utensils, Wifi, Wind, Zap, type LucideIcon,
+  Ticket,
 } from 'lucide-react';
-import { inr, nextFree, seatsOf, takenLabels, todayIso, useDb, closedReason, longDay, unitPrice, endsOn, type Booking, type Product } from '@cowos/proto-shared';
+import { inr, livePacks, packSaving, passesLeft, shortDate, nextFree, seatsOf, takenLabels, todayIso, useDb, closedReason, longDay, unitPrice, endsOn, type Booking, type Product, monthShort } from '@cowos/proto-shared';
 import { Scene, sceneFor } from '../Scene';
 import { BranchPicker, Header, Tabbar, takeFlash, Banner, getNow, useBranch, setBranch, useCustomer, useSupport, newDraft, setDraft, flowSteps } from '../lib';
 
@@ -37,7 +38,6 @@ export function Spaces() {
   const me = useCustomer();
   const support = useSupport();
   const location = useBranch();
-  const [see, setSee] = useState(false);
   // the first branch is chosen for the customer; "Change" switches it (no pop-up on the first visit)
   const [loc, setLoc] = useState(false);
   const [f] = useState(takeFlash);
@@ -49,6 +49,7 @@ export function Spaces() {
   const freeSeats = (p: Product) => { const t = takenLabels(db, p.id, today, '08:00', '21:00'); return seatsOf(db, p.id).filter((s) => !s.cell.outOfService && !t.has(s.cell.label!)).length; };
   const left = hot ? freeSeats(hot) : 0;
   const amenities = db.amenities.filter((a) => a.on);
+  const [see, setSee] = useState(false);
   const shown = see ? amenities : amenities.slice(0, 8);
 
   const avail = (p: Product): { text: string; kind: 'ok' | 'warn' | 'info' } => {
@@ -70,6 +71,8 @@ export function Spaces() {
   const nextP = next && db.products.find((p) => p.id === next.productId);
   const first = me?.name.split(' ')[0];
   const offers = db.promos.filter((c) => c.public && c.active);
+  const myPass = me && hot ? livePacks(db, me.id, hot.id)[0] : undefined;
+  const bestPack = hot ? db.passPacks.filter((k) => k.active && k.productId === hot.id).sort((a, b) => packSaving(db, b).pct - packSaving(db, a).pct)[0] : undefined;
   const others = db.locations.filter((l) => l.id !== location.id);
   const hour = now.getHours();
   const hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
@@ -79,10 +82,12 @@ export function Spaces() {
       <Header />
       <main className="page wide">
         {f && <Banner kind={f.kind === 'error' ? 'bad' : 'info'}>{f.msg}</Banner>}
+        {/* C40: the booker hears when a guest arrives (also sent on WhatsApp) */}
+        {mine.filter((b) => b.date === today).flatMap((b) => (b.guests ?? []).filter((g) => g.arrivedAt).map((g) => ({ b, g }))).map(({ b, g }) => <Banner key={g.id} kind="ok"><b>{g.name} arrived at {g.arrivedAt}</b> for {b.seatLabel ?? 'your room'}.</Banner>)}
 
         {next && nextP && (
           <Link to={`/pass/${next.ref}`} className="nextup">
-            <div className="datebox"><small>{new Date(next.date + 'T00:00:00').toLocaleDateString('en-IN', { month: 'short' })}</small><b>{Number(next.date.slice(8))}</b></div>
+            <div className="datebox"><small>{monthShort(next.date)}</small><b>{Number(next.date.slice(8))}</b></div>
             <div className="grow">
               <div className="eyebrow">{running ? 'Yours now' : 'Your next booking'}</div>
               <div className="t">{running ? '' : next.date === today ? 'Today · ' : `${longDay(next.date)} · `}{nextP.name}{next.seatLabel ? ` · ${next.seatLabel}` : ''}</div>
@@ -103,7 +108,7 @@ export function Spaces() {
               <div className="quick">
                 <div>
                   <div className="q-t">A desk for today</div>
-                  <div className="q-s">{inr(unitPrice(hot, 'day'))}{hot.gstIncluded ? '' : ' + GST'} · {closed ? 'closed today' : left ? `${left} desks free` : 'full today'}</div>
+                  <div className="q-s">{myPass ? `1 day pass (${passesLeft(myPass.pp)} left)` : <>{inr(unitPrice(hot, 'day'))}{hot.gstIncluded ? '' : ' + GST'}</>} · {closed ? 'closed today' : left ? `${left} desks free` : 'full today'}</div>
                 </div>
                 <button className="btn primary" disabled={!!closed || left === 0} onClick={() => { setDraft(newDraft(hot.id, 'day', { date: today, qty: 1 })); nav(flowSteps(db, hot.id).includes('Seat') ? `/p/${hot.id}/seat` : '/checkout'); }}>Book now <ArrowRight size={17} /></button>
               </div>
@@ -111,6 +116,20 @@ export function Spaces() {
           </div>
           <div className="wl-art" aria-hidden><Scene kind="hall" variant={2} /></div>
         </section>
+
+        {/* C40: the customer's day passes, or the pack offer when they have none */}
+        {myPass ? (
+          <Link to="/packs" className="nextup" style={{ marginTop: 12 }}>
+            <Ticket size={26} style={{ flex: 'none' }} />
+            <div className="grow"><div className="eyebrow">Your day passes</div><div className="t">{passesLeft(myPass.pp)} of {myPass.pp.passes} left</div><div className="s">Use by {shortDate(myPass.pp.expires)}. Pick "Use 1 day pass" at checkout.</div></div>
+          </Link>
+        ) : bestPack && (
+          <Link to="/packs" className="nextup" style={{ marginTop: 12 }}>
+            <Ticket size={26} style={{ flex: 'none' }} />
+            <div className="grow"><div className="eyebrow">Coming in often?</div><div className="t">{bestPack.name} for {inr(bestPack.price)}</div><div className="s">{inr(packSaving(db, bestPack).perPass)} a day{packSaving(db, bestPack).pct ? `, save ${packSaving(db, bestPack).pct}%` : ''}</div></div>
+            <span className="btn sm">See packs</span>
+          </Link>
+        )}
 
         {offers.length > 0 && (
           <div className="offers" aria-label="Offers">

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Building2, CalendarDays, ChevronDown, ChevronUp, CreditCard, Landmark, Lock, Smartphone, Timer, Wallet, X, Check, ShieldCheck } from 'lucide-react';
-import { inr, longDay, startTimes, uid, update, useDb, spanFor, seatsOf, takenLabels, getDb, type Customer } from '@cowos/proto-shared';
+import { Building2, CalendarDays, ChevronDown, ChevronUp, CreditCard, Landmark, Lock, Smartphone, Timer, Wallet, X, Check, ShieldCheck, Ticket } from 'lucide-react';
+import { inr, payMethodsFor, livePacks, passesLeft, payWithPasses, shortDate, longDay, startTimes, uid, update, useDb, spanFor, seatsOf, takenLabels, getDb, type Customer, addDays } from '@cowos/proto-shared';
 import { Bar, Banner, Header, Progress, Sheet, SupportLine, flowSteps, flash, getDraft, patchDraft, signInAs, takeFlash, useCustomer, useBrand, useDraft, useTick, useToast, locOf } from '../lib';
-import { billCompany, confirmPayment, createHold, draftQuote, extraLines, groupOf, groupTotal, holdLeftMs, reHold, releaseHold, setPayState } from '../flow';
+import { billCompany, confirmPayment, createHold, draftQuote, extraLines, freeCancelUntil, groupOf, groupTotal, holdLeftMs, reHold, releaseHold, setPayState } from '../flow';
 import { policyLine } from './Product';
 import { AuthFlow } from './Auth';
 
@@ -34,6 +34,7 @@ export function CheckoutSummary() {
   const [code, setCode] = useState(draft?.promo ?? '');
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [usePass, setUsePass] = useState(true);
   const f = takeFlash();
   const [note] = useState(f);
   if (!draft) return <Navigate to="/" replace />;
@@ -49,6 +50,12 @@ export function CheckoutSummary() {
   const extras = extraLines(db, draft);
   const deskOnly = extras.length ? draftQuote(db, { ...draft, extras: [] }, customer).q : q;
   const needsOk = product.mode === 'Request' || extras.some((x) => x.needsOk);
+  // C40: a day pass covers one desk for one day; the pack expiring first is used first
+  const desks = draft.seats.length || draft.qty;
+  const myPacks = customer && draft.period === 'day' ? livePacks(db, customer.id, product.id, draft.date) : [];
+  const passPack = myPacks.find((x) => passesLeft(x.pp) >= desks);
+  const passOk = !!passPack && !extras.length && !needsOk && !draft.addOns.length && !draft.renewOf;
+  const withPass = passOk && usePass;
 
   function apply() { patchDraft({ promo: code.trim() || undefined }); }
   function pay() {
@@ -56,6 +63,8 @@ export function CheckoutSummary() {
     if (!customer) return nav('/checkout/verify');
     setBusy(true);
     const r = createHold(draft!, customer);
+    // C40: with a day pass there is nothing to pay; the booking is confirmed at once
+    if (r.ok && withPass && passPack && payWithPasses(groupOf(getDb(), r.ref!).map((b) => b.id), passPack.pp.id)) return nav(`/confirmed/${r.ref}`, { replace: true });
     if (r.ok) return nav(`/checkout/${r.ref}`);
     setBusy(false);
     if (r.lost) { patchDraft({ lost: r.lost, seats: draft!.seats.filter((s) => s !== r.lost), extras: (draft!.extras ?? []).filter((e) => e.unit !== r.lost) }); return nav(`/p/${product.id}/seat`); }
@@ -76,7 +85,7 @@ export function CheckoutSummary() {
             <div className="grow"><div className="t">{product.name}{seatText ? ` · ${seatText}` : ''}</div><div className="s">{[typeName, floorName].filter(Boolean).join(' · ') || (draft.qty > 1 ? `${draft.qty} ${draft.units?.length ? (product.type === 'Private cabin' ? 'cabins' : 'rooms') : 'seats'}` : product.type)}{draft.renewOf ? ' · renewal' : ''}</div></div></div>
           {extras.map((x) => <div className="lrow" key={x.unit}><div className="grow"><div className="t">{x.name} · {x.unit}</div><div className="s">Booked together with the desks{x.needsOk ? ` · needs ${brand.name}'s OK` : ''}</div></div></div>)}
           <div className="lrow">
-            <div className="grow"><div className="t">{longDay(draft.date)}{span.endDate ? ` to ${longDay(span.endDate)}` : ''}, {new Date((span.endDate ?? draft.date) + 'T00:00:00').getFullYear()}</div><div className="s">{span.endDate ? 'Full access' : `${span.start} – ${span.end}`}</div></div></div>
+            <div className="grow"><div className="t">{longDay(draft.date)}{span.endDate ? ` to ${longDay(span.endDate)}` : ''}, {(span.endDate ?? draft.date).slice(0, 4)}</div><div className="s">{span.endDate ? 'Full access' : `${span.start} – ${span.end}`}</div></div></div>
           <div className="lrow">
             <div className="grow"><div className="t">{locOf(db, product.id).name} branch</div><div className="s">{locOf(db, product.id).address}</div></div></div>
           <div className="lrow">
@@ -84,6 +93,21 @@ export function CheckoutSummary() {
         </div>
 
         </div><div>
+        {passOk && passPack && (
+          <>
+            <span className="label">How to pay</span>
+            <div className="list" role="radiogroup" aria-label="How to pay" style={{ marginBottom: 14 }}>
+              <button className="optrow" role="radio" aria-checked={usePass} onClick={() => setUsePass(true)}><span className="radio" data-on={usePass} /><Ticket size={20} /><span style={{ flex: 1 }}><b>Use {desks === 1 ? '1 day pass' : `${desks} day passes`}</b><div className="small muted">{passesLeft(passPack.pp)} left in {passPack.pack.name.toLowerCase()} · use by {shortDate(passPack.pp.expires)}</div></span></button>
+              <button className="optrow" role="radio" aria-checked={!usePass} onClick={() => setUsePass(false)}><span className="radio" data-on={!usePass} /><CreditCard size={20} /><span style={{ flex: 1 }}><b>Pay {inr(q.total)}</b><div className="small muted">UPI, card or netbanking</div></span></button>
+            </div>
+          </>
+        )}
+        {withPass ? (
+          <div className="card" style={{ padding: 14 }}>
+            <div className="kv" style={{ alignItems: 'baseline' }}><span style={{ color: 'var(--text)', fontWeight: 600 }}>To pay</span><span style={{ fontSize: '1.5rem' }}>{inr(0)}</span></div>
+            <p className="small muted" style={{ margin: '4px 14px 8px' }}>{desks === 1 ? '1 day pass' : `${desks} day passes`} from your pack. {passesLeft(passPack!.pp) - desks} left after this. The pack's invoice covers it.</p>
+          </div>
+        ) : <>
         <div className="card" style={{ paddingTop: 4 }}>
           <div className="kv"><span>{product.name}{q.count > 1 ? ` × ${q.count}${draft.period === 'hour' ? ' h' : ''}` : ''}</span><span>{inr(deskOnly.base)}</span></div>
           {extras.map((x) => <div className="kv" key={x.unit}><span>{x.unit}</span><span>{inr(x.q.base)}</span></div>)}
@@ -101,8 +125,10 @@ export function CheckoutSummary() {
         <div id="promo-msg" role="status" className={bad ? 'err' : 'small'} style={!bad && q.discount ? { color: 'var(--ok)', marginTop: 4 } : undefined}>
           {bad ? promoMsg : q.discount ? `${draft.promo?.toUpperCase()} applied. You save ${inr(q.discount)}.` : ''}
         </div>
+        </>}
+        {!passOk && myPacks.length > 0 && <p className="small muted">{extras.length || draft.addOns.length ? 'Day passes cover desks only. Remove the extras to use your passes.' : !passPack ? `Your pack has ${passesLeft(myPacks[0].pp)} passes left, not enough for ${desks} desks.` : 'Day passes are for new bookings, not renewals.'}</p>}
 
-        {customer && company && (
+        {customer && company && !withPass && (
           <>
             <span className="label">Bill to</span>
             <div className="list" role="radiogroup" aria-label="Bill to">
@@ -112,13 +138,22 @@ export function CheckoutSummary() {
             {co && !co.gstin && <p className="small muted">Add the company's GSTIN in your profile to claim input tax credit.</p>}
           </>
         )}
-        {pol && <p className="small muted" style={{ marginTop: 16 }}><b style={{ color: 'var(--text)' }}>Cancellation:</b> {policyLine(pol)}</p>}
+        {pol && (() => {
+          // C39: the deadline as a date and time, before paying, so there is no surprise later
+          const fc = freeCancelUntil(db, product.id, draft.period, draft.date, span.start);
+          return (
+            <div className="note" style={{ marginTop: 16 }}>
+              <ShieldCheck size={20} />
+              <div><b>{fc && !fc.passed ? `Free cancellation until ${fc.text}` : 'No free cancellation for this booking'}</b><div className="small">{policyLine(pol)}</div></div>
+            </div>
+          );
+        })()}
         <p className="small muted">You are booking with {brand.name}. Your pass and invoice arrive by WhatsApp and email.</p>
         </div></div>
         <SupportLine />
       </main>
       <Bar>
-        <button className="btn primary block" disabled={bad || busy} onClick={pay}>{!customer ? <>Next: confirm your mobile</> : needsOk ? <>Send request · {inr(q.total)}</> : <><Lock size={16} /> Reserve and pay · {inr(q.total)}</>}</button>
+        <button className="btn primary block" disabled={bad || busy} onClick={pay}>{!customer ? <>Next: confirm your mobile</> : withPass ? <><Ticket size={16} /> Book with {desks === 1 ? '1 day pass' : `${desks} day passes`}</> : needsOk ? <>Send request · {inr(q.total)}</> : <><Lock size={16} /> Reserve and pay · {inr(q.total)}</>}</button>
       </Bar>
     </>
   );
@@ -187,9 +222,9 @@ export function PayPage() {
   const bs = groupOf(db, ref);
   const [method, setMethod] = useState('UPI');
   const [rz, setRz] = useState(false);
+  const [bill, setBill] = useState(false);
   const [slowMsg, setSlowMsg] = useState(false);
   const [refund, setRefund] = useState(false);
-  const [bill, setBill] = useState(false);
   const announced = useRef('');
   const [live, setLive] = useState('');
   const b = bs[0];
@@ -236,7 +271,7 @@ export function PayPage() {
   function nextTimes() {
     if (product.type !== 'Meeting room') return [];
     const out: string[] = [];
-    for (let i = 0; i < 3 && out.length < 3; i++) { const d = new Date(b.date + 'T00:00:00'); d.setDate(d.getDate() + i); const iso = d.toISOString().slice(0, 10); startTimes(getDb(), product, iso, 1).slice(0, 2).forEach((t) => out.push(`${longDay(iso)} ${t.start}`)); }
+    for (let i = 0; i < 3 && out.length < 3; i++) { const iso = addDays(b.date, i); startTimes(getDb(), product, iso, 1).slice(0, 2).forEach((t) => out.push(`${longDay(iso)} ${t.start}`)); }
     return out.slice(0, 3);
   }
 
@@ -287,7 +322,9 @@ export function PayPage() {
     );
   }
 
-  const METHODS: [string, string, any, string][] = [['UPI', 'Google Pay, PhonePe, Paytm, BHIM', Smartphone, 'UPI'], ['Card', 'Debit or credit', CreditCard, 'Card'], ['Netbanking', 'All major banks', Landmark, 'Netbanking'], ['Wallet', '', Wallet, 'Wallet']];
+  // C41: every method the tenant turned on in Tenant Admin → Customer payments (all six by default)
+  const ICON: Record<string, any> = { UPI: Smartphone, Card: CreditCard, Netbanking: Landmark, Wallet: Wallet, EMI: CalendarDays, 'Pay later': Timer };
+  const METHODS = payMethodsFor(db).map((m) => [m.key, m.hint, ICON[m.key] ?? CreditCard] as const);
   return (
     <>
       <Header title="Pay" back={false} />
@@ -303,9 +340,9 @@ export function PayPage() {
         </div>
         <span className="label">Pay with</span>
         <div className="list" role="radiogroup" aria-label="Pay with">
-          {METHODS.map(([k, s, Ic]) => <button key={k} className="optrow" role="radio" aria-checked={method === k} onClick={() => setMethod(k)}><span className="radio" data-on={method === k} /><Ic size={20} /><span><b>{k}</b>{s && <div className="small muted">{s}</div>}</span></button>)}
+          {METHODS.map(([k, sub, Ic]) => <button key={k} className="optrow" role="radio" aria-checked={method === k} onClick={() => setMethod(k)}><span className="radio" data-on={method === k} /><Ic size={20} /><span><b>{k}</b>{sub && <div className="small muted">{sub}</div>}</span></button>)}
         </div>
-        <p className="small muted" style={{ marginTop: 14, display: 'flex', gap: 8 }}><ShieldCheck size={16} style={{ flex: 'none' }} /> Payment goes straight to {db.tenant.profile.tradeName} through Razorpay.</p>
+        <p className="small muted" style={{ marginTop: 14, display: 'flex', gap: 8 }}><ShieldCheck size={16} style={{ flex: 'none' }} /> Payment goes straight to {db.tenant.profile.tradeName}'s own Razorpay account. {db.tenant.brand.name} gets the money; Cowos takes nothing.</p>
         <button className="linkbtn small" onClick={() => setBill(!bill)}>{bill ? 'Hide' : 'Show'} invoice details</button>
         {bill && <div className="small muted">Invoice to {co ? `${co.name}${co.gstin ? ' · GSTIN ' + co.gstin : ''}` : customer.name}.</div>}
         <details className="demo"><summary>Prototype</summary>

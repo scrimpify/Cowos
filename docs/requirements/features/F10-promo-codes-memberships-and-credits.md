@@ -22,7 +22,7 @@ Priority (MoSCoW) and phase codes are defined in [04 §1](../04-software-require
 | FR-TA-152 | Assign membership to a customer or company; start date, assigned unit, deposit; auto-generate renewal invoice N days before cycle; payment link sent. | S | P2 |
 | FR-TA-153 | Credit ledger per customer/company: grants, consumption by bookings, expiry, manual adjustments with reason. | S | P2 |
 | FR-TA-154 | Pause, upgrade, downgrade, cancel membership with notice-period handling. | C | P2 |
-| FR-TA-155 | Gift cards / prepaid packs (e.g. 10 day passes). | C | P3 |
+| FR-TA-155 | Gift cards / prepaid packs (e.g. 10 day passes). **Proposed v0.7 (00 §C40, OQ77): day-pass packs move to launch.** The tenant sets packs in Tenant Admin → Day-pass packs: name, the day workspace, 2 to 50 passes, price including GST, days to use them in (at least 7), on sale or not; the form shows the price per pass and the saving. A price change applies to new packs only; a sold pack can't be deleted. The page lists every pack customers have, with passes left and the last day. Customers buy and use packs in the booking app (FR-BA-053). Gift cards stay P3. | M | P1 [proposed] |
 
 ## User stories
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Check, Mail, MessageCircle, Smartphone, UserPlus } from 'lucide-react';
-import { authPageOf, getDb, phoneKey, uid, update, useDb, type AuthPageConfig, type Customer } from '@cowos/proto-shared';
+import { authPageOf, getDb, phoneKey, uid, update, useDb, type AuthPageConfig, type Customer, todayIso } from '@cowos/proto-shared';
 import { Logo, SupportLine, signInAs, useBrand, useCustomer, useToast } from '../lib';
 import { Busy, CodeBoxes, DEMO_CODE, PrivacySheet } from './Auth';
 
@@ -230,7 +230,7 @@ function SignUpForm({ cfg, prefill, onDone }: { cfg: AuthPageConfig; prefill: Pr
   const q = sp.get('next') ? `?next=${encodeURIComponent(sp.get('next')!)}` : '';
 
   function create() {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayIso();
     const l = localOf(cc, phone);
     const c: Customer = { id: uid('c'), name: name.trim(), phone: cc === '+91' ? l.replace(/(\d{5})(\d{5})/, '$1 $2') : `${cc} ${l}`, email: email.trim(), company: company.trim() || undefined, joined: today, notes: '', emailReceipts: true,
       consent: { marketing: consent, whatsapp: true, at: today, via: 'Booking app' } }; // booking updates are service messages; offers need the unticked box

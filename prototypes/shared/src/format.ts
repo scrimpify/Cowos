@@ -23,6 +23,18 @@ export function todayIso(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+/** A yyyy-mm-dd date as local midnight. Never parse one with new Date(iso) or turn one back with toISOString():
+ *  those go through UTC, so in India a date can come out as the day before. */
+export function isoDate(iso: string): Date {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/** "Dec" for the small month line of a date box. */
+export function monthShort(iso: string): string {
+  return isoDate(iso).toLocaleDateString('en-IN', { month: 'short' });
+}
+
 export function addDays(iso: string, n: number): string {
   const [y, m, d] = iso.split('-').map(Number);
   const dt = new Date(y, m - 1, d + n);

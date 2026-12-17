@@ -96,7 +96,7 @@ function List() {
               <div className="approval-row" key={b.id}>
                 <span className="avatar">{c.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>
                 <Link to={`/bookings/${b.id}`} className="grow" style={{ color: 'inherit', textDecoration: 'none' }}><b>{c.name}</b><span className="small muted">{db.products.find((p) => p.id === b.productId)!.name}{b.seatLabel ? ` · ${b.seatLabel}` : ''} · from {niceDate(b.date)}</span></Link>
-                <span className="money">{inr(b.amount + b.gst)}</span>
+                <span className="money">{b.packPurchaseId ? 'Day pass' : inr(b.amount + b.gst)}</span>
                 <button className="btn sm" onClick={() => setStatus(b.id, 'Cancelled', 'Request declined')}>Decline</button>
                 <button className="btn sm primary" onClick={() => { setStatus(b.id, 'Awaiting payment', 'Request approved. Payment link sent'); toast('Approved. The customer is asked to pay.'); }}>Approve</button>
               </div>
@@ -131,7 +131,7 @@ function List() {
                   <div className="t">{db.customers.find((c) => c.id === b.customerId)!.name}</div>
                   <div className="s">{db.products.find((p) => p.id === b.productId)!.name}{b.seatLabel ? ` · ${b.seatLabel}` : ''}{b.start !== '00:00' ? ` · ${b.start}–${b.end}` : ''}{b.endDate ? ` · until ${niceDate(b.endDate)}` : ''}</div>
                 </div>
-                <span className="money" style={{ minWidth: 76, textAlign: 'right' }}>{inr(b.amount + b.gst)}</span>
+                <span className="money" style={{ minWidth: 76, textAlign: 'right' }}>{b.packPurchaseId ? 'Day pass' : inr(b.amount + b.gst)}</span>
                 <span style={{ minWidth: 104, display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
                   {b.status === 'Confirmed' && b.date === today && validate(db, b).ok && <button className="btn sm primary" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setAsk(b); }}>Check in</button>}
         {noShowDue(b) && <button className="btn sm" title="Nobody checked in" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setNoShow(b); }}>No-show</button>}

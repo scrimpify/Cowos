@@ -78,13 +78,13 @@ Moved to the feature documents on 2026-12-08:
 Moved to the feature documents on 2026-12-08:
 
 - [F05 · Spaces, seat maps, pricing and policies](features/F05-spaces-seat-maps-and-pricing.md): FR-TA-080, FR-TA-081, FR-TA-082
-- [F07 · Bookings, front desk and check-in](features/F07-bookings-front-desk-and-check-in.md): FR-TA-083, FR-TA-084
+- [F07 · Bookings, front desk and check-in](features/F07-bookings-front-desk-and-check-in.md): FR-TA-083, FR-TA-083a, FR-TA-084
 
 ### 3.7 Bookings and front desk
 
 Moved to the feature documents on 2026-12-08:
 
-- [F07 · Bookings, front desk and check-in](features/F07-bookings-front-desk-and-check-in.md): FR-TA-090, FR-TA-091, FR-TA-092, FR-TA-093, FR-TA-094, FR-TA-095, FR-TA-095a, FR-TA-096, FR-TA-096a, FR-TA-096b, FR-TA-097, FR-TA-098, FR-TA-099
+- [F07 · Bookings, front desk and check-in](features/F07-bookings-front-desk-and-check-in.md): FR-TA-090, FR-TA-091, FR-TA-092, FR-TA-093, FR-TA-094, FR-TA-095, FR-TA-095a, FR-TA-096, FR-TA-096a, FR-TA-096b, FR-TA-096c, FR-TA-097, FR-TA-098, FR-TA-099
 
 ### 3.8 Customers, companies, leads
 
@@ -96,7 +96,7 @@ Moved to the feature documents on 2026-12-08:
 
 Moved to the feature documents on 2026-12-08:
 
-- [F09 · Payments, invoices and credit notes](features/F09-payments-and-invoices.md): FR-TA-130, FR-TA-131, FR-TA-132, FR-TA-133, FR-TA-134, FR-TA-135, FR-TA-136, FR-TA-137, FR-TA-138, FR-TA-139, FR-TA-140, FR-TA-141, FR-TA-142, FR-TA-143, FR-TA-144
+- [F09 · Payments, invoices and credit notes](features/F09-payments-and-invoices.md): FR-TA-130, FR-TA-130a, FR-TA-131, FR-TA-132, FR-TA-133, FR-TA-134, FR-TA-135, FR-TA-136, FR-TA-137, FR-TA-138, FR-TA-139, FR-TA-140, FR-TA-141, FR-TA-142, FR-TA-143, FR-TA-144
 
 ### 3.10 Memberships, credits, coupons
 
@@ -137,13 +137,13 @@ Moved to the feature documents on 2026-12-08:
 
 Moved to the feature documents on 2026-12-08:
 
-- [F06 · Customer booking app](features/F06-customer-booking-app.md): FR-BA-010, FR-BA-047, FR-BA-011, FR-BA-012, FR-BA-013, FR-BA-013a, FR-BA-013b, FR-BA-014, FR-BA-015, FR-BA-016, FR-BA-017, FR-BA-018, FR-BA-019, FR-BA-020, FR-BA-021, FR-BA-022, FR-BA-023, FR-BA-024, FR-BA-025, FR-BA-026
+- [F06 · Customer booking app](features/F06-customer-booking-app.md): FR-BA-010, FR-BA-047, FR-BA-011, FR-BA-012, FR-BA-013, FR-BA-013a, FR-BA-013b, FR-BA-014, FR-BA-015, FR-BA-016, FR-BA-017, FR-BA-018, FR-BA-019, FR-BA-020, FR-BA-021, FR-BA-022, FR-BA-023, FR-BA-024, FR-BA-025, FR-BA-026, FR-BA-049, FR-BA-050, FR-BA-051, FR-BA-052, FR-BA-053
 
 ### 5.3 Manage bookings
 
 Moved to the feature documents on 2026-12-08:
 
-- [F06 · Customer booking app](features/F06-customer-booking-app.md): FR-BA-030, FR-BA-031, FR-BA-032, FR-BA-038, FR-BA-039, FR-BA-033, FR-BA-034, FR-BA-035, FR-BA-046, FR-BA-048, FR-BA-036, FR-BA-037
+- [F06 · Customer booking app](features/F06-customer-booking-app.md): FR-BA-030, FR-BA-031, FR-BA-032, FR-BA-038, FR-BA-039, FR-BA-033, FR-BA-034, FR-BA-035, FR-BA-046, FR-BA-048, FR-BA-036, FR-BA-037, FR-BA-054, FR-BA-055
 
 ### 5.4 Notifications and app shell
 

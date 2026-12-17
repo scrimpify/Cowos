@@ -124,6 +124,21 @@ function LocationTab() {
           </div>
         )}
       </div>
+      {/* C39: what a customer needs on arrival; the WiFi and rules show on the pass only once checked in */}
+      <div className="card" style={{ padding: 20 }}>
+        <h3 style={{ marginTop: 0 }}>On arrival</h3>
+        <Field label="Getting here and getting in" hint="Shown on the pass and the confirmation. Floor, landmarks, parking.">
+          <textarea rows={3} maxLength={300} value={loc.arrival ?? ''} onChange={(e) => set((l) => { l.arrival = e.target.value || undefined; })} />
+        </Field>
+        <div className="row">
+          <Field label="WiFi name"><input type="text" value={loc.wifi?.name ?? ''} onChange={(e) => set((l) => { l.wifi = { name: e.target.value, password: l.wifi?.password ?? '' }; })} /></Field>
+          <Field label="WiFi password"><input type="text" value={loc.wifi?.password ?? ''} onChange={(e) => set((l) => { l.wifi = { name: l.wifi?.name ?? '', password: e.target.value }; })} /></Field>
+        </div>
+        <p className="hint">Customers see the WiFi only after they check in, never before.</p>
+        <Field label="House rules" hint="One per line, up to 5. Shown after check-in.">
+          <textarea rows={4} value={(loc.houseRules ?? []).join('\n')} onChange={(e) => set((l) => { l.houseRules = e.target.value.split('\n').slice(0, 5); })} />
+        </Field>
+      </div>
     </div>
   );
 }

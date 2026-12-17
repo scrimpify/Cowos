@@ -87,6 +87,8 @@ export function Profile() {
         {!edit && me.billingAddress && <p className="small muted">Billing address: {me.billingAddress}</p>}
         {edit && <div style={{ display: 'flex', gap: 8, marginTop: 14 }}><button className="btn primary" style={{ flex: 1 }} onClick={save}>Save</button><button className="btn" onClick={() => setEdit(false)}>Cancel</button></div>}
 
+        <p className="small muted" style={{ marginTop: 16 }}>Payments, refunds, invoices and day passes are in the <Link to="/payments">Payments</Link> tab.</p>
+
         <h2 className="sec">Messages from {brand.name}</h2>
         <div className="list">
           <div className="lrow"><span className="grow" style={{ flex: 1 }}>Booking updates on WhatsApp</span><Switch on={me.consent.whatsapp} onChange={(v) => setConsent({ whatsapp: v })} label="Booking updates on WhatsApp" /></div>

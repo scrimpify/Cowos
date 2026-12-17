@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { CalendarDays, Check, ChevronRight, Clock, FileText, Home, MapPin, QrCode, User, Wifi, Coffee, Car } from 'lucide-react';
 import { FONT_PAIRS, inr, rolesFor, type Brand, type Product, type SeatType } from '@cowos/proto-shared';
-import { fromPrice, useBrandFonts } from './SitePreview';
+import { fromPrice, useBrandFonts } from '@cowos/proto-shared';
 
 /* The one booking app structure for every tenant, wearing the tenant's branding (D19). Seat colours are fixed.
    Every screen of the customer's journey, so the owner sees their colours, fonts and buttons everywhere. */

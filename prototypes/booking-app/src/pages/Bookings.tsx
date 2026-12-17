@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Bell, ChevronRight, QrCode, RefreshCw } from 'lucide-react';
+import { Bell, ChevronRight, Copy, QrCode, RefreshCw, UserPlus, X } from 'lucide-react';
 import {
-  addDays, checkInCode, checkInOpensAt, daysLeft, endsOn, hoursBefore, inr, longDay, periodOfBooking, shortDate, startTimes, takenLabels, todayIso, unitsOf, useDb, validateCheckIn, seatsOf,
+  addDays, isoDate, monthShort, checkInCode, checkInOpensAt, daysLeft, endsOn, hoursBefore, inr, longDay, periodOfBooking, shortDate, startTimes, takenLabels, todayIso, unitsOf, useDb, validateCheckIn, seatsOf,
   type Booking, type Db,
+  addGuest, removeGuest, roomCapacity, validIndianPhone,
 } from '@cowos/proto-shared';
 import { Banner, Header, Sheet, SupportLine, Tabbar, QrArt, Tag, flash, newDraft, setDraft, useCustomer, getNow, useToast, download, locOf } from '../lib';
-import { cancelBooking, refundFor } from '../flow';
+import { cancelBooking, freeCancelUntil, refundFor } from '../flow';
 import { invoiceHtml, placeText } from './Confirmed';
 
 const active = (b: Booking) => b.status === 'Confirmed' || b.status === 'Checked in';
@@ -64,7 +65,7 @@ export function BookingsList() {
             <h1 className="pagetitle" style={{ marginBottom: 14 }}>My bookings</h1>
             {next && (
               <div className="ticket">
-                <div className="datebox big"><small>{new Date(next.date + 'T00:00:00').toLocaleDateString('en-IN', { month: 'short' })}</small><b>{Number(next.date.slice(8))}</b></div>
+                <div className="datebox big"><small>{monthShort(next.date)}</small><b>{Number(next.date.slice(8))}</b></div>
                 <div className="grow">
                   <div className="eyebrow">{next.date === todayIso() ? 'Today' : 'Next up'}</div>
                   <div className="t">{place(next)}</div>
@@ -80,7 +81,7 @@ export function BookingsList() {
               <div className="blist">
                 {rows.map((b) => (
                   <Link key={b.id} className="brow" to={`/bookings/${b.id}`}>
-                    <div className="datebox"><small>{new Date(b.date + 'T00:00:00').toLocaleDateString('en-IN', { month: 'short' })}</small><b>{Number(b.date.slice(8))}</b></div>
+                    <div className="datebox"><small>{monthShort(b.date)}</small><b>{Number(b.date.slice(8))}</b></div>
                     <div className="grow"><div className="t">{place(b)}</div><div className="s">{b.endDate ? when(b) : `${longDay(b.date)} · ${b.start}–${b.end}`}</div><span className="mtag">{statusTag(b)}</span></div>
                     <span className="dtag">{statusTag(b)}</span><ChevronRight size={18} className="chev" />
                   </Link>
@@ -106,7 +107,8 @@ export function BookingDetail() {
   const nav = useNavigate();
   const toast = useToast();
   const me = useCustomer();
-  const [sheet, setSheet] = useState<'' | 'cancel' | 'late' | 'extend' | 'renewlost'>('');
+  const [sheet, setSheet] = useState<'' | 'cancel' | 'late' | 'extend' | 'renewlost' | 'guest'>('');
+  const [gf, setGf] = useState({ name: '', phone: '', err: '' });
   const b = db.bookings.find((x) => x.id === id);
   if (!me) return <Navigate to={`/signin?next=${encodeURIComponent('/bookings/' + id)}`} replace />;
   if (!b || b.customerId !== me.id) return <><Header title="Booking" /><main className="page"><h2 className="big">Not found</h2><p className="muted">This booking isn't on your account.</p><Link className="btn" to="/bookings">My bookings</Link></main></>;
@@ -160,6 +162,14 @@ export function BookingDetail() {
         {isRenewed && <Banner kind="ok">Renewed. Your next period is already booked.</Banner>}
         {b.status === 'Pending' && <Banner><b>Awaiting approval.</b> {db.tenant.brand.name} will send a payment link when it is approved.</Banner>}
         {b.status === 'Awaiting payment' && <Banner kind="warn"><b>Payment due.</b> <Link to={`/checkout/${b.ref}`}>Pay now</Link> to confirm this booking.</Banner>}
+        {/* C39: where the refund is, so the customer doesn't have to call to ask */}
+        {b.status === 'Cancelled' && cn && (() => {
+          const days = Math.floor((now.getTime() - isoDate(cn.date).getTime()) / 86400000);
+          const by = shortDate(addDays(cn.date, 9));
+          return days >= 9
+            ? <Banner kind="ok"><b>Refund of {inr(cn.amount + cn.gst)} completed.</b> It went back to the {b.payMethod ?? 'UPI'} account you paid from. Not there? Call {db.tenant.brand.name} with ref {b.ref}.</Banner>
+            : <Banner kind="info"><b>Refund of {inr(cn.amount + cn.gst)} started on {shortDate(cn.date)}.</b> It reaches the {b.payMethod ?? 'UPI'} account you paid from by {by} (5–7 working days).</Banner>;
+        })()}
 
         {live && (
           <div className="card" style={{ padding: 14, display: 'flex', gap: 14, alignItems: 'center', marginBottom: 14 }}>
@@ -178,7 +188,8 @@ export function BookingDetail() {
           {b.seatLabel && <div className="kv"><span>Where</span><span>{placeText(db, b).split(' · ').slice(1).join(' · ') || '—'}</span></div>}
           <div className="kv"><span>{b.endDate ? 'Dates' : 'When'}</span><span>{b.endDate ? `${shortDate(b.date)} – ${shortDate(b.endDate)}` : `${longDay(b.date)} · ${b.start}–${b.end}`}</span></div>
           <div className="kv"><span>Status</span><span>{tag}</span></div>
-          <div className="kv"><span>Paid</span><span>{inr(b.amount + b.gst)} <small className="muted" style={{ fontWeight: 400 }}>incl. GST</small></span></div>
+          {b.packPurchaseId ? <div className="kv"><span>Paid with</span><span>1 day pass</span></div>
+            : <div className="kv"><span>Paid</span><span>{inr(b.amount + b.gst)} <small className="muted" style={{ fontWeight: 400 }}>incl. GST</small></span></div>}
           <div className="kv"><span>Ref</span><span className="mono">{b.ref}</span></div>
         </div>
         {inv && <p><button className="linkbtn" onClick={() => download(`${inv.number.replace(/\//g, '-')}.html`, invoiceHtml(db, inv, me.name), 'text/html')}>Download invoice {inv.number}</button></p>}
@@ -198,11 +209,67 @@ export function BookingDetail() {
           </>
         )}
         {(b.status === 'Pending' || (b.status === 'Awaiting payment' && !!b.holdUntil === false)) && <button className="btn danger block" onClick={() => setSheet('cancel')}>Cancel request</button>}
-        {pol && live && <p className="small muted">{pol.name} policy: Free to reschedule up to 24 hours before the start.</p>}
+        {/* C40: guests for a meeting room. Each gets a pass to check in with; the booker hears when they arrive. */}
+        {p.type === 'Meeting room' && live && (() => {
+          const gs = b.guests ?? [];
+          const cap = roomCapacity(db, b);
+          const full = cap != null && gs.length + 1 >= cap;
+          const link = (gid: string) => new URL(`../pass/${b.ref}?guest=${gid}`, location.href).href;
+          return (
+            <section style={{ margin: '18px 0' }}>
+              <h2 className="sec" style={{ marginTop: 0 }}>Guests</h2>
+              <p className="small muted" style={{ marginTop: 0 }}>Each guest gets their own pass on WhatsApp to check in with. You get a message when they arrive.{cap ? ` ${b.seatLabel} holds ${cap}, you included.` : ''}</p>
+              {gs.length > 0 && (
+                <div className="list" style={{ marginBottom: 10 }}>
+                  {gs.map((g) => (
+                    <div key={g.id} className="lrow">
+                      <span className="grow" style={{ flex: 1 }}><b>{g.name}</b><span className="small muted" style={{ display: 'block' }}>+91 ••••• {g.phone.replace(/\D/g, '').slice(-5)}</span></span>
+                      {g.arrivedAt ? <Tag kind="ok">Arrived {g.arrivedAt}</Tag> : <>
+                        <button className="btn sm" onClick={() => { navigator.clipboard?.writeText(link(g.id)); toast(`${g.name.split(' ')[0]}'s pass link copied`); }}><Copy size={14} /> Pass</button>
+                        <button className="iconbtn" aria-label={`Remove ${g.name}`} onClick={() => { removeGuest(b.id, g.id); toast(`${g.name.split(' ')[0]} removed. Their pass no longer works.`); }}><X size={18} /></button>
+                      </>}
+                    </div>
+                  ))}
+                </div>
+              )}
+              <button className="btn block" disabled={full} onClick={() => { setGf({ name: '', phone: '', err: '' }); setSheet('guest'); }}><UserPlus size={17} /> {full ? 'The room is full' : 'Add a guest'}</button>
+            </section>
+          );
+        })()}
+        {pol && live && b.status !== 'Checked in' && (() => {
+          // C39: the cancel deadline as a date and time, and that a reschedule is free up to 24 hours before
+          const fc = freeCancelUntil(db, b.productId, period, b.date, b.start, now);
+          return <p className="small muted">{fc && !fc.passed ? <><b style={{ color: 'var(--text)' }}>Free cancellation until {fc.text}.</b> </> : fc?.passed ? 'The free cancellation time has passed. ' : ''}Free to reschedule up to 24 hours before the start.</p>;
+        })()}
         <SupportLine />
       </main>
 
-      {sheet === 'cancel' && (
+      {sheet === 'guest' && (
+        <Sheet title="Add a guest" onClose={() => setSheet('')}>
+          <label className="label" htmlFor="gn">Name</label>
+          <input id="gn" value={gf.name} autoFocus onChange={(e) => setGf({ ...gf, name: e.target.value, err: '' })} />
+          <label className="label" htmlFor="gp">Mobile number</label>
+          <input id="gp" inputMode="tel" placeholder="98765 43210" value={gf.phone} onChange={(e) => setGf({ ...gf, phone: e.target.value, err: '' })} aria-invalid={!!gf.err} aria-describedby="gerr" />
+          <div id="gerr" className="err" role="status">{gf.err}</div>
+          <p className="small muted">We send their pass on WhatsApp. It works only for this booking, and only in its check-in window.</p>
+          <button className="btn primary block" onClick={() => {
+            if (gf.name.trim().length < 2) return setGf({ ...gf, err: 'Enter their name.' });
+            if (!validIndianPhone(gf.phone)) return setGf({ ...gf, err: 'Enter a 10-digit Indian mobile number.' });
+            const ph = '+91 ' + gf.phone.replace(/\D/g, '').slice(-10).replace(/(\d{5})(\d{5})/, '$1 $2');
+            if ((b.guests ?? []).some((g) => g.phone === ph)) return setGf({ ...gf, err: 'This guest is already on the list.' });
+            addGuest(b.id, gf.name.trim(), ph); setSheet(''); toast(`Pass sent to ${gf.name.trim().split(' ')[0]} on WhatsApp`);
+          }}>Send their pass</button>
+        </Sheet>
+      )}
+      {sheet === 'cancel' && b.packPurchaseId && (
+        <Sheet title="Cancel this booking?" onClose={() => setSheet('')}>
+          {/* C40: paid with a day pass, so the pass comes back, not money */}
+          <p>{rf.pct === 100 ? 'You cancel before the free-cancellation time, so your day pass goes back to your pack.' : 'The free-cancellation time has passed, so this day pass stays used.'}</p>
+          <button className="btn danger block" onClick={() => { cancelBooking(b.id); setSheet(''); flash(rf.pct === 100 ? 'Cancelled. Your day pass is back in your pack.' : 'Cancelled.'); nav('/bookings'); }}>Cancel booking</button>
+          <button className="btn ghost block" style={{ marginTop: 6 }} onClick={() => setSheet('')}>Keep booking</button>
+        </Sheet>
+      )}
+      {sheet === 'cancel' && !b.packPurchaseId && (
         <Sheet title="Cancel this booking?" onClose={() => setSheet('')}>
           <div className="list" style={{ marginBottom: 12 }}>
             <div className="kv"><span>Paid</span><span>{inr(rf.paid)}</span></div>

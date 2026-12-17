@@ -8,7 +8,7 @@ import { Dialog, Field, useToast } from './ui';
 
 const PAGES = [
   ['Home', '/home'], ['Bookings', '/bookings'], ['Customers', '/customers'], ['Enquiries', '/enquiries'], ['Workspaces and prices', '/products'],
-  ['Seat maps', '/seat-maps'], ['Floors and desk types', '/floors'], ['Facilities', '/amenities'], ['Cancellation rules', '/policies'], ['Discount codes', '/promos'],
+  ['Seat maps', '/seat-maps'], ['Floors and desk types', '/floors'], ['Facilities', '/amenities'], ['Cancellation rules', '/policies'], ['Day-pass packs', '/packs'], ['Discount codes', '/promos'],
   ['Edit website', '/site'], ['Customer payments', '/payments'], ['Razorpay KYC', '/payments/kyc'], ['Your Cowos plan', '/billing'], ['Reports', '/reports'],
   ['Team', '/team'], ['Settings', '/settings'],
 ] as const;
