@@ -335,6 +335,8 @@ export interface PolicySettings {
 }
 
 export interface Tenant {
+  // FR-TA-006, OQ74: chosen first in the Home checklist's Website step; unset until the owner answers
+  siteMode?: 'full' | 'bookingOnly';
   brand: Brand;
   domain: DomainSettings;
   publishedBrand?: Brand;

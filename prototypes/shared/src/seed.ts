@@ -146,6 +146,7 @@ export function makeSeed(): Db {
 
   return {
     tenant: {
+      siteMode: 'full',
       brand: { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#B45309', secondary: '#2B1A08', accent: '#0F766E', background: '#FFFBF2', backgroundDark: '#0B1220', fontPair: 'pro-a', logoText: 'LC', buttonShape: 'rounded', mode: 'light', baseFontPx: 16, headingScale: 100 },
       domain: { choice: 'cowos', slug: 'lakeside', ownDomain: '', status: 'Live' },
       publishedBrand: { name: 'Lakeside Cowork', tagline: 'Quiet desks by the lake, Madhapur', primary: '#B45309', secondary: '#2B1A08', accent: '#0F766E', background: '#FFFBF2', backgroundDark: '#0B1220', fontPair: 'pro-a', logoText: 'LC', buttonShape: 'rounded', mode: 'light', baseFontPx: 16, headingScale: 100 },

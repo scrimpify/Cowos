@@ -24,7 +24,7 @@ export function Site() {
         address={<><Domain /><hr style={{ border: 0, borderTop: '1px solid var(--border)', margin: '20px 0' }} /><p className="hint">Discounts for your website visitors live in <Link to="/promos"><TagIcon size={13} /> Discount codes</Link>.</p></>}
         footer={<>
           <button className="btn primary" style={{ flex: 1 }} disabled={!dirty} onClick={() => setChecking(true)}>{dirty ? 'Publish changes' : 'Everything is live'}</button>
-          <button className="btn" disabled={!dirty} onClick={() => { update((d) => { d.tenant.brand = structuredClone(d.tenant.publishedBrand!); d.tenant.site = structuredClone(d.tenant.publishedSite!); }); toast('Changes discarded'); }}>Discard</button>
+          <button className="btn" disabled={!dirty || !t.publishedSite} onClick={() => { update((d) => { d.tenant.brand = structuredClone(d.tenant.publishedBrand!); d.tenant.site = structuredClone(d.tenant.publishedSite!); }); toast('Changes discarded'); }}>Discard</button>
           <button className="iconbtn" title="Publish history" aria-label="Publish history" onClick={() => setHistory(true)}><HistoryIcon size={18} /></button>
         </>}
       />

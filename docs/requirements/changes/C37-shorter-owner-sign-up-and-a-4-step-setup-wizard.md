@@ -4,7 +4,7 @@
 
 **Request (2026-12-16):** during the prototype usability pass the owner asked for a sign-up that asks only for what is needed to open an account, with the space's details asked straight after. The setup wizard was cut to the few things needed before anything else. The rest became a "Finish setting up" checklist on Home, where each step opens its own form. On 2026-12-17 the owner asked for the requirements to follow the prototype (`prototypes/tenant-admin/src/pages/SignUp.tsx`, `Onboarding.tsx`, `Home.tsx`).
 
-**What the pack now says (decided by the owner 2026-12-16 and 2026-12-17; details marked [proposed] are open in OQ74):**
+**What the pack now says (decided by the owner 2026-12-16 and 2026-12-17; OQ74 answered 2026-12-17):**
 
 - **Sign-up asks only for the account, in three short steps (FR-MW-005 changed).**
   1. **Your account:** "Sign up with Google", or a work email verified by a 6-digit code.
@@ -28,13 +28,22 @@
   - **Where the old wizard steps went:**
     - location and hours, inventory, policies, theme and branding, preview, publish and payments are checklist steps now;
     - MFA is still required before connecting payments (FR-TA-007).
+- **"Full website or booking app only" is the first question of the checklist's Website step (FR-TA-006 changed; owner decision 2026-12-17, OQ74).**
+  - Until the owner answers, the step asks only "Do you need a website?", with two choices:
+    - "A website and a booking app";
+    - "Booking app only: I already have a website".
+  - **Booking app only:**
+    - The step is named "Booking app", and the theme and website steps are hidden.
+    - It shows the colours, the booking app's address, a ready-made "Book now" button code for the owner's own site with Copy buttons, and "Publish the booking app".
+    - The fuller integration options of F16 (FR-EM) come from Website.
+  - **Switching:** a "I want a website too" / "I already have a website" link changes the answer at any time without losing anything.
+  - **When the step is done:** only after the answer and a publish.
 - **Still required, not in the prototype yet:**
-  - the "full website or booking app only" choice (FR-TA-006, US-1.2), which the 4-step wizard no longer asks [proposed: the Website step of the checklist asks it, OQ74];
   - sample inventory (FR-TA-008);
   - Google Places for the address (FR-TA-004);
   - the slug suggestions when a name is taken.
 
-**Open question:**
-- **OQ74:** where does the owner choose "full website" or "booking app only" now that the wizard has 4 steps? Proposed: the first question in the checklist's Website step.
+**Question answered:**
+- **OQ74 (answered 2026-12-17):** the owner chooses "full website" or "booking app only" as the first question of the checklist's Website step.
 
-Affects: F01 (FR-MW-005, FR-MW-012 changed), F02 (FR-TA-001, FR-TA-002, FR-TA-005 changed; US-1.1, US-1.2 and US-1.4 reworded), 13 (OQ74).
+Affects: F01 (FR-MW-005, FR-MW-012 changed), F02 (FR-TA-001, FR-TA-002, FR-TA-005, FR-TA-006 changed; US-1.1, US-1.2 and US-1.4 reworded), 13 (OQ74).
