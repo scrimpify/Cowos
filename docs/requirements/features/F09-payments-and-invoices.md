@@ -16,7 +16,7 @@ Priority (MoSCoW) and phase codes are defined in [04 §1](../04-software-require
 | FR-TA-131 | Fallback: enter Razorpay key ID and secret; system validates by a test API call and stores the secret encrypted (KMS); secret never displayed again. | M | P1 |
 | FR-TA-132 | Test mode toggle for previews and demos; live mode required for publish of Instant Book products. | M | P1 |
 | FR-TA-133 | Payments list: date, customer, booking, method, amount, gateway fee (from gateway data), status, refund status; filter and export. | M | P1 |
-| FR-TA-134 | Record offline payment: method (cash, UPI direct, bank transfer, cheque), reference, date, amount, against booking or invoice. | M | P1 |
+| FR-TA-134 | Record offline payment: method (cash, UPI direct, bank transfer, cheque), reference, date, amount, against booking or invoice. **Clarified 2026-12-17 (prototype):** offered on bookings Awaiting payment, and on a booking that owes a price difference after a move (FR-TA-095). A reference is required for every method except cash; the amount can't be less than what is due. Everything booked in one checkout (00 §C34) is paid together: every part becomes Confirmed and one invoice is made (FR-TA-136). | M | P1 |
 | FR-TA-135 | Invoice settings: invoice prefix per location, numbering series per FY (auto-reset 1 April), logo, address, GSTIN, bank details, signature image, footer notes, terms. | M | P1 |
 | FR-TA-136 | Invoices generated automatically on payment (or on booking confirmation for credit/offline flows, configurable); B2B invoice when customer/company GSTIN present; Bill of Supply / receipt when tenant has no GSTIN. | M | P1 |
 | FR-TA-137 | Credit note on refund or price reduction after invoice, referencing the original invoice. | M | P1 |

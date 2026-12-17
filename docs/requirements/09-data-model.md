@@ -138,7 +138,7 @@ Tenant state transitions (rewritten 2026-12-08 for D26, 00 §C32, with the CEO r
 
 **TenantUserInvitation** (FR-TA-172): id, tenant_id, email, phone, role (Manager, Staff), location_ids, token_hash, invited_by (tenant user), expires_at, accepted_at null, revoked_at null (a resend revokes the previous invitation). Single use. Owners are not invited; they register at sign-up (Pricing Rule #9).
 
-**Customer** (per tenant): id, tenant_id, name, phone_e164, email, gstin, billing_address (jsonb), marketing_consent (derived from latest ConsentRecord), status (Active, Blocked, Anonymised), created_via (Online, Staff, Import), last_activity_at. Unique (tenant_id, phone_e164) and (tenant_id, email) where not null.
+**Customer** (per tenant): id, tenant_id, name, phone_e164, email, gstin, billing_address (jsonb), marketing_consent (derived from latest ConsentRecord), status (Active, Blocked, Anonymised), created_via (Online, Staff, Import), last_activity_at, phone_verified_at null (v0.7, 00 §C33: set by a booking app OTP sign-in or a desk OTP for a walk-in; FR-TA-091a). Unique (tenant_id, phone_e164) and (tenant_id, email) where not null.
 
 **Company**: id, tenant_id, name, gstin, billing_address, admin_customer_id, credit_terms_days, notes. **CompanyMember**: company_id, customer_id, role (Admin, Member), can_bill_to_company.
 
@@ -224,6 +224,8 @@ Tenant state transitions (rewritten 2026-12-08 for D26, 00 §C32, with the CEO r
 | source | Online, Staff, Widget, Import |
 | starts_at, ends_at | Customer-facing period |
 | quantity | Seats (pool) |
+| checkout_id null | v0.7, 00 §C34: bookings made in one checkout (desks plus a cabin or room) share it; one hold, one payment, one invoice; approved or declined together |
+| price_difference_due null | Price difference sent by payment link after a move to a dearer seat (FR-TA-095); not counted as paid until paid or recorded at the desk |
 | price_snapshot | jsonb: unit prices, add-ons, discounts, tax split, totals (frozen at booking) |
 | subtotal, discount, taxable_value, tax_amount, total | |
 | coupon_id, membership_id (credits) | |
