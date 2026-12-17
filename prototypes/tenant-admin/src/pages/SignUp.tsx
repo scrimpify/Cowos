@@ -106,6 +106,8 @@ export function SignUp() {
       d.tenant.status = 'Trial';
       d.tenant.trial = { ...d.tenant.trial, bookingsSoFar: 0, dayOf: 1 };
       d.tenant.onboardingDone = false;
+      d.tenant.siteMode = undefined; // asked first in the checklist's Website step (OQ74)
+      d.tenant.publishedSite = undefined; d.tenant.publishedBrand = undefined;
       d.staff = [{ id, name: name.trim(), email: email.trim(), role: 'Owner', locationIds: d.locations.map((l) => l.id), invited: false, active: true, phone: `${cc} ${mobileDigits}` }];
     });
     setAuth((a) => { if (google) a.google[id] = true; else a.passwords[id] = pw; a.mfa[id] = false; });

@@ -22,6 +22,8 @@ function load(): Db {
 function saffron(d: Db): Db {
   const sets = [d.tenant.brand, d.tenant.publishedBrand].filter(Boolean);
   for (const b of sets) if (b!.primary.toUpperCase() === '#2457D6') Object.assign(b!, { primary: '#B45309', secondary: '#2B1A08', accent: '#0F766E', background: '#FFFBF2' });
+  // 2026-12-17 (OQ74): saved demo data with a published website already chose "website and booking app"
+  if (!d.tenant.siteMode && d.tenant.publishedSite) d.tenant.siteMode = 'full';
   return d;
 }
 

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Armchair, ArrowRight, CalendarDays, Check, CheckCircle2, ExternalLink, FileText, Inbox, Landmark, LayoutGrid, Palette, Plus, ShieldCheck, Users, Wallet } from 'lucide-react';
+import { Armchair, ArrowRight, CalendarDays, Check, CheckCircle2, Copy, ExternalLink, FileText, Inbox, Landmark, LayoutGrid, Palette, Plus, ShieldCheck, Users, Wallet } from 'lucide-react';
 import { addDays, audit, blankCells, checkGstin, inr, periodsOf, PERIOD_LABEL, rowsOfDesks, THEMES, todayIso, uid, update, useDb, type Period, type ThemeKey } from '@cowos/proto-shared';
 import { Field, Tag, useToast } from '../ui';
 import { bookingsAt, mapsAt, floorsAt, productsAt, useLoc } from '../loc';
@@ -39,7 +39,7 @@ export function Home() {
     { id: 'prod', title: 'Workspaces', sub: 'What customers can book', done: products.length > 0 && products.every((p) => periodsOf(p).length > 0) },
     { id: 'pol', title: 'Cancellation rules', sub: 'Refunds by booking length', done: products.length > 0 && products.every((p) => periodsOf(p).every((k) => p.policyByPeriod?.[k])) },
     { id: 'seat', title: 'Seat map', sub: 'Desks, cabins and rooms', done: maps.some((m) => m.publishedAt) },
-    { id: 'site', title: 'Website', sub: 'Colours, theme, publish', done: sitePublished },
+    { id: 'site', title: t.siteMode === 'bookingOnly' ? 'Booking app' : 'Website', sub: !t.siteMode ? 'Website or booking app only' : t.siteMode === 'bookingOnly' ? 'Colours, link for your site, publish' : 'Colours, theme, publish', done: !!t.siteMode && sitePublished },
     { id: 'gst', title: 'GST number', sub: 'For your tax invoices', done: t.gstin.status === 'Verified' },
     { id: 'rzp', title: 'Get paid', sub: 'Razorpay check (KYC)', done: t.razorpay.kyc === 'Verified' },
     { id: 'terms', title: 'Go live', sub: 'Accept the terms', done: t.termsAccepted },
@@ -314,10 +314,34 @@ function StepSite({ onNext }: { onNext: () => void }) {
   const db = useDb();
   const toast = useToast();
   const { brand, site } = db.tenant;
-  const live = !!db.tenant.publishedSite && JSON.stringify([site, brand]) === JSON.stringify([db.tenant.publishedSite, db.tenant.publishedBrand]);
+  const mode = db.tenant.siteMode;
+  const only = mode === 'bookingOnly';
+  const live = !!mode && !!db.tenant.publishedSite && JSON.stringify([site, brand]) === JSON.stringify([db.tenant.publishedSite, db.tenant.publishedBrand]);
+  const slug = db.tenant.domain.slug;
+  const bookingUrl = `https://${slug}.booking.scrimpifysoftware.com`;
+  const snippet = `<a href="${bookingUrl}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:${brand.primary};color:#fff;font-weight:600;text-decoration:none">Book now</a>`;
+  const choose = (m: 'full' | 'bookingOnly') => update((d) => { d.tenant.siteMode = m; });
+  // FR-TA-006 (OQ74): the first question of this step, changeable at any time without losing anything
+  const modes: [typeof mode, string, string][] = [
+    ['full', 'A website and a booking app', 'We build your website from a theme, and customers book from it.'],
+    ['bookingOnly', 'Booking app only', 'I already have a website. Give me a booking app and a Book now button for my site.'],
+  ];
+  if (!mode) return (
+    <>
+      <Head title="Do you need a website?" text="Choose what Cowos makes for you. You can switch at any time in Website, and nothing is lost." done={false} />
+      <div className="list" role="radiogroup" aria-label="What do you need">
+        {modes.map(([k, title, text]) => (
+          <button key={k} role="radio" aria-checked={false} className="lrow click" style={{ width: '100%', textAlign: 'left', background: 'none', border: 0, font: 'inherit' }} onClick={() => choose(k!)}>
+            <span className="grow"><span className="t">{title}</span><br /><span className="s">{text}</span></span><ArrowRight size={16} />
+          </button>
+        ))}
+      </div>
+    </>
+  );
   return (
     <>
-      <Head title="Website and booking app" text="Pick a colour palette and a theme. One publish updates both apps. Everything else can be changed later in the builder." done={live} />
+      <Head title={only ? 'Booking app' : 'Website and booking app'} text={only ? 'Pick your colours, then put the Book now button on your own website. Publishing updates the booking app.' : 'Pick a colour palette and a theme. One publish updates both apps. Everything else can be changed later in the builder.'} done={live} />
+      <p className="small muted" style={{ marginTop: -4 }}>{only ? 'Booking app only.' : 'Website and booking app.'} <button className="linklike" onClick={() => choose(only ? 'full' : 'bookingOnly')}>{only ? 'I want a website too' : 'I already have a website'}</button></p>
       <p className="label" style={{ marginBottom: 8 }}>Colours</p>
       <div className="palettes" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))', marginBottom: 18 }}>
         {PALETTES.map((p) => (
@@ -326,16 +350,30 @@ function StepSite({ onNext }: { onNext: () => void }) {
           </button>
         ))}
       </div>
-      <p className="label" style={{ marginBottom: 8 }}>Theme</p>
-      <div className="row" style={{ gap: 8 }}>
-        {(Object.keys(THEMES) as ThemeKey[]).map((k) => <button key={k} className={`chip ${site.theme === k ? 'on' : ''}`} onClick={() => update((d) => { d.tenant.site.theme = k; })}>{THEMES[k].name}</button>)}
-      </div>
+      {only ? (
+        <>
+          <p className="label" style={{ marginBottom: 8 }}>Add booking to your website</p>
+          <p className="small muted" style={{ marginTop: 0 }}>Your booking app: <span className="mono">{bookingUrl}</span>. Link to it from your site, or paste this Book now button into your site's HTML.</p>
+          <textarea readOnly className="mono" rows={3} value={snippet} aria-label="Book now button code" style={{ fontSize: '.75rem' }} />
+          <div className="row" style={{ marginTop: 8, gap: 8 }}>
+            <button className="btn sm" onClick={() => { navigator.clipboard?.writeText(snippet).catch(() => {}); toast('Button code copied'); }}><Copy size={14} /> Copy button code</button>
+            <button className="btn sm" onClick={() => { navigator.clipboard?.writeText(bookingUrl).catch(() => {}); toast('Booking link copied'); }}><Copy size={14} /> Copy link</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="label" style={{ marginBottom: 8 }}>Theme</p>
+          <div className="row" style={{ gap: 8 }}>
+            {(Object.keys(THEMES) as ThemeKey[]).map((k) => <button key={k} className={`chip ${site.theme === k ? 'on' : ''}`} onClick={() => update((d) => { d.tenant.site.theme = k; })}>{THEMES[k].name}</button>)}
+          </div>
+        </>
+      )}
       <Foot>
         <button className="btn primary" disabled={live} onClick={() => {
           update((d) => { const tt = d.tenant; tt.publishedBrand = structuredClone(tt.brand); tt.publishedSite = structuredClone(tt.site); const id = 'v' + (Math.max(9, ...tt.versions.map((v) => Number(v.id.slice(1)) || 0)) + 1); tt.versions.unshift({ id, label: id, at: new Date().toISOString().slice(0, 16), by: d.staff[0]?.name ?? 'Owner', note: 'Published from setup', snapshot: { brand: structuredClone(tt.brand), site: structuredClone(tt.site) } }); audit(d, 'Publish', `Published ${id}`); });
-          toast('Published: website and booking app updated'); onNext();
-        }}>{live ? 'Published' : 'Publish both apps'}</button>
-        <Link className="btn ghost" to="/site">Open the website builder <ExternalLink size={15} /></Link>
+          toast(only ? 'Published: booking app updated' : 'Published: website and booking app updated'); onNext();
+        }}>{live ? 'Published' : only ? 'Publish the booking app' : 'Publish both apps'}</button>
+        {!only && <Link className="btn ghost" to="/site">Open the website builder <ExternalLink size={15} /></Link>}
       </Foot>
     </>
   );
