@@ -19,6 +19,19 @@ export function isInter(db: Db, co?: Company): boolean {
   return !!co?.gstin && co.gstin.slice(0, 2) !== db.tenant.gstin.value.slice(0, 2);
 }
 
+/** Cabins and rooms picked on the desk map: one line each, priced for the same length as the desks. */
+export function extraLines(db: Db, d: Draft): { productId: string; unit: string; name: string; needsOk: boolean; q: Quote }[] {
+  return (d.extras ?? []).map((x) => {
+    const p = db.products.find((y) => y.id === x.productId)!;
+    return { productId: p.id, unit: x.unit, name: p.name, needsOk: p.mode === 'Request', q: quote(p, { period: d.period, qty: 1 }) };
+  });
+}
+
+/** True when a cabin or room can be added to a booking of this length: its product is public and sells that length. */
+export function sellsFor(p: Product | undefined, period: Draft['period']): boolean {
+  return !!p && p.visibility === 'Public' && p.mode !== 'Enquire' && unitPrice(p, period) > 0;
+}
+
 export function draftQuote(db: Db, d: Draft, customer?: Customer): { q: Quote; product: Product; promoMsg?: string; seatTypeIds: (string | undefined)[] } {
   const product = db.products.find((p) => p.id === d.productId)!;
   const seatMap = new Map(seatsOf(db, product.id).map((s) => [s.cell.label!, s.cell.seatTypeId]));
@@ -27,7 +40,9 @@ export function draftQuote(db: Db, d: Draft, customer?: Customer): { q: Quote; p
   let promo, promoMsg: string | undefined;
   if (d.promo) { const r = checkPromo(db, d.promo, { product, hours: d.period === 'hour' ? d.hours : d.period === 'halfDay' ? 4 : undefined, customerId: customer?.id }); if (r.ok) promo = r.promo; else promoMsg = r.msg; }
   const co = billCompany(db, customer, d.billTo);
-  const q = quote(product, { period: d.period, hours: d.hours, qty: d.period === 'day' || d.period === 'hour' ? d.qty : 1, seatTypeIds: d.period === 'hour' ? undefined : seatTypeIds ?? undefined, addOns, promo, inter: isInter(db, co) });
+  const q0 = quote(product, { period: d.period, hours: d.hours, qty: d.period === 'day' || d.period === 'hour' ? d.qty : 1, seatTypeIds: d.period === 'hour' ? undefined : seatTypeIds ?? undefined, addOns, promo, inter: isInter(db, co) });
+  // cabins and rooms picked with the desks add their own lines; the discount code applies to the desks only
+  const q = extraLines(db, d).reduce<Quote>((a, { q: e }) => ({ ...a, base: a.base + e.base, taxable: a.taxable + e.taxable, cgst: a.cgst + (isInter(db, co) ? 0 : e.cgst), sgst: a.sgst + (isInter(db, co) ? 0 : e.sgst), igst: a.igst + (isInter(db, co) ? e.gst : 0), gst: a.gst + e.gst, total: a.total + e.total }), q0);
   return { q, product, promoMsg, seatTypeIds: seatTypeIds ?? [] };
 }
 
@@ -61,7 +76,15 @@ export function createHold(d: Draft, customer: Customer): HoldResult {
     if (free.length < d.qty) return { ok: false, reason: 'No free seats left for that time.' };
     labels.push(...free.slice(0, d.qty).map((s) => s.cell.label!));
   } else labels.push('');
-  const { q, seatTypeIds } = draftQuote(db, { ...d, seats: labels.filter(Boolean), anySeat: false }, customer);
+  // cabins and rooms picked on the same map: each must still be free for the same dates
+  const extras = extraLines(db, d);
+  for (const x of extras) {
+    const ep = db.products.find((p) => p.id === x.productId)!;
+    if (takenLabels(db, ep.id, d.date, span.start, span.end, span.endDate).has(x.unit)) return { ok: false, lost: x.unit, reason: `${x.unit} was just booked.` };
+  }
+  const needsOk = product.mode === 'Request' || extras.some((x) => x.needsOk);
+  // the desks are split across their bookings; each cabin or room is its own booking with its own price
+  const { q, seatTypeIds } = draftQuote(db, { ...d, seats: labels.filter(Boolean), anySeat: false, extras: [] }, customer);
   const group = uid('g');
   const hold = Date.now() + HOLD_MS;
   const co = billCompany(db, customer, d.billTo);
@@ -82,11 +105,21 @@ export function createHold(d: Draft, customer: Customer): HoldResult {
       refs.push(ref);
       x.bookings.push({
         id: uid('b'), ref, customerId: customer.id, productId: product.id, seatLabel: labels[i] || undefined, date: d.date, start: span.start, end: span.end, endDate: span.endDate,
-        period: d.period, amount: amt, gst, status: 'Awaiting payment', source: 'Booking app', promo: q.discount ? d.promo?.toUpperCase() : undefined, holdUntil: hold, group, renewOf: d.renewOf,
+        period: d.period, amount: amt, gst, status: needsOk ? 'Pending' : 'Awaiting payment', source: 'Booking app', promo: q.discount ? d.promo?.toUpperCase() : undefined, holdUntil: needsOk ? undefined : hold, group, renewOf: d.renewOf,
         billTo: co?.id, addOns: i === 0 ? addOns : undefined,
-        events: [{ at: nowIso(), text: 'Booked in the booking app. Held for 10 minutes' }],
+        events: [{ at: nowIso(), text: needsOk ? 'Requested in the booking app with a cabin. Waiting for approval' : 'Booked in the booking app. Held for 10 minutes' }],
       });
     }
+    for (const e of extras) {
+      const n = x.bookings.length + 1 + 1000;
+      refs.push(`CW${4200 + n}`);
+      x.bookings.push({
+        id: uid('b'), ref: `CW${4200 + n}`, customerId: customer.id, productId: e.productId, seatLabel: e.unit, date: d.date, start: span.start, end: span.end, endDate: span.endDate,
+        period: d.period, amount: e.q.taxable, gst: e.q.gst, status: needsOk ? 'Pending' : 'Awaiting payment', source: 'Booking app', holdUntil: needsOk ? undefined : hold, group, billTo: co?.id,
+        events: [{ at: nowIso(), text: `${needsOk ? 'Requested' : 'Booked'} with ${labels.filter(Boolean).join(', ') || 'desks'} in one booking` }],
+      });
+    }
+    if (needsOk) x.enquiries.unshift({ id: uid('e'), kind: 'Request to book', name: customer.name, phone: customer.phone, productId: extras.find((e) => e.needsOk)?.productId ?? product.id, message: `${[...labels.filter(Boolean), ...extras.map((e) => e.unit)].join(', ')} from ${d.date}, booked together. Approve to send the payment link.`, status: 'New', createdAt: nowIso() });
   });
   return { ok: true, ref: refs[0] };
 }

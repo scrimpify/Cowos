@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, ChevronRight, XCircle, QrCode, Hash, UserPlus } from 'lucide-react';
-import { inr, todayIso, uid, update, useDb, type Booking, type Db } from '@cowos/proto-shared';
+import { audit, inr, todayIso, uid, update, useDb, type Booking, type Db } from '@cowos/proto-shared';
+import { useAuth } from '../auth';
 import { Dialog, Empty, Field, Tag, useToast } from '../ui';
 import { bookingsAt, productsAt, useLoc } from '../loc';
 
@@ -23,12 +24,81 @@ export function validate(db: Db, b: Booking | undefined, now = new Date()): { ok
   return { ok: true, reason: '' };
 }
 
-export function checkIn(id: string) {
+/** how: 'code' | 'qr' | 'walk-in', or the reason when a manager checks someone in without the code */
+export function checkIn(id: string, how: string = 'code', by?: string, override = false) {
   update((d) => {
     const b = d.bookings.find((x) => x.id === id)!;
     b.status = 'Checked in';
-    b.events.push({ at: new Date().toISOString().slice(0, 16), text: 'Checked in by front desk' });
+    b.checkedInAt = new Date().toTimeString().slice(0, 5);
+    const who = d.customers.find((c) => c.id === b.customerId)?.name ?? b.ref;
+    const text = override ? `Checked in without the code by ${by ?? 'a manager'}: ${how}` : how === 'qr' ? 'Checked in by scanning the desk pass' : how === 'walk-in' ? 'Walk-in, checked in at the desk' : 'Checked in with the 6-digit code';
+    b.events.push({ at: new Date().toISOString().slice(0, 16), text });
+    if (override) audit(d, 'Check-in', `Checked in ${who} (${b.ref}) without the code: ${how}`);
   });
+}
+
+const REASONS = ['Phone is dead or lost', "Didn't get the WhatsApp message", 'Known regular, ID checked'];
+
+/**
+ * Check one booking in (F07, C18). The customer proves the booking with the 6-digit code or the QR on their pass.
+ * Only a Manager or the Owner can check someone in without it, with a reason that goes in the booking history and the audit log.
+ */
+export function CheckInDialog({ b, onClose, onDone }: { b: Booking; onClose: () => void; onDone: (name: string) => void }) {
+  const db = useDb();
+  const auth = useAuth();
+  const me = db.staff.find((s) => s.id === auth.staffId);
+  const canOverride = me?.role === 'Owner' || me?.role === 'Manager';
+  const [code, setCode] = useState('');
+  const [err, setErr] = useState('');
+  const [noCode, setNoCode] = useState(false);
+  const [why, setWhy] = useState(REASONS[0]);
+  const c = db.customers.find((x) => x.id === b.customerId);
+  const p = db.products.find((x) => x.id === b.productId);
+  const v = validate(db, b);
+  const name = c?.name ?? b.ref;
+  const done = (how: string, override = false) => { checkIn(b.id, how, me?.name, override); onDone(name); };
+  function type(raw: string) {
+    const x = raw.replace(/\D/g, '').slice(0, 6);
+    setCode(x); setErr('');
+    if (x.length < 6) return;
+    if (x === codeOf(b)) return done('code');
+    const other = db.bookings.find((y) => codeOf(y) === x);
+    setErr(other ? `That code is for another booking (${db.customers.find((y) => y.id === other.customerId)?.name ?? other.ref}). Check you opened the right one.` : "That code doesn't match this booking. Ask them to read it again from WhatsApp or the app.");
+  }
+  return (
+    <Dialog title={`Check in ${name}`} onClose={onClose}>
+      <p className="muted" style={{ marginTop: -6 }}>{p?.name}{b.seatLabel ? ` · ${b.seatLabel}` : ''}{b.start !== '00:00' ? ` · ${b.start}–${b.end}` : ''} · <span className="mono">{b.ref}</span></p>
+      {!v.ok ? <div className="alert warn" role="alert">{v.reason}</div> : !noCode ? (
+        <>
+          <Field label="Their 6-digit code" hint="It is on their desk pass in the booking app and in the WhatsApp confirmation." error={err || undefined}>
+            <input className="mono" style={{ fontSize: '1.75rem', textAlign: 'center', letterSpacing: '.3em' }} inputMode="numeric" maxLength={6} autoFocus value={code} onChange={(e) => type(e.target.value)} aria-label="6-digit code" />
+          </Field>
+          <details className="demo"><summary>Prototype</summary><p className="small muted" style={{ margin: '6px 0' }}>This booking's code is <b className="mono">{codeOf(b)}</b>.</p></details>
+          <div className="row" style={{ marginTop: 12, flexWrap: 'wrap', gap: 8 }}>
+            <button className="btn" onClick={() => done('qr')}><QrCode size={16} /> Scan their QR instead</button>
+            <button className="linklike" onClick={() => setNoCode(true)}>They can't show the code</button>
+          </div>
+        </>
+      ) : canOverride ? (
+        <>
+          <p>Check them in without the code only if you are sure it is them. This is saved in the booking history and the activity log with your name.</p>
+          <div className="list" role="radiogroup" aria-label="Reason">
+            {REASONS.map((r) => <label key={r} className="lrow click" style={{ gap: 10 }}><input type="radio" name="why" checked={why === r} onChange={() => setWhy(r)} /> {r}</label>)}
+          </div>
+          <div className="row" style={{ marginTop: 14, gap: 8 }}>
+            <button className="btn primary" onClick={() => done(why, true)}>Check in without the code</button>
+            <button className="btn" onClick={() => setNoCode(false)}>Back</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p>Ask a manager or the owner to check them in. They can do it without the code, and it is recorded.</p>
+          <p className="muted small">Or ask the customer to open the booking app: the pass and code are under My bookings.</p>
+          <button className="btn" onClick={() => setNoCode(false)}>Back</button>
+        </>
+      )}
+    </Dialog>
+  );
 }
 
 /** The front desk, on Home: check someone in, add a walk-in, and today's arrivals for this branch. */
@@ -42,11 +112,13 @@ export function FrontDesk() {
   const [code, setCode] = useState('');
   const [result, setResult] = useState<{ ok: boolean; reason: string; b?: Booking } | null>(null);
   const [walkin, setWalkin] = useState(false);
+  const [ask, setAsk] = useState<Booking | null>(null);
   const [show, setShow] = useState<'Still to come' | 'All today'>('Still to come');
 
-  function run(b: Booking | undefined) {
+  // the code or the QR proves the booking, so these check in straight away
+  function run(b: Booking | undefined, how: 'code' | 'qr') {
     const v = validate(db, b);
-    if (v.ok && b) checkIn(b.id);
+    if (v.ok && b) checkIn(b.id, how);
     setResult({ ...v, b });
   }
   const rows = show === 'All today' ? todays : todays.filter((b) => b.status === 'Confirmed' || b.status === 'Pending' || b.status === 'Awaiting payment');
@@ -77,7 +149,7 @@ export function FrontDesk() {
               </div>
               <span className="rowend">
                 <Tag kind={b.status === 'Checked in' ? 'ok' : b.status === 'Pending' ? 'warn' : 'info'}>{b.status}</Tag>
-                <span className="rowact">{b.status === 'Confirmed' ? <button className="btn sm primary" onClick={() => run(b)}>Check in</button> : b.status === 'Pending' ? <Link className="btn sm" to={`/bookings/${b.id}`}>Review</Link> : null}</span>
+                <span className="rowact">{b.status === 'Confirmed' ? <button className="btn sm primary" onClick={() => setAsk(b)}>Check in</button> : b.status === 'Pending' ? <Link className="btn sm" to={`/bookings/${b.id}`}>Review</Link> : null}</span>
                 <Link className="iconbtn sm" aria-label="Open booking" title="Open booking" to={`/bookings/${b.id}`}><ChevronRight size={16} /></Link>
               </span>
             </div>
@@ -92,7 +164,7 @@ export function FrontDesk() {
               onChange={(e) => {
                 const v = e.target.value.replace(/\D/g, '');
                 setCode(v);
-                if (v.length === 6) { setMode('none'); run(db.bookings.find((b) => codeOf(b) === v)); }
+                if (v.length === 6) { setMode('none'); run(db.bookings.find((b) => codeOf(b) === v), 'code'); }
               }} />
           </Field>
         </Dialog>
@@ -102,7 +174,7 @@ export function FrontDesk() {
           <p className="muted">The camera is simulated in this prototype. Pick a booking to scan:</p>
           <div className="list">
             {todays.map((b) => (
-              <div key={b.id} className="lrow click" onClick={() => { setMode('none'); run(b); }}>
+              <div key={b.id} className="lrow click" onClick={() => { setMode('none'); run(b, 'qr'); }}>
                 <div className="grow"><div className="t">{db.customers.find((c) => c.id === b.customerId)!.name}</div><div className="s mono">{codeOf(b)}</div></div>
               </div>
             ))}
@@ -121,6 +193,7 @@ export function FrontDesk() {
           </div>
         </div>
       )}
+      {ask && <CheckInDialog b={ask} onClose={() => setAsk(null)} onDone={(n) => { setAsk(null); toast(`${n} checked in`); }} />}
       {walkin && <WalkIn onClose={() => setWalkin(false)} onDone={() => { setWalkin(false); toast('Walk-in booked and checked in'); }} />}
     </>
   );

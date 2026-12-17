@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Building2, CalendarDays, ChevronDown, ChevronUp, CreditCard, Landmark, Lock, Smartphone, Timer, Wallet, X, Check, ShieldCheck } from 'lucide-react';
 import { inr, longDay, startTimes, uid, update, useDb, spanFor, seatsOf, takenLabels, getDb, type Customer } from '@cowos/proto-shared';
 import { Bar, Banner, Header, Progress, Sheet, SupportLine, flowSteps, flash, getDraft, patchDraft, signInAs, takeFlash, useCustomer, useBrand, useDraft, useTick, useToast, locOf } from '../lib';
-import { billCompany, confirmPayment, createHold, draftQuote, groupOf, groupTotal, holdLeftMs, reHold, releaseHold, setPayState } from '../flow';
+import { billCompany, confirmPayment, createHold, draftQuote, extraLines, groupOf, groupTotal, holdLeftMs, reHold, releaseHold, setPayState } from '../flow';
 import { policyLine } from './Product';
 import { AuthFlow } from './Auth';
 
@@ -46,6 +46,9 @@ export function CheckoutSummary() {
   const typeName = draft.seats.length === 1 ? db.seatTypes.find((t) => t.id === seatTypeIds[0])?.name : undefined;
   const bad = !!promoMsg;
   const co = billCompany(db, customer, draft.billTo);
+  const extras = extraLines(db, draft);
+  const deskOnly = extras.length ? draftQuote(db, { ...draft, extras: [] }, customer).q : q;
+  const needsOk = product.mode === 'Request' || extras.some((x) => x.needsOk);
 
   function apply() { patchDraft({ promo: code.trim() || undefined }); }
   function pay() {
@@ -55,7 +58,7 @@ export function CheckoutSummary() {
     const r = createHold(draft!, customer);
     if (r.ok) return nav(`/checkout/${r.ref}`);
     setBusy(false);
-    if (r.lost) { patchDraft({ lost: r.lost, seats: [] }); return nav(`/p/${product.id}/seat`); }
+    if (r.lost) { patchDraft({ lost: r.lost, seats: draft!.seats.filter((s) => s !== r.lost), extras: (draft!.extras ?? []).filter((e) => e.unit !== r.lost) }); return nav(`/p/${product.id}/seat`); }
     flash(`${r.reason} Pick another time.`, 'error');
     nav(`/p/${product.id}/times`);
   }
@@ -66,10 +69,12 @@ export function CheckoutSummary() {
       <main className="page wide">
         <Progress steps={flowSteps(db, product.id)} at="Check details" />
         {note && <Banner kind={note.kind === 'error' ? 'bad' : 'info'}>{note.msg}</Banner>}
+        {needsOk && extras.length > 0 && <Banner kind="info"><b>This booking needs {brand.name}'s OK</b> because it includes a cabin. Nothing is charged now. Once it is approved you get a payment link here and on WhatsApp.</Banner>}
         <div className="cgrid"><div>
         <div className="list" style={{ marginBottom: 14 }}>
           <div className="lrow">
             <div className="grow"><div className="t">{product.name}{seatText ? ` · ${seatText}` : ''}</div><div className="s">{[typeName, floorName].filter(Boolean).join(' · ') || (draft.qty > 1 ? `${draft.qty} ${draft.units?.length ? (product.type === 'Private cabin' ? 'cabins' : 'rooms') : 'seats'}` : product.type)}{draft.renewOf ? ' · renewal' : ''}</div></div></div>
+          {extras.map((x) => <div className="lrow" key={x.unit}><div className="grow"><div className="t">{x.name} · {x.unit}</div><div className="s">Booked together with the desks{x.needsOk ? ` · needs ${brand.name}'s OK` : ''}</div></div></div>)}
           <div className="lrow">
             <div className="grow"><div className="t">{longDay(draft.date)}{span.endDate ? ` to ${longDay(span.endDate)}` : ''}, {new Date((span.endDate ?? draft.date) + 'T00:00:00').getFullYear()}</div><div className="s">{span.endDate ? 'Full access' : `${span.start} – ${span.end}`}</div></div></div>
           <div className="lrow">
@@ -80,7 +85,8 @@ export function CheckoutSummary() {
 
         </div><div>
         <div className="card" style={{ paddingTop: 4 }}>
-          <div className="kv"><span>{product.name}{q.count > 1 ? ` × ${q.count}${draft.period === 'hour' ? ' h' : ''}` : ''}</span><span>{inr(q.base)}</span></div>
+          <div className="kv"><span>{product.name}{q.count > 1 ? ` × ${q.count}${draft.period === 'hour' ? ' h' : ''}` : ''}</span><span>{inr(deskOnly.base)}</span></div>
+          {extras.map((x) => <div className="kv" key={x.unit}><span>{x.unit}</span><span>{inr(x.q.base)}</span></div>)}
           {(product.addOns ?? []).filter((a) => draft.addOns.includes(a.id)).map((a) => <div className="kv" key={a.id}><span>{a.name}</span><span>{inr(a.price * (a.per === 'per person' ? 2 : 1))}</span></div>)}
           {q.discount > 0 && <div className="kv"><span>Discount {draft.promo?.toUpperCase()}</span><span style={{ color: 'var(--ok)' }}>−{inr(q.discount)}</span></div>}
           <div className="kv" style={{ alignItems: 'baseline' }}><span style={{ color: 'var(--text)', fontWeight: 600 }}>Total</span><span style={{ fontSize: '1.5rem' }}>{inr(q.total)}</span></div>
@@ -112,7 +118,7 @@ export function CheckoutSummary() {
         <SupportLine />
       </main>
       <Bar>
-        <button className="btn primary block" disabled={bad || busy} onClick={pay}>{customer ? <><Lock size={16} /> Reserve and pay · {inr(q.total)}</> : <>Next: confirm your mobile</>}</button>
+        <button className="btn primary block" disabled={bad || busy} onClick={pay}>{!customer ? <>Next: confirm your mobile</> : needsOk && extras.length ? <>Send request · {inr(q.total)}</> : <><Lock size={16} /> Reserve and pay · {inr(q.total)}</>}</button>
       </Bar>
     </>
   );

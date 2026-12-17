@@ -293,7 +293,7 @@ export interface AuditEntry {
   id: string;
   at: string; // ISO
   actor: string;
-  area: 'Staff' | 'Publish' | 'Pricing' | 'Policy' | 'Refund';
+  area: 'Staff' | 'Publish' | 'Pricing' | 'Policy' | 'Refund' | 'Check-in';
   text: string;
   before?: string;
   after?: string;

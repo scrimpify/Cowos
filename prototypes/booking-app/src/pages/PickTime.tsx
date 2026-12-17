@@ -93,7 +93,7 @@ export function PickTime() {
       toast(`Rescheduled. ${price}. Your pass and check-in code changed.`);
       return nav(`/bookings/${resched.id}`);
     }
-    setDraft({ ...(draft ?? newDraft(p!.id, period)), productId: p!.id, period: hourly ? 'hour' : period, date, hours, start: hourly ? start : undefined, unit: hourly && rooms.length < 2 ? unitLabel : undefined, units: hourly && rooms.length > 1 ? rooms : undefined, qty: hourly ? nRooms : qty, seats: [], anySeat: false });
+    setDraft({ ...(draft ?? newDraft(p!.id, period)), productId: p!.id, period: hourly ? 'hour' : period, date, hours, start: hourly ? start : undefined, unit: hourly && rooms.length < 2 ? unitLabel : undefined, units: hourly && rooms.length > 1 ? rooms : undefined, qty: hourly ? nRooms : qty, seats: [], extras: undefined, anySeat: false });
     const hasMap = seatsOf(db, p!.id).length > 0 && p!.seatChoice !== 'Off';
     nav(hasMap ? `/p/${p!.id}/seat` : '/checkout');
   }

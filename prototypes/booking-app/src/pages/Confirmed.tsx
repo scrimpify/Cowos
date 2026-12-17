@@ -56,7 +56,7 @@ export function Confirmed() {
         <p className="muted">We sent the pass to WhatsApp{customer.email ? ` and ${customer.email}` : ''}.</p>
         <div className="list" style={{ margin: '16px 0' }}>
           <div className="kv"><span>Booking</span><span className="mono">{b.ref}{bs.length > 1 ? ` +${bs.length - 1}` : ''}</span></div>
-          <div className="kv"><span>{bs.length > 1 ? 'Seats' : 'Seat'}</span><span>{bs.length > 1 ? bs.map((x) => x.seatLabel).join(', ') : placeText(db, b)}</span></div>
+          <div className="kv"><span>{bs.length > 1 ? 'Booked' : 'Seat'}</span><span>{bs.length > 1 ? bs.map((x) => x.seatLabel).join(', ') : placeText(db, b)}</span></div>
           <div className="kv"><span>When</span><span>{longDay(b.date)}{b.endDate ? ` to ${longDay(b.endDate)}` : ` · ${b.start}–${b.end}`}</span></div>
           <div className="kv"><span>Paid</span><span>{inr(total)} <small className="muted" style={{ fontWeight: 400 }}>incl. GST</small></span></div>
         </div>
