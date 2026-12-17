@@ -4,3 +4,6 @@ dist/
 prototypes/site/
 .vercel
 .env*
+
+# a folder literally named "~", made when a tool does not expand ~ to the home folder
+/~/
