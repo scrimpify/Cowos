@@ -69,7 +69,7 @@ export function CheckoutSummary() {
       <main className="page wide">
         <Progress steps={flowSteps(db, product.id)} at="Check details" />
         {note && <Banner kind={note.kind === 'error' ? 'bad' : 'info'}>{note.msg}</Banner>}
-        {needsOk && extras.length > 0 && <Banner kind="info"><b>This booking needs {brand.name}'s OK</b> because it includes a cabin. Nothing is charged now. Once it is approved you get a payment link here and on WhatsApp.</Banner>}
+        {needsOk && <Banner kind="info"><b>This booking needs {brand.name}'s OK</b>{product.mode === 'Request' ? ` before ${product.name.toLowerCase()} can be booked.` : ' because it includes a cabin.'} Nothing is charged now. Once it is approved you get a payment link here and on WhatsApp.</Banner>}
         <div className="cgrid"><div>
         <div className="list" style={{ marginBottom: 14 }}>
           <div className="lrow">
@@ -118,7 +118,7 @@ export function CheckoutSummary() {
         <SupportLine />
       </main>
       <Bar>
-        <button className="btn primary block" disabled={bad || busy} onClick={pay}>{!customer ? <>Next: confirm your mobile</> : needsOk && extras.length ? <>Send request · {inr(q.total)}</> : <><Lock size={16} /> Reserve and pay · {inr(q.total)}</>}</button>
+        <button className="btn primary block" disabled={bad || busy} onClick={pay}>{!customer ? <>Next: confirm your mobile</> : needsOk ? <>Send request · {inr(q.total)}</> : <><Lock size={16} /> Reserve and pay · {inr(q.total)}</>}</button>
       </Bar>
     </>
   );
