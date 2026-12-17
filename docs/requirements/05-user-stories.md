@@ -132,6 +132,7 @@ Moved to the feature documents on 2026-12-08:
 - US-6.3 Apply a coupon → [F10 · Promo codes, memberships and credits](features/F10-promo-codes-memberships-and-credits.md)
 - US-6.4 Pick my seat like a movie ticket → [F06 · Customer booking app](features/F06-customer-booking-app.md)
 - US-6.5 Choose a floor and a seat type → [F06 · Customer booking app](features/F06-customer-booking-app.md)
+- US-6.10 Book desks and a cabin together → [F06 · Customer booking app](features/F06-customer-booking-app.md) · **Draft, not approved**
 - US-6.9 See the seat or cabin before I pick it → [F06 · Customer booking app](features/F06-customer-booking-app.md)
 - US-6.6 Show my desk pass at the door → [F06 · Customer booking app](features/F06-customer-booking-app.md)
 - US-6.7 Find what to book → [F06 · Customer booking app](features/F06-customer-booking-app.md)
@@ -169,6 +170,7 @@ Moved to the feature documents on 2026-12-08:
 - US-8.13 See who changed what → [F12 · Staff, reports, support and audit](features/F12-staff-reports-support-and-audit.md)
 - US-8.14 Let customers check themselves in at the door → [F07 · Bookings, front desk and check-in](features/F07-bookings-front-desk-and-check-in.md)
 - US-8.15 Check myself in at the door → [F07 · Bookings, front desk and check-in](features/F07-bookings-front-desk-and-check-in.md)
+- US-8.16 Verify a walk-in's phone with an OTP → [F07 · Bookings, front desk and check-in](features/F07-bookings-front-desk-and-check-in.md) · **Draft, not approved**
 
 ---
 

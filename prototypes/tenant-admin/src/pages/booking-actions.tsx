@@ -22,10 +22,14 @@ export function useStaffMe(db: Db) {
 
 /** What the customer actually paid for this booking, less anything already refunded. */
 export function paidFor(db: Db, b: Booking): { paid: number; refunded: number; left: number } {
-  const paid = ['Confirmed', 'Checked in', 'Completed', 'No-show'].includes(b.status) ? b.amount + b.gst : 0;
+  // a price difference sent by payment link is part of the price but not money received
+  const paid = ['Confirmed', 'Checked in', 'Completed', 'No-show'].includes(b.status) ? b.amount + b.gst - owedOf(b) : 0;
   const refunded = db.invoices.filter((i) => i.kind === 'Credit note' && i.bookingId === b.id).reduce((s, i) => s + i.amount + i.gst, 0);
   return { paid, refunded, left: Math.max(0, paid - refunded) };
 }
+
+/** The price difference still to be paid by link, incl. GST. */
+export const owedOf = (b: Booking) => (b.owed ? b.owed.amount + b.owed.gst : 0);
 
 /** Credit note for part or all of a booking, split back into amount and GST in the booking's own ratio. */
 function creditNote(d: Db, b: Booking, total: number) {
@@ -73,6 +77,7 @@ export function CancelDialog({ b, onClose, onDone }: { b: Booking; onClose: () =
     update((d) => {
       const x = d.bookings.find((y) => y.id === b.id)!;
       x.status = 'Cancelled';
+      x.owed = undefined;
       const refundText = amt > 0 ? `Refund ${inr(amt)} ${to === 'cash' ? 'in cash at the desk' : `to the original ${method}`}` : paid ? 'No refund' : 'Nothing was paid';
       x.events.push({ at: now16(), text: `Cancelled by ${me?.name ?? 'staff'} (${who === 'us' ? 'the space cancelled' : 'customer asked'}). ${refundText}${isOverride ? `. Override: ${why.trim()}` : ''}` });
       if (amt > 0) creditNote(d, x, amt);
@@ -132,13 +137,16 @@ export function CancelDialog({ b, onClose, onDone }: { b: Booking; onClose: () =
 const METHODS = ['Cash', 'UPI to your QR', 'Card at the desk', 'Bank transfer'];
 
 /** Everything booked together (desks and a cabin) is paid at once. */
-export const groupOf = (db: Db, b: Booking) => (b.group ? db.bookings.filter((x) => x.group === b.group && x.status === b.status) : [b]);
+export const groupOf = (db: Db, b: Booking) => (b.owed ? [b] : b.group ? db.bookings.filter((x) => x.group === b.group && x.status === b.status) : [b]);
 
 export function RecordPaymentDialog({ b, onClose, onDone }: { b: Booking; onClose: () => void; onDone: (msg: string) => void }) {
   const db = useDb();
   const { me } = useStaffMe(db);
   const bs = groupOf(db, b);
-  const due = bs.reduce((s, x) => s + x.amount + x.gst, 0);
+  // a confirmed booking moved to a dearer seat owes only the difference; otherwise the whole price is due
+  const topUp = !!b.owed;
+  const lineOf = (x: Booking) => (x.owed ? { amount: x.owed.amount, gst: x.owed.gst } : { amount: x.amount, gst: x.gst });
+  const due = bs.reduce((s, x) => s + lineOf(x).amount + lineOf(x).gst, 0);
   const [method, setMethod] = useState(METHODS[0]);
   const [ref, setRef] = useState('');
   const [got, setGot] = useState(String(due));
@@ -151,20 +159,20 @@ export function RecordPaymentDialog({ b, onClose, onDone }: { b: Booking; onClos
     update((d) => {
       const xs = d.bookings.filter((x) => bs.some((y) => y.id === x.id));
       for (const x of xs) {
-        x.status = 'Confirmed'; x.holdUntil = undefined; x.payState = undefined; x.payMethod = method;
-        x.events.push({ at: now16(), text: `Payment of ${inr(due)} recorded by ${me?.name ?? 'staff'} · ${method}${ref.trim() ? ` · ref ${ref.trim()}` : ''}` });
+        x.status = 'Confirmed'; x.holdUntil = undefined; x.payState = undefined; x.owed = undefined; if (!topUp) x.payMethod = method;
+        x.events.push({ at: now16(), text: `${topUp ? 'Price difference' : 'Payment'} of ${inr(due)} recorded by ${me?.name ?? 'staff'} · ${method}${ref.trim() ? ` · ref ${ref.trim()}` : ''}` });
       }
       number = nextInvoiceNumber(d);
-      d.invoices.push({ id: uid('i'), number, bookingId: xs[0].id, customerId: xs[0].customerId, date: todayIso(), amount: xs.reduce((s, x) => s + x.amount, 0), gst: xs.reduce((s, x) => s + x.gst, 0), paid: true, kind: 'Invoice' });
+      d.invoices.push({ id: uid('i'), number, bookingId: xs[0].id, customerId: xs[0].customerId, date: todayIso(), amount: bs.reduce((s, x) => s + lineOf(x).amount, 0), gst: bs.reduce((s, x) => s + lineOf(x).gst, 0), paid: true, kind: 'Invoice' });
     });
-    onDone(`${inr(due)} recorded. Booking confirmed and invoice ${number} sent.`);
+    onDone(topUp ? `${inr(due)} price difference recorded. Invoice ${number} sent.` : `${inr(due)} recorded. Booking confirmed and invoice ${number} sent.`);
   }
 
   return (
-    <Dialog title="Record a payment" onClose={onClose}>
-      <p className="muted" style={{ marginTop: -6 }}>For money taken at the desk. Online payments through the link are recorded by themselves.</p>
+    <Dialog title={topUp ? 'Record the price difference' : 'Record a payment'} onClose={onClose}>
+      <p className="muted" style={{ marginTop: -6 }}>{topUp ? 'This booking was moved to a dearer seat and the difference was sent by payment link. Record it here if they paid at the desk instead.' : 'For money taken at the desk. Online payments through the link are recorded by themselves.'}</p>
       <div className="panel" style={{ padding: 12, marginBottom: 12 }}>
-        {bs.map((x) => <div key={x.id} className="row between"><span>{db.products.find((p) => p.id === x.productId)?.name}{x.seatLabel ? ` · ${x.seatLabel}` : ''}</span><span>{inr(x.amount + x.gst)}</span></div>)}
+        {bs.map((x) => <div key={x.id} className="row between"><span>{db.products.find((p) => p.id === x.productId)?.name}{x.seatLabel ? ` · ${x.seatLabel}` : ''}</span><span>{inr(lineOf(x).amount + lineOf(x).gst)}</span></div>)}
         <div className="row between" style={{ marginTop: 6 }}><b>Due, incl. GST</b><b>{inr(due)}</b></div>
       </div>
       <span className="label">How did they pay?</span>
@@ -176,7 +184,7 @@ export function RecordPaymentDialog({ b, onClose, onDone }: { b: Booking; onClos
         {needsRef && <Field label={method === 'Card at the desk' ? 'Last 4 digits or slip number' : 'UPI or bank reference'} hint="So the accountant can match it."><input type="text" value={ref} onChange={(e) => setRef(e.target.value)} /></Field>}
       </div>
       <div className="row" style={{ marginTop: 12, gap: 8 }}>
-        <button className="btn primary" disabled={!ok} onClick={confirm}>Record {inr(due)} and confirm</button>
+        <button className="btn primary" disabled={!ok} onClick={confirm}>Record {inr(due)}{topUp ? '' : ' and confirm'}</button>
         <button className="btn" onClick={onClose}>Cancel</button>
       </div>
     </Dialog>
@@ -249,7 +257,7 @@ export function RescheduleDialog({ b, onClose, onDone }: { b: Booking; onClose: 
   const oldUnit = unitPrice(p, period, typeOf(b.seatLabel)), newUnit = unitPrice(p, period, typeOf(seat));
   const diffEx = hourly ? 0 : newUnit - oldUnit;
   const diff = diffEx + Math.round((diffEx * p.gstRate) / 100);
-  const paid = paidFor(db, b).left > 0;
+  const paid = paidFor(db, b).paid > 0;
   const same = date === b.date && start === b.start && seat === (b.seatLabel ?? '');
   const okTime = !hourly || times.some((t) => t.start === start) || (date === b.date && start === b.start);
   const ok = !same && okTime && (!b.seatLabel || !!seat);
@@ -261,11 +269,18 @@ export function RescheduleDialog({ b, onClose, onDone }: { b: Booking; onClose: 
       x.date = date; x.start = hourly ? start : x.start; x.end = end; x.endDate = endDate;
       if (b.seatLabel) x.seatLabel = seat;
       let money = '';
-      if (diff !== 0 && paid) {
+      if (diff !== 0 && !paid) { x.amount += diffEx; x.gst += diff - diffEx; money = `. New price ${inr(x.amount + x.gst)}`; }
+      else if (diff !== 0) {
+        const before = { ...x };
         x.amount += diffEx; x.gst += diff - diffEx;
-        if (diff < 0) { creditNote(d, { ...x, amount: x.amount - diffEx, gst: x.gst - (diff - diffEx) }, -diff); money = `. ${inr(-diff)} refunded, credit note sent`; }
+        if (diff < 0) {
+          // anything still owed by link is cancelled first; only money actually received is refunded
+          const owed = owedOf(x), back = -diff - Math.min(owed, -diff);
+          if (owed) { const left = Math.max(0, owed + diff); x.owed = left ? { amount: Math.round(left * (x.owed!.amount / owed)), gst: 0 } : undefined; if (x.owed) x.owed.gst = left - x.owed.amount; }
+          if (back > 0) { creditNote(d, before, back); money = `. ${inr(back)} refunded, credit note sent`; } else money = `. Payment link reduced to ${inr(owedOf(x))}`;
+        }
         else if (settle === 'desk') { d.invoices.push({ id: uid('i'), number: nextInvoiceNumber(d), bookingId: x.id, customerId: x.customerId, date: todayIso(), amount: diffEx, gst: diff - diffEx, paid: true, kind: 'Invoice' }); money = `. ${inr(diff)} more collected at the desk, invoice sent`; }
-        else money = `. Payment link for ${inr(diff)} sent`;
+        else { x.owed = { amount: (x.owed?.amount ?? 0) + diffEx, gst: (x.owed?.gst ?? 0) + diff - diffEx }; money = `. Payment link for ${inr(diff)} sent`; }
       }
       x.events.push({ at: now16(), text: `Moved by ${me?.name ?? 'staff'} from ${was} to ${niceDate(date)}${hourly ? ` ${start}` : ''}${b.seatLabel ? `, ${seat}` : ''}${money}${tell ? '. Customer told on WhatsApp' : ''}` });
     });
@@ -294,10 +309,11 @@ export function RescheduleDialog({ b, onClose, onDone }: { b: Booking; onClose: 
           </div>
         </>
       )}
+      {diff !== 0 && !paid && <p className="small muted" style={{ marginTop: 12 }}>Not paid yet: the price becomes {inr(b.amount + b.gst + diff)} and the payment link updates.</p>}
       {diff !== 0 && paid && (
         <div className={`alert ${diff > 0 ? 'warn' : ''}`} style={{ marginTop: 12, display: 'block' }}>
           <b>{seat} costs {diff > 0 ? 'more' : 'less'}: {diff > 0 ? '+' : '−'}{inr(Math.abs(diff))} incl. GST.</b>{' '}
-          {diff < 0 ? 'The difference is refunded and a credit note is sent.' : (
+          {diff < 0 ? (b.owed ? 'What they still owe by link is cancelled first; anything left is refunded with a credit note.' : 'The difference is refunded and a credit note is sent.') : (
             <span className="row" style={{ gap: 6, marginTop: 6 }}>
               <button className={`btn sm ${settle === 'desk' ? 'primary' : ''}`} onClick={() => setSettle('desk')}>Collected at the desk</button>
               <button className={`btn sm ${settle === 'link' ? 'primary' : ''}`} onClick={() => setSettle('link')}>Send a payment link</button>

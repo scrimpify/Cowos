@@ -107,6 +107,7 @@
 | 53 | US-4.10 | Upload my floor plan and trace over it | Approved | Not started |
 | 54 | US-4.11 | Price my seats by type | Approved | Not started |
 | 55 | US-6.5 | Choose a floor and a seat type | Approved | Not started |
+| 55a | US-6.10 | Book desks and a cabin together (C34) | Draft | Not started |
 
 ## 8. Notifications and enquiries (weeks 8–9)
 
@@ -128,6 +129,7 @@
 | 64 | US-8.7 | Validate a booking inside the check-in window | Approved | Not started |
 | 65 | US-8.14 | Let customers check themselves in at the door | Approved | Not started |
 | 66 | US-8.15 | Check myself in at the door | Approved | Not started |
+| 66a | US-8.16 | Verify a walk-in's phone with an OTP (C33) | Draft | Not started |
 | 67 | US-8.12 | Manage customers and companies | Draft | Not started |
 | 68 | US-4.5 | Create my own promo code | Approved | Not started |
 | 69 | US-4.16 | Give a promo code to a particular customer | Draft | Not started |

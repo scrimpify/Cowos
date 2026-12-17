@@ -181,6 +181,7 @@ export interface Booking {
   payState?: 'processing' | 'slow';
   renewOf?: string;
   payMethod?: string;
+  owed?: { amount: number; gst: number }; // part of the price sent by payment link and not paid yet (a move to a dearer seat)
   billTo?: string; // company id when billed to a company (FR-BA-023)
   addOns?: { name: string; price: number }[];
   checkedInAt?: string;
@@ -199,6 +200,7 @@ export interface Customer {
   consent: { marketing: boolean; whatsapp: boolean; at: string; via: string }; // FR-TA-110 consent record
   gstin?: string; billingAddress?: string; emailReceipts?: boolean; // FR-BA-004 profile
   erased?: boolean; // DPDP erase: personal details removed, tax invoices kept (FR-TA-116)
+  phoneVerifiedAt?: string; // set when the customer proves the phone with an OTP at the desk (C32)
 }
 
 export interface Company {
